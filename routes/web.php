@@ -1,6 +1,46 @@
 <?php
 
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+
+require __DIR__.'/auth.php';
 
 Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');
+Route::livewire('/contact', 'pages::contact')->name('contact');
+Route::livewire('/builds/{build:slug}', 'pages::builds.show')->name('builds.show');
+Route::livewire('/courses/{course:slug}', 'pages::courses.show')->name('courses.show');
+Route::livewire('/learn/{build:slug}/{step?}', 'pages::learn.show')->name('learn.show');
+
+Route::post('/logout', function (Request $request) {
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('home');
+})->middleware('auth')->name('logout');
+
+Route::middleware('auth')->group(function (): void {
+    Route::livewire('/me', 'pages::me')->name('me');
+    Route::livewire('/settings', 'pages::settings.index')->name('settings');
+    Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
+});
+
+Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
+    Route::livewire('/', 'pages::studio.dashboard')->name('dashboard');
+    Route::livewire('/builds/create', 'pages::studio.builds.create')->name('builds.create');
+    Route::livewire('/builds/{build:id}/edit', 'pages::studio.builds.edit')->name('builds.edit');
+    Route::livewire('/builds/{build:id}/preview', 'pages::studio.builds.preview')->name('builds.preview');
+    Route::livewire('/courses/create', 'pages::studio.courses.create')->name('courses.create');
+    Route::livewire('/courses/{course:id}/edit', 'pages::studio.courses.edit')->name('courses.edit');
+});
+
+Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
+    Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
+    Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
+    Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
+    Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
+    Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
+});

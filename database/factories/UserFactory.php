@@ -2,6 +2,9 @@
 
 namespace Database\Factories;
 
+use App\Enums\Currency;
+use App\Enums\Role;
+use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -24,11 +27,21 @@ class UserFactory extends Factory
      */
     public function definition(): array
     {
+        $username = Str::of(fake()->unique()->userName())
+            ->lower()
+            ->replaceMatches('/[^a-z0-9_]/', '_')
+            ->substr(0, 20)
+            ->toString();
+
         return [
             'name' => fake()->name(),
+            'username' => str_pad($username, 3, '_'),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => Role::Learner,
+            'preferred_currency' => Currency::Ngn,
+            'country' => 'NG',
             'remember_token' => Str::random(10),
         ];
     }
@@ -41,5 +54,26 @@ class UserFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
         ]);
+    }
+
+    public function mentor(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Mentor,
+        ]);
+    }
+
+    public function superadmin(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'role' => Role::Superadmin,
+        ]);
+    }
+
+    public function withProfile(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Profile::factory()->for($user)->create();
+        });
     }
 }

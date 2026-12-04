@@ -1,0 +1,178 @@
+<?php
+
+use App\Models\Build;
+use App\Models\Course;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Attributes\Computed;
+use Livewire\Component;
+
+new class extends Component
+{
+    public function mount(): void
+    {
+        Gate::authorize('access-studio');
+    }
+
+    #[Computed]
+    public function builds()
+    {
+        $user = auth()->user();
+
+        return Build::query()
+            ->with('topic')
+            ->withCount('steps')
+            ->when(! $user->isSuperadmin(), fn ($query) => $query->where('owner_id', $user->id))
+            ->latest()
+            ->get();
+    }
+
+    #[Computed]
+    public function courses()
+    {
+        $user = auth()->user();
+
+        return Course::query()
+            ->with('topic')
+            ->withCount('items')
+            ->when(! $user->isSuperadmin(), fn ($query) => $query->where('owner_id', $user->id))
+            ->latest()
+            ->get();
+    }
+};
+?>
+
+<div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="space-y-2">
+            <span class="chip">Studio</span>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Your content</h1>
+            <p class="max-w-2xl text-muted">
+                Builds are hands-on projects made of Steps. Courses order Builds into a guided set.
+            </p>
+        </div>
+
+        <div class="flex flex-col gap-2 sm:flex-row">
+            <x-ui.button href="{{ route('studio.builds.create') }}" wire:navigate class="sm:w-auto">
+                New Build
+            </x-ui.button>
+            <x-ui.button href="{{ route('studio.courses.create') }}" wire:navigate variant="secondary" class="sm:w-auto">
+                New Course
+            </x-ui.button>
+        </div>
+    </div>
+
+    <section class="mt-10">
+        <div class="flex items-end justify-between gap-4">
+            <div>
+                <h2 class="text-xl font-bold">Builds</h2>
+                <p class="text-sm text-muted">{{ $this->builds->count() }} in your workspace</p>
+            </div>
+        </div>
+
+        @if ($this->builds->isEmpty())
+            <div class="card mt-4 p-8 text-center">
+                <h3 class="text-lg font-bold">No Builds yet</h3>
+                <p class="mt-1 text-sm text-muted">Create a Build, add Steps, then publish when the checklist passes.</p>
+                <div class="mt-4">
+                    <x-ui.button href="{{ route('studio.builds.create') }}" wire:navigate class="mx-auto md:w-auto">
+                        Create your first Build
+                    </x-ui.button>
+                </div>
+            </div>
+        @else
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($this->builds as $build)
+                    <article class="card overflow-hidden" wire:key="studio-build-{{ $build->id }}">
+                        <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" class="rounded-none" />
+
+                        <div class="space-y-3 p-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <x-ui.status-badge :status="$build->status" />
+                                <x-ui.access-badge :item="$build" />
+                                @if ($build->ai_assisted)
+                                    <x-ui.badge tone="ai">AI-assisted</x-ui.badge>
+                                @endif
+                            </div>
+
+                            <div>
+                                <h3 class="line-clamp-2 font-bold">{{ $build->title }}</h3>
+                                <p class="mt-1 line-clamp-2 text-sm text-muted">{{ $build->summary }}</p>
+                            </div>
+
+                            <p class="text-xs text-muted">
+                                {{ $build->steps_count }} {{ \Illuminate\Support\Str::plural('Step', $build->steps_count) }}
+                                · {{ $build->topic?->name }}
+                                · {{ $build->level->label() }}
+                            </p>
+
+                            <div class="flex items-center gap-2">
+                                <x-ui.button href="{{ route('studio.builds.edit', $build) }}" wire:navigate variant="secondary" class="w-auto">
+                                    Edit
+                                </x-ui.button>
+                                <a href="{{ route('studio.builds.preview', $build) }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+                                    Preview
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    <section class="mt-12">
+        <div>
+            <h2 class="text-xl font-bold">Courses</h2>
+            <p class="text-sm text-muted">{{ $this->courses->count() }} in your workspace</p>
+        </div>
+
+        @if ($this->courses->isEmpty())
+            <div class="card mt-4 p-8 text-center">
+                <h3 class="text-lg font-bold">No Courses yet</h3>
+                <p class="mt-1 text-sm text-muted">A Course orders Builds into a guided sequence.</p>
+                <div class="mt-4">
+                    <x-ui.button href="{{ route('studio.courses.create') }}" wire:navigate class="mx-auto md:w-auto">
+                        Create your first Course
+                    </x-ui.button>
+                </div>
+            </div>
+        @else
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($this->courses as $course)
+                    <article class="card overflow-hidden" wire:key="studio-course-{{ $course->id }}">
+                        <x-ui.cover :path="$course->cover_path" :topic="$course->topic" :alt="$course->title" class="rounded-none" />
+
+                        <div class="space-y-3 p-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <x-ui.status-badge :status="$course->status" />
+                                <x-ui.access-badge :item="$course" />
+                            </div>
+
+                            <div>
+                                <h3 class="line-clamp-2 font-bold">{{ $course->title }}</h3>
+                                <p class="mt-1 line-clamp-2 text-sm text-muted">{{ $course->summary }}</p>
+                            </div>
+
+                            <p class="text-xs text-muted">
+                                {{ $course->items_count }} {{ \Illuminate\Support\Str::plural('Build', $course->items_count) }}
+                                · {{ $course->topic?->name }}
+                                · {{ $course->level->label() }}
+                            </p>
+
+                            <div class="flex items-center gap-2">
+                                <x-ui.button href="{{ route('studio.courses.edit', $course) }}" wire:navigate variant="secondary" class="w-auto">
+                                    Edit
+                                </x-ui.button>
+                                @if ($course->isPublished())
+                                    <a href="{{ route('courses.show', $course) }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+                                        View
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
+</div>

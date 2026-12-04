@@ -1,0 +1,78 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AccessType;
+use App\Enums\BuildStatus;
+use App\Enums\Level;
+use App\Models\Concerns\HasPrices;
+use App\Support\Assets\AssetUrl;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable([
+    'owner_id', 'title', 'slug', 'summary', 'intro', 'level', 'topic_id',
+    'cover_path', 'access', 'status', 'published_at',
+])]
+class Course extends Model
+{
+    use HasFactory, HasPrices, SoftDeletes;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'level' => Level::class,
+            'access' => AccessType::class,
+            'status' => BuildStatus::class,
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(CourseItem::class)->orderBy('position');
+    }
+
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', BuildStatus::Published);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === BuildStatus::Published;
+    }
+
+    public function isOwnedBy(User $user): bool
+    {
+        return $this->owner_id === $user->id;
+    }
+
+    public function coverUrl(): ?string
+    {
+        return AssetUrl::url($this->cover_path);
+    }
+}

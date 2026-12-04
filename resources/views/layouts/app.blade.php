@@ -1,46 +1,153 @@
+@php($platform = app(\App\Support\PlatformSettings::class))
+
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-        <title>{{ $title ?? config('app.name') }}</title>
+        <title>{{ $title ?? $platform->name() }}</title>
+        <meta name="description" content="{{ $description ?? $platform->tagline() }}">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         @livewireStyles
     </head>
-    <body class="min-h-screen bg-gray-50 font-sans text-gray-900 antialiased">
-        <header class="border-b border-gray-200 bg-white">
-            <nav class="mx-auto flex max-w-5xl items-center justify-between gap-6 px-6 py-4">
-                <a href="{{ route('home') }}" wire:navigate class="text-lg font-semibold tracking-tight">
-                    {{ config('app.name') }}
-                </a>
+    <body class="min-h-dvh bg-surface font-sans text-ink antialiased">
+        <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">
+            Skip to content
+        </a>
 
-                <div class="flex items-center gap-6 text-sm">
-                    <a
-                        href="{{ route('home') }}"
-                        wire:navigate
-                        wire:current="font-semibold text-gray-900"
-                        class="text-gray-500 transition hover:text-gray-900"
-                    >
-                        Home
-                    </a>
-                    <a
-                        href="{{ route('about') }}"
-                        wire:navigate
-                        wire:current="font-semibold text-gray-900"
-                        class="text-gray-500 transition hover:text-gray-900"
-                    >
-                        About
-                    </a>
+        <header class="sticky top-0 z-40 border-b border-line bg-canvas/95 pt-safe backdrop-blur">
+            <div class="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-4 md:h-16 md:px-6">
+                <x-brand.logo />
+
+                <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+                    @auth
+                        <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-600" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                            My learning
+                        </a>
+                        @if (auth()->user()->role->canPublish())
+                            <a href="{{ route('studio.dashboard') }}" wire:navigate wire:current="font-semibold text-brand-600" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                                Studio
+                            </a>
+                        @endif
+                        <a href="{{ route('settings') }}" wire:navigate wire:current="font-semibold text-brand-600" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                            Settings
+                        </a>
+                        @can('access-admin')
+                            <a href="{{ route('admin.dashboard') }}" wire:navigate wire:current="font-semibold text-brand-600" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                                Admin
+                            </a>
+                        @endcan
+                    @else
+                        <a href="{{ route('about') }}" wire:navigate wire:current="font-semibold text-brand-600" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                            About
+                        </a>
+                        <a href="{{ route('contact') }}" wire:navigate wire:current="font-semibold text-brand-600" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                            Contact
+                        </a>
+                        <a href="{{ route('login') }}" wire:navigate class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-ink">
+                            Log in
+                        </a>
+                        <a href="{{ route('register') }}" wire:navigate class="btn w-auto px-4">
+                            Get started
+                        </a>
+                    @endauth
+                </nav>
+
+                <div class="flex items-center gap-2 md:hidden">
+                    @auth
+                        <details class="relative">
+                            <summary class="icon-btn list-none" aria-label="Open account menu">
+                                <x-ui.avatar :user="auth()->user()" size="size-9" />
+                            </summary>
+                            <div class="absolute right-0 z-50 mt-2 w-56 rounded-card border border-line bg-canvas p-2 shadow-lift">
+                                <p class="px-3 py-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
+                                <a href="{{ route('me') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-ink">My learning</a>
+                                @if (auth()->user()->role->canPublish())
+                                    <a href="{{ route('studio.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-ink">Studio</a>
+                                @endif
+                                <a href="{{ route('settings') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-ink">Settings</a>
+                                @can('access-admin')
+                                    <a href="{{ route('admin.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-ink">Admin</a>
+                                @endcan
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="mt-1 block w-full rounded-control px-3 py-2 text-left text-sm text-danger hover:bg-danger-soft">Log out</button>
+                                </form>
+                            </div>
+                        </details>
+                    @else
+                        <a href="{{ route('login') }}" wire:navigate class="rounded-control px-3 py-2 text-sm font-medium text-muted">Log in</a>
+                        <a href="{{ route('register') }}" wire:navigate class="btn h-10 w-auto px-4 text-sm">Get started</a>
+                    @endauth
                 </div>
-            </nav>
+            </div>
         </header>
 
-        <main class="mx-auto max-w-5xl px-6 py-12">
+        <main id="main" class="@auth pb-24 md:pb-0 @endauth">
             {{ $slot }}
         </main>
+
+        <footer class="border-t border-line bg-canvas">
+            <div class="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6">
+                <p>&copy; {{ date('Y') }} {{ $platform->name() }}. Learner-documented proof of work.</p>
+                <nav class="flex items-center gap-4" aria-label="Footer">
+                    <a href="{{ route('about') }}" wire:navigate class="hover:text-ink">About</a>
+                    <a href="{{ route('contact') }}" wire:navigate class="hover:text-ink">Contact</a>
+                    @auth
+                        <a href="{{ route('settings') }}" wire:navigate class="hover:text-ink">Settings</a>
+                    @endauth
+                </nav>
+            </div>
+        </footer>
+
+        @auth
+            <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-safe backdrop-blur md:hidden" aria-label="Main">
+                <ul class="mx-auto flex h-16 max-w-xl items-stretch justify-around">
+                    <li class="flex-1">
+                        <a href="{{ route('me') }}" wire:navigate wire:current="text-brand-600" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                            <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                            Home
+                        </a>
+                    </li>
+
+                    @if (auth()->user()->role->canPublish())
+                        <li class="flex-1">
+                            <a href="{{ route('studio.dashboard') }}" wire:navigate wire:current="text-brand-600" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                                <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7" stroke-linecap="round"/></svg>
+                                </span>
+                                Studio
+                            </a>
+                        </li>
+                    @endif
+
+                    <li class="flex-1">
+                        <a href="{{ route('settings') }}" wire:navigate wire:current="text-brand-600" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                            <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                            Settings
+                        </a>
+                    </li>
+
+                    @can('access-admin')
+                        <li class="flex-1">
+                            <a href="{{ route('admin.dashboard') }}" wire:navigate wire:current="text-brand-600" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                                <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </span>
+                                Admin
+                            </a>
+                        </li>
+                    @endcan
+                </ul>
+            </nav>
+        @endauth
 
         @livewireScripts
     </body>

@@ -116,8 +116,8 @@ See section 8 for rules. Summary:
 - Display `₦12,500` and `$15.00`; never mix currencies in one number. Learner chooses a preferred currency; show that price first when both exist.
 - Each paid item has one `prices` row per currency it supports. Free = no price required (`access = free`).
 - **Commission:** flat percentage in basis points from `settings.commission_bps` (value is **OPEN**; suggested starting range 15-20%). Snapshot `commission_bps`, `commission_minor` and `publisher_earning_minor` on every `order_item`; later changes never alter old sales.
-- Payments through **Bachs.io**. The owner supplies the API docs at `docs/integrations/bachs-io/` (**path to confirm**). **Do not invent endpoints or fields**; read those docs, and ask if USD, payouts or splits are not covered.
-- Webhooks: verify signature, store every event (`payment_webhook_events`, unique provider event id), process **idempotently**, never trust the browser redirect as proof of payment. Re-verify with the gateway before granting access if the docs allow.
+- Payments through **Bachs.io**. The API reference is at `docs/integrations/bachs-io/bachs_api_reference.md` (confirmed). **Do not invent endpoints or fields**; read those docs, and ask if USD, payouts or splits are not covered. The reference confirms sandbox, NGN+USD, payouts, and split support through transfers/platform fees/connected accounts.
+- Webhooks: verify signature, store every event (`payment_webhook_events`, unique provider event id), process **idempotently**, never trust the browser redirect as proof of payment. Re-verify with the gateway before granting access if the docs allow. The reference documents the `X-Bachs-Signature` header and per-endpoint signing secret but **not the signature algorithm**; confirm it before implementing verification.
 - Server computes price and total; the client sends only item ids and currency.
 
 ### 6.2 Selling and bundling rule (avoids split payments)
@@ -204,7 +204,7 @@ Every Step must end with at least one required `checkpoint`.
 - `ai_generations`: user_id, kind, input (json), output (json), status, model, tokens_in, tokens_out, error.
 - `quiz_attempts`: user_id, answers (json), recommended_path_id.
 - Community: `follows`, `activities`, `comments` (commentable, parent_id, is_question, is_answer, status), `spaces`, `threads`, `thread_posts`, `reports`.
-- Platform: `settings` (key/value: commission_bps, hold_days, min_withdrawal_ngn/usd, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
+- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, commission_bps, hold_days, min_withdrawal_ngn/usd, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
 
 ## 10. Routes (Livewire full-page components)
 
@@ -230,7 +230,7 @@ Every Step must end with at least one required `checkpoint`.
 - Show only minimal personal data on public pages (username, name, headline, Showcases).
 
 ## 13. Build order (milestones)
-1. **Foundation:** auth, roles, policies, profile, mentor application + admin approval, `settings`, audit log.
+1. **Foundation:** auth, roles, policies, profile, mentor application + admin approval, `settings` (including platform name/logo), audit log, real landing, About and Contact pages.
 2. **Content core:** topics, block schema, Studio block builder, Builds/Steps, Courses, preview.
 3. **Learning loop:** Build player, progress, autosaved Checkpoints, enrollments, Q&A comments.
 4. **Discovery:** onboarding quiz, Paths, Playlists, Explore.
@@ -259,7 +259,13 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 6 | Flat commission percentage | Decided; **value OPEN** |
 | 7 | Hold period before earnings are withdrawable | OPEN (suggest 7-14 days) |
 | 8 | Refund policy and window | OPEN |
-| 9 | Bachs.io: USD support, payouts, split support, sandbox | OPEN: confirm in their docs |
+| 9 | Bachs.io: USD support, payouts, split support, sandbox | Confirmed in docs: sandbox, NGN+USD, payouts, splits via transfers/platform fees/connected accounts. Signature algorithm still OPEN (#16) |
 | 10 | Mentor KYC / identity checks, tax, regulatory review of wallets | OPEN |
 | 11 | Later additions to a purchased container: included or not | OPEN (default: included, same owner) |
 | 12 | Certificates / export of Showcases to PDF | OPEN (phase 2) |
+| 13 | Asset storage: all uploads and project assets (avatars, covers, logos) live on Cloudflare R2 | Decided (2026-12-04) |
+| 14 | Platform name and logo come from admin settings; never hardcoded | Decided (2026-12-04) |
+| 15 | Milestone 1 includes real landing, About and Contact pages | Decided (2026-12-04) |
+| 16 | Bachs.io webhook signature algorithm | OPEN: reference only names `X-Bachs-Signature` + signing secret |
+| 17 | Contact destination/support email | OPEN (provisional default `hello@praxmind.app`) |
+| 18 | Username format, reserved names, email verification policy | OPEN (provisional defaults applied for milestone 1) |

@@ -1,0 +1,102 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AccessType;
+use App\Enums\BuildOrigin;
+use App\Enums\BuildStatus;
+use App\Enums\Level;
+use App\Enums\Visibility;
+use App\Models\Concerns\HasPrices;
+use App\Support\Assets\AssetUrl;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+#[Fillable([
+    'owner_id', 'origin', 'title', 'slug', 'summary', 'level', 'topic_id',
+    'cover_path', 'access', 'status', 'visibility', 'ai_assisted', 'published_at',
+])]
+class Build extends Model
+{
+    use HasFactory, HasPrices, SoftDeletes;
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'origin' => BuildOrigin::class,
+            'level' => Level::class,
+            'access' => AccessType::class,
+            'status' => BuildStatus::class,
+            'visibility' => Visibility::class,
+            'ai_assisted' => 'boolean',
+            'published_at' => 'datetime',
+        ];
+    }
+
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
+    public function owner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
+    }
+
+    public function steps(): HasMany
+    {
+        return $this->hasMany(Step::class)->orderBy('position');
+    }
+
+    public function courseItems(): HasMany
+    {
+        return $this->hasMany(CourseItem::class);
+    }
+
+    public function scopePublished(Builder $query): void
+    {
+        $query->where('status', BuildStatus::Published);
+    }
+
+    public function isPublished(): bool
+    {
+        return $this->status === BuildStatus::Published;
+    }
+
+    public function isOwnedBy(User $user): bool
+    {
+        return $this->owner_id === $user->id;
+    }
+
+    public function isVisibleTo(?User $user): bool
+    {
+        if ($this->visibility === Visibility::Private) {
+            return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
+        }
+
+        return $this->isPublished();
+    }
+
+    public function coverUrl(): ?string
+    {
+        return AssetUrl::url($this->cover_path);
+    }
+
+    public function totalMinutes(): int
+    {
+        return (int) $this->steps->sum('est_minutes');
+    }
+}

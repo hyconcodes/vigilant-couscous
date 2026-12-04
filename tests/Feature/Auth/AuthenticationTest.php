@@ -1,0 +1,64 @@
+<?php
+
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
+use Livewire\Livewire;
+
+it('logs a learner in', function () {
+    $user = User::factory()->create([
+        'email' => 'tobi@example.com',
+        'password' => Hash::make('password'),
+    ]);
+
+    Livewire::test('pages::auth.login')
+        ->set('email', 'tobi@example.com')
+        ->set('password', 'password')
+        ->call('login')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('me'));
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('rejects invalid credentials', function () {
+    $user = User::factory()->create([
+        'email' => 'tobi@example.com',
+        'password' => Hash::make('password'),
+    ]);
+
+    Livewire::test('pages::auth.login')
+        ->set('email', $user->email)
+        ->set('password', 'wrong-password')
+        ->call('login')
+        ->assertHasErrors('email');
+
+    $this->assertGuest();
+});
+
+it('throttles repeated failed logins', function () {
+    $user = User::factory()->create([
+        'email' => 'tobi@example.com',
+        'password' => Hash::make('password'),
+    ]);
+
+    $component = Livewire::test('pages::auth.login')->set('email', $user->email);
+
+    foreach (range(1, 5) as $attempt) {
+        $component->set('password', 'wrong-password')->call('login');
+    }
+
+    $component->set('password', 'wrong-password')
+        ->call('login')
+        ->assertHasErrors('email')
+        ->assertSee('Too many attempts');
+});
+
+it('logs a user out', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->post(route('logout'))
+        ->assertRedirect(route('home'));
+
+    $this->assertGuest();
+});

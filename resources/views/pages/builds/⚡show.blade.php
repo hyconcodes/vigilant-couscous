@@ -1,0 +1,120 @@
+<?php
+
+use App\Models\Build;
+use Livewire\Component;
+
+new class extends Component
+{
+    public Build $build;
+
+    public function mount(Build $build): void
+    {
+        abort_unless($build->isVisibleTo(auth()->user()), 404);
+
+        $this->build = $build->load(['steps', 'topic', 'owner', 'prices']);
+    }
+};
+?>
+
+<div class="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
+    <div class="grid gap-8 md:grid-cols-[1.25fr_1fr] md:items-start">
+        <div class="space-y-4">
+            <div class="flex flex-wrap items-center gap-2">
+                <a href="{{ route('home') }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">Home</a>
+                <span class="text-subtle">/</span>
+                <span class="chip">{{ $build->topic?->name }}</span>
+                <x-ui.status-badge :status="$build->status" />
+            </div>
+
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">{{ $build->title }}</h1>
+            <p class="text-base leading-relaxed text-muted md:text-lg">{{ $build->summary }}</p>
+
+            <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
+                <span>{{ $build->level->label() }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ $build->steps->count() }} {{ \Illuminate\Support\Str::plural('Step', $build->steps->count()) }}</span>
+                <span aria-hidden="true">·</span>
+                <span>{{ $build->totalMinutes() }} min</span>
+                <x-ui.access-badge :item="$build" />
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+                @php($firstPreview = $build->steps->firstWhere('is_free_preview', true))
+                @if ($build->isFree())
+                    <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
+                        Start learning
+                    </x-ui.button>
+                @elseif ($firstPreview)
+                    <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $firstPreview->position]) }}" wire:navigate class="w-auto">
+                        Preview the free Steps
+                    </x-ui.button>
+                @else
+                    <x-ui.button type="button" disabled class="w-auto">
+                        Paid Build
+                    </x-ui.button>
+                    <p class="text-sm text-muted">Checkout is not open yet.</p>
+                @endif
+
+                @auth
+                    @can('preview', $build)
+                        <x-ui.button href="{{ route('studio.builds.edit', $build) }}" wire:navigate variant="secondary" class="w-auto">
+                            Edit
+                        </x-ui.button>
+                    @endcan
+                @endauth
+            </div>
+
+            @if ($build->isPaid() && $build->prices->isNotEmpty())
+                <div class="flex flex-wrap gap-2 pt-2">
+                    @foreach ($build->prices as $price)
+                        <span class="chip">
+                            <x-money :amount-minor="$price->amount_minor" :currency="$price->currency" />
+                        </span>
+                    @endforeach
+                </div>
+            @endif
+        </div>
+
+        <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" />
+    </div>
+
+    <section class="mt-10 grid gap-6 md:grid-cols-[1.25fr_1fr]">
+        <div class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Steps</h2>
+            <p class="mt-1 text-sm text-muted">The Build is made of small, ordered Steps.</p>
+
+            <ol class="rail mt-5">
+                @foreach ($build->steps as $step)
+                    @php($locked = $build->isPaid() && ! $step->is_free_preview && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin())))
+                    <li class="rail-item" data-state="{{ $loop->first ? 'current' : 'todo' }}">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-semibold">{{ $step->title }}</span>
+                            @if ($step->is_free_preview)
+                                <x-ui.badge tone="free">Free preview</x-ui.badge>
+                            @endif
+                            @if ($locked)
+                                <x-ui.badge tone="locked">Locked</x-ui.badge>
+                            @endif
+                        </div>
+                        <p class="mt-0.5 text-sm text-muted">{{ $step->est_minutes }} min</p>
+                    </li>
+                @endforeach
+            </ol>
+        </div>
+
+        <div class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Mentor</h2>
+            <div class="mt-3 flex items-center gap-3">
+                <x-ui.avatar :user="$build->owner" size="size-10" />
+                <div class="min-w-0">
+                    <p class="truncate font-semibold">{{ $build->owner->name }}</p>
+                    <p class="truncate text-sm text-muted">&#64;{{ $build->owner->username }}</p>
+                </div>
+            </div>
+
+            <p class="mt-4 text-sm text-muted">
+                This Build is published by an approved Mentor. Every Showcase based on it is learner-documented.
+            </p>
+        </div>
+    </section>
+</div>

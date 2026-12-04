@@ -1,0 +1,85 @@
+<?php
+
+use App\Enums\Role;
+use App\Models\AuditLog;
+use App\Models\MentorApplication;
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
+use Livewire\Component;
+
+new class extends Component
+{
+    public int $pendingApplications = 0;
+
+    public int $mentors = 0;
+
+    public int $learners = 0;
+
+    public int $auditEntries = 0;
+
+    public function mount(): void
+    {
+        Gate::authorize('access-admin');
+
+        $this->pendingApplications = MentorApplication::query()->pending()->count();
+        $this->mentors = User::query()->where('role', Role::Mentor)->count();
+        $this->learners = User::query()->where('role', Role::Learner)->count();
+        $this->auditEntries = AuditLog::query()->count();
+    }
+};
+?>
+
+<div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
+    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+        <div class="space-y-2">
+            <span class="chip">Superadmin</span>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Admin</h1>
+            <p class="text-muted">Review applications, control platform settings and inspect admin actions.</p>
+        </div>
+    </div>
+
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <a href="{{ route('admin.applications.index') }}" wire:navigate class="card p-5 transition hover:shadow-lift">
+            <p class="text-sm text-muted">Pending applications</p>
+            <p class="mt-2 text-3xl font-bold tabular-nums">{{ $pendingApplications }}</p>
+            <p class="mt-2 text-sm font-medium text-brand-600">Review queue</p>
+        </a>
+        <div class="card p-5">
+            <p class="text-sm text-muted">Mentors</p>
+            <p class="mt-2 text-3xl font-bold tabular-nums">{{ $mentors }}</p>
+        </div>
+        <div class="card p-5">
+            <p class="text-sm text-muted">Learners</p>
+            <p class="mt-2 text-3xl font-bold tabular-nums">{{ $learners }}</p>
+        </div>
+        <a href="{{ route('admin.audit-log') }}" wire:navigate class="card p-5 transition hover:shadow-lift">
+            <p class="text-sm text-muted">Audit entries</p>
+            <p class="mt-2 text-3xl font-bold tabular-nums">{{ $auditEntries }}</p>
+            <p class="mt-2 text-sm font-medium text-brand-600">Open log</p>
+        </a>
+    </div>
+
+    <div class="mt-8 grid gap-4 md:grid-cols-2">
+        <a href="{{ route('admin.applications.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Mentor applications</h2>
+                <p class="mt-1 text-sm text-muted">Approve or reject learners who want to publish.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.settings') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Platform settings</h2>
+                <p class="mt-1 text-sm text-muted">Name, logo, contact email, commission, holds and quotas.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.topics.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Topics</h2>
+                <p class="mt-1 text-sm text-muted">Group Builds and Courses by topic.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+    </div>
+</div>
