@@ -1,0 +1,187 @@
+# Component catalog
+
+Blade components live in `resources/views/components/`. Snippets are **reference recipes**: adapt names to the real classes, Livewire components and DTOs, and keep class lists on tokens. Add every new component here when you create it.
+
+## Contents
+
+1. Primitives: button, icon button, chip, access badge, label badges, money, progress, time-ago
+2. Navigation: bottom tabs, sidebar and rail, top bar, Studio/Admin shells
+3. Cards: course, build, path, playlist, showcase
+4. Learning: step rail, block renderer, code, checkpoint, video embed, step action bar
+5. Overlays: sheet, toast, confirm
+6. Forms: visibility picker, price editor, quiz option, field
+7. Money: price panel, order summary, wallet card, ledger row
+8. Community: comment, thread row, activity row
+9. States: skeleton, empty, offline banner, save status
+
+---
+
+## 1. Primitives
+
+```blade
+{{-- x-ui.button: variants primary|secondary|commit|danger|ghost --}}
+@props(['variant' => 'primary', 'type' => 'button'])
+<button type="{{ $type }}" {{ $attributes->class([
+  'btn' => $variant === 'primary',
+  'btn btn-secondary' => $variant === 'secondary',
+  'btn btn-commit' => $variant === 'commit',   {{-- money moves: Buy, Pay, Request withdrawal --}}
+  'btn btn-danger' => $variant === 'danger',
+  'btn btn-ghost' => $variant === 'ghost',
+]) }} wire:loading.attr="disabled" wire:loading.class="opacity-60">
+  {{ $slot }}
+</button>
+```
+
+- **Icon button:** `.icon-btn` (44px mobile, 40px desktop with 44px hit area), icon 20px stroke 1.75, `aria-label` required.
+- **Chip:** `.chip`, selected adds `chip-on` and `aria-pressed="true"`.
+- **Money** (the only way to print an amount):
+
+```blade
+{{-- x-money: integer minor units + currency. NGN => ₦12,500  USD => $15.00 --}}
+@props(['amountMinor', 'currency'])
+<span {{ $attributes->class('tabular-nums') }}>{{ app(\App\Support\MoneyFormatter::class)->format($amountMinor, $currency) }}</span>
+```
+Create `MoneyFormatter` if missing: no floats, whole naira without decimals when the amount is whole, dollars always two decimals.
+
+- **Access badge** (on every sellable item):
+
+```blade
+@props(['item', 'owned' => false, 'currency' => null])
+@php($price = $item->priceFor($currency ?? auth()->user()?->preferred_currency))
+@if($owned)  <span class="badge badge-doc">Owned</span>
+@elseif($item->access === 'free') <span class="badge badge-free">Free</span>
+@else <span class="badge badge-paid"><x-money :amount-minor="$price->amount_minor" :currency="$price->currency" /></span>
+@endif
+```
+- **Label badges:** `x-badge.ai` (`badge-ai`, text "AI-generated" or "AI-assisted"), `x-badge.documented` (`badge-doc`, text "Learner-documented", icon = pencil/notebook, never a shield or check-seal), `x-badge.locked` (`badge-locked` + lock icon + "Locked"), `x-badge.preview` ("Free preview").
+- **Progress:**
+
+```blade
+@props(['value' => 0, 'label' => 'Progress'])
+<div class="progress" role="progressbar" aria-label="{{ $label }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $value }}">
+  <span style="width: {{ $value }}%"></span> {{-- dynamic width is the one allowed inline style --}}
+</div>
+```
+Add a text value next to it ("40%" or "3 of 8 Steps"); the bar is not the only signal.
+- **Time ago** (`x-time-ago`): `now`, `5m`, `3h`, `2d`, `Nov 26`, `Nov 26, 2025`.
+
+## 2. Navigation
+
+- **Bottom tab bar** (`x-nav.bottom`, mobile only, learner): Home, Explore, Learn, Portfolio, Community. Studio variant: Dashboard, Content, Earnings, Q&A, More.
+
+```blade
+<nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-safe backdrop-blur md:hidden" aria-label="Main">
+  <ul class="mx-auto grid h-16 max-w-xl grid-cols-5">
+    @foreach($tabs as $tab)
+      <li>
+        <a wire:navigate href="{{ $tab['href'] }}" @if($tab['active']) aria-current="page" @endif
+           @class(['flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold',
+                   'text-brand-600' => $tab['active'], 'text-muted' => ! $tab['active']])>
+          <span @class(['grid h-7 w-12 place-items-center rounded-pill', 'bg-brand-50' => $tab['active']])>{{-- 22px icon --}}</span>
+          {{ $tab['label'] }}
+        </a>
+      </li>
+    @endforeach
+  </ul>
+</nav>
+```
+Pages add bottom padding `pb-24` so content clears the bar.
+- **Sidebar** (`x-nav.sidebar`, `lg`+): 264px, logo, nav groups, a "Generate a Build" button at the bottom, role switch (Learner / Studio) for mentors. **Icon rail** at `md`: 72px, icons with tooltips and `aria-label`.
+- **Top bar:** mobile 56px (logo or back button, page title, bell, avatar). Desktop 64px (search field, bell, wallet pill for mentors, avatar menu).
+- **Avatar menu:** Portfolio, Settings, Wallet (mentor), Switch to Studio/Learner, Admin (superadmin), Log out. A sheet on mobile, a popover on desktop.
+
+## 3. Cards (use the variants; do not invent new card shapes)
+
+All cards: `.card`, whole card is one link (`wire:navigate`), min tap height 44px, title 2-line clamp, `wire:key`.
+
+| Card | Anatomy |
+|---|---|
+| **Course card** (vertical) | 16:9 cover (topic gradient fallback + topic icon) · topic chip · title · mentor avatar+name · meta line `8 Builds · 4h · Beginner` · access badge · progress bar if enrolled |
+| **Compact row** (mobile lists) | 96x72 cover left · title · meta · access badge right-aligned |
+| **Build card** | like Course card with `est_minutes` and Step count; AI-generated badge if `origin = ai_learner` |
+| **Path card** | title, goal line, mini step rail with up to 4 phases, total items, overall progress |
+| **Playlist card** | cover with a second offset layer behind it to hint a collection, item count, curator |
+| **Showcase card** | cover (screenshot or gradient), title, author avatar+name, date, `Learner-documented` badge, up to 3 skill chips |
+
+Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4`. On phones, prefer the compact row inside long lists. Infinite scroll: `<div wire:intersect="loadMore" class="h-px"></div>` plus 3 skeleton cards while loading.
+
+## 4. Learning
+
+- **Step rail** (`x-step-rail :steps :current`): `<ol class="rail">` with `<li class="rail-item" data-state="done|current|todo">`. Done = mint dot with check icon, current = indigo ring (also `aria-current="step"`), upcoming = hollow. Each item: title, minutes, lock icon if not entitled, "Free preview" chip if applicable. Clicking a locked item opens the buy sheet.
+- **Block renderer** (`x-block`): switches on block type. `text` receives **server-rendered, sanitized HTML** (never raw user HTML).
+
+```blade
+@props(['block', 'response' => null])
+@switch($block['type'])
+  @case('text')     <div class="lesson">{!! $block['html'] !!}</div> @break
+  @case('image')    <figure><img src="{{ $block['data']['url'] }}" alt="{{ $block['data']['alt'] }}" loading="lazy" decoding="async" width="{{ $block['data']['w'] ?? 960 }}" height="{{ $block['data']['h'] ?? 540 }}" class="rounded-control">@if(!empty($block['data']['caption']))<figcaption class="mt-2 text-sm text-muted">{{ $block['data']['caption'] }}</figcaption>@endif</figure> @break
+  @case('video')    <x-block.video :data="$block['data']" /> @break
+  @case('code')     <x-block.code :data="$block['data']" /> @break
+  @case('callout')  <x-block.callout :data="$block['data']" /> @break
+  @case('checkpoint') <x-block.checkpoint :block="$block" :response="$response" /> @break
+@endswitch
+```
+- **Code block:** header row (filename or language, **Copy** button, 44px hit area) + `<pre class="ink-panel" tabindex="0" role="region" aria-label="Code: {{ $lang }}"><code>...</code></pre>`. Copy uses Alpine + `navigator.clipboard` with a "Copied" state announced politely. Long lines scroll horizontally; never wrap code on mobile.
+- **Callout:** tone `tip` (`bg-mint-soft text-mint-ink`), `note` (`bg-cyan-soft text-cyan-ink`), `warning` (`bg-amber-soft text-amber-ink`), each with an icon and a visible label.
+- **Checkpoint:** a `card` with `ring-1 ring-brand-100`, label "Checkpoint", the prompt, and an input by kind: `reflect` textarea, `short_answer` field, `link` URL field, `confirm` checkbox ("I did this"), optional screenshot upload. Autosave with `wire:model.live.debounce.800ms`; show **Required** until answered, then a check icon. Render `x-save-status` beneath.
+- **Video embed** (`x-block.video`): click-to-load facade (poster + play button), loads the iframe only after tap; fallback "Open video" link. Allowlisted hosts only.
+- **Step action bar:** mobile = sticky bar above the safe area (above the tab bar is hidden in the player): `Previous` icon button · progress text `Step 3 of 8` · primary `Mark step done` (becomes `Next step` after done; `Finish Build` on the last Step). Desktop = same actions at the end of the content column plus keyboard arrows.
+
+## 5. Overlays
+
+`x-sheet`: Alpine + Livewire event. Bottom sheet on mobile, centered 480px modal from `md` (the `.sheet` class handles both). `role="dialog" aria-modal="true"`, focus trap, Escape and backdrop close, returns focus.
+
+```blade
+<div x-data="{ open:false }" x-on:open-sheet.window="if($event.detail.name==='{{ $name }}'){ open=true }"
+     x-on:keydown.escape.window="open=false" x-show="open" x-cloak class="fixed inset-0 z-50">
+  <div class="absolute inset-0 bg-ink/40" x-on:click="open=false" aria-hidden="true"></div>
+  <div class="sheet sheet-enter" role="dialog" aria-modal="true" aria-labelledby="{{ $name }}-title" x-trap.noscroll="open">
+    <div class="sheet-handle"></div>
+    {{ $slot }}
+  </div>
+</div>
+```
+Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, delete, approve withdrawal), Filters, Avatar menu, Step list (mobile player), Push pre-prompt.
+- **Toast:** container with `aria-live="polite"`, 4s, one at a time, optional action ("Undo", "Open").
+- **Confirm sheet:** names the consequence in one sentence; destructive confirm uses `btn-danger`; admin actions say "This is logged."
+
+## 6. Forms
+
+- **Field:** `.field`, visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`.
+- **Visibility picker** (`x-visibility-picker`, no default):
+
+```blade
+@props(['value' => null])
+<fieldset class="grid gap-3" aria-describedby="vis-help">
+  <legend class="mb-2 text-lg font-semibold">Who can see this Showcase?</legend>
+  @foreach([['public','Public','Anyone can find it on your Portfolio.'],['unlisted','Unlisted','Only people with the link.'],['private','Private','Only you.']] as [$v,$t,$d])
+    <label @class(['card flex cursor-pointer items-start gap-3 p-4 ring-2', 'ring-brand-600' => $value === $v, 'ring-transparent' => $value !== $v])>
+      <input type="radio" class="mt-1 size-5 accent-brand-600" wire:model.live="visibility" value="{{ $v }}">
+      <span><span class="block font-semibold">{{ $t }}</span><span class="text-sm text-muted">{{ $d }}</span></span>
+    </label>
+  @endforeach
+</fieldset>
+```
+The publish button is `disabled` until `visibility` is set.
+- **Price editor** (Studio): segmented `Free | Paid`; when Paid, one row per currency with a toggle (NGN, USD) and an amount field in major units (converted to minor units on the server); under it a live preview: "You earn ₦X per sale after Praxmind's N% fee" using the settings value. Validation: at least one currency when Paid.
+- **Quiz option card:** selectable `card` with ring + check icon, `role="radio"`; multi-select variant uses chips with a cap.
+
+## 7. Money
+
+- **Price panel** (detail pages): price (`text-2xl font-bold`), currency switcher if both exist, what's included (list), and one CTA: Free → indigo `Start for free`; Paid → coral `Buy ₦12,500` opening the Buy sheet; Owned → indigo `Continue`.
+- **Order summary:** line items, total, currency, "Pay with Bachs.io" coral button, terms link. States: awaiting confirmation (spinner icon + "We're confirming your payment. This can take a minute." and a "Check again" button), success (mint check, `Start learning`), failed (reason + `Try again`), already owned, price changed ("Price updated" + new total).
+- **Wallet card** (one per currency): `Available` (big), `Pending` (smaller, with "available on {date}" tooltip text visible on tap), coral `Request withdrawal`, disabled with a reason when not allowed.
+- **Ledger row:** icon, title (Sale, Release, Withdrawal, Refund, Adjustment), time, signed amount with the sign as text (`+₦8,500`, `-₦5,000`), status chip (Pending, Available, Paid, Rejected).
+
+## 8. Community
+
+- **Comment:** avatar, name, role chip (Mentor), time-ago, body, actions (Reply, Report). A comment marked as a question shows a "Question" chip; an accepted answer shows a mint "Answer" chip with a check icon.
+- **Thread row:** title, space chip, reply count, last activity time-ago, author avatar.
+- **Activity row:** avatar, sentence ("Ada finished Build: HTML basics"), time-ago, optional Showcase card preview. Only shows activities the viewer is allowed to see.
+
+## 9. States
+
+- **Skeleton:** `.skeleton` blocks shaped like the real component (card: cover 16:9 + 2 lines + chip row). No spinners for page loads.
+- **Empty state** (`x-empty`): 96px simple SVG on `.wash`, headline, one sentence, one action ("No Showcases yet. Finish a Build to create your first one." + `Browse Builds`).
+- **Offline banner:** slim `amber-soft` bar under the header, "You're offline. Your progress will sync when you're back." Network actions disabled with a label, not hidden.
+- **Save status** (`x-save-status`): `Saving…`, `Saved`, `Offline, will retry`; small muted text with an icon, `aria-live="polite"`.
