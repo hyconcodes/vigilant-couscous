@@ -1,0 +1,265 @@
+# Praxmind: Product Spec for the Coding Agent
+
+Domain: praxmind.app. Owner: Hycon (Brimbytes). This file is the source of truth for **what** to build. The UI skill `praxmind-ui` covers **how it looks**. `AGENTS.md` (Laravel Boost) covers Laravel/Livewire coding conventions.
+
+How to use this file: read sections 1-4 before any task; read the section for the feature you are touching; when this file and your assumptions disagree, this file wins. If something is missing or marked **OPEN**, ask the owner instead of guessing, then record the answer in section 15.
+
+---
+
+## 1. What Praxmind is
+
+A web app where **anyone can learn any technology topic from absolute zero, in baby steps**, by building real things. Topics span web dev, app dev, data, marketing, cybersecurity, software, hardware and AI. It is **not** an AI-only product.
+
+Approved **mentors** and the **superadmin** publish Builds, Courses, Playlists and Paths. Each is **free** or **paid** (one-time purchase). Learners finish Builds, document their work, and publish **Showcases** to a **Portfolio**. The Portfolio and proof of work are the core product.
+
+Originality rule: Praxmind is inspired by project-based learning platforms but must not reuse any competitor's name, terms, copy, visuals, or project content. Never mention other platforms anywhere in the UI, code comments, seeds or docs. Use only the vocabulary in section 3.
+
+## 2. Principles
+
+1. **Baby steps.** A Step takes about 5-10 minutes and ends with something the learner did or wrote.
+2. **Mobile first, low bandwidth.** Many users are on mid-range Android phones and mobile data in Nigeria. Small payloads, lazy images, skeleton loaders, no heavy animation, no video hosting (embeds only).
+3. **Honest proof.** Proof of work is self-reported. The UI must say **learner-documented**, never "verified".
+4. **Money must be exact.** Integers in minor units, ledgers, idempotent webhooks, server-side price checks.
+5. **Server decides access.** Never send paid step content to a user without an entitlement.
+6. **One obvious action per screen.**
+
+## 3. Glossary (use these words in code, UI and copy)
+
+| Term | Meaning |
+|---|---|
+| **Build** | Atomic unit of learning: a hands-on project made of ordered Steps |
+| **Step** | One small task inside a Build, made of Blocks |
+| **Block** | Content unit in a Step: `text`, `image`, `video`, `code`, `callout`, `checkpoint` |
+| **Checkpoint** | A block where the learner records what they did (reflection, short answer, link, "I did this" check) |
+| **Course** | A mentor's ordered set of Builds with an intro; sellable |
+| **Playlist** | A curated, ordered list of Builds/Courses; sellable under the ownership rule in 6.2 |
+| **Path** | A goal-level roadmap ("Become a web developer") made of phases containing Courses/Builds/Playlists |
+| **Showcase** | A learner's documented, finished Build page |
+| **Portfolio** | All of a learner's Showcases at `/u/{username}` |
+| **Mentor** | Approved publisher. **Superadmin** = platform owner, can also publish |
+| **Studio** | The mentor/superadmin workspace |
+| **Entitlement** | The right of a user to access a sellable item |
+
+**Banned in UI copy and code names:** "Learnlist", "Proof" (as a product name), "Secret Mission", any competitor brand. Say "Path", "Playlist", "Showcase", "Checkpoint".
+
+## 4. Roles and permissions
+
+| Capability | Learner | Mentor | Superadmin |
+|---|---|---|---|
+| Browse, enroll in free items, buy paid items | yes | yes | yes |
+| Generate a private Build with AI | yes (quota) | yes | yes |
+| Create Showcase, follow, comment, post in spaces | yes | yes | yes |
+| Apply to become a mentor | yes | n/a | n/a |
+| Create/publish Builds, Courses, Playlists, Paths; set price; use AI assist | no | yes (own) | yes (any) |
+| See earnings, wallet, request withdrawal | no | yes | yes |
+| Approve mentors, unpublish content, handle reports, approve withdrawals, set commission | no | no | yes |
+
+A mentor is a learner with extra rights; one account, role `learner|mentor|superadmin`. Enforce with Laravel **Policies**, never with Blade `@if` alone.
+
+---
+
+## 5. Features by pillar
+
+### 5.1 Project-based learning
+- **Build player** shows one Step at a time with progress, previous/next, a step list, and a "Mark step done" action.
+- A Step is complete when every required Checkpoint has a response. Save responses automatically (debounced) so nothing is lost on a dropped connection.
+- Block rules: `text` is Markdown (sanitized, section 12); `image` has alt text and a caption; `video` is an embed from an allowlist (YouTube, Vimeo) with a link fallback; `code` has language, copy button and optional filename; `callout` has tone `tip|note|warning`; `checkpoint` types: `reflect` (text), `short_answer`, `link`, `confirm` (checkbox), optional screenshot upload.
+- Paid items may expose **free preview steps** (`is_free_preview`).
+- Lesson **Q&A**: every Step has a comments thread; learners mark a comment as a question; mentors and the asker can mark an answer.
+- Resume: "Continue" always returns to the last unfinished Step.
+
+### 5.2 Paths, Courses, Playlists
+- **Onboarding quiz** (5-7 short questions: goal, current level, topics of interest, weekly time, device/tools): recommends 1 main Path and 2 alternatives. Skippable; retakeable from settings.
+- A Path has phases; each phase lists items with a short "why this next" line. Progress rolls up from Builds to Courses to Paths.
+- A Playlist is ordered, has a cover and description, and may be created by any approved mentor or the superadmin.
+- Discovery: Explore with search and filters (topic, level, free/paid, mentor, duration).
+
+### 5.3 AI generation (both learners and publishers)
+See section 8 for rules. Summary:
+- **Learner:** goal + topic + level + time available → a **private** Build draft (never listed, never sold).
+- **Publisher:** topic → outline; outline → Step blocks; rewrite/simplify a block. Output always lands as an editable draft flagged `ai_assisted`; the publisher must review before publishing.
+- **Showcase write-up:** drafted from the learner's own Checkpoint responses.
+
+### 5.4 Portfolio and proof of work (core product)
+- On finishing a Build the learner reaches the **Showcase editor**: AI drafts a summary, skills practiced, and challenges/how solved, **only from the learner's own responses**. The learner edits everything.
+- Learner adds optional **evidence links** and screenshots.
+- At completion the learner **picks visibility per Showcase**: `public`, `unlisted` (link only), or `private`. There is no silent default; the picker must be an explicit choice before publishing.
+- Labels on every Showcase: **Learner-documented**; if AI drafted text: **AI-assisted write-up**.
+- Portfolio page `/u/{username}`: profile header, Showcase grid, follower counts. Showcase page is shareable, has Open Graph tags, and can be exported to Markdown/PDF (OPEN: phase 2).
+- Only owners see private Showcases.
+
+### 5.5 Community (launch scope)
+- **Profiles with follow and an activity feed** ("Ada finished a Build", "Tobi published a Showcase"). Activities respect Showcase visibility.
+- **Comments and Q&A** on every Step and Showcase.
+- **Topic spaces:** discussion threads grouped by topic (Web dev, Data, Cybersecurity...). Created by superadmin.
+- Moderation from day one: report button, soft delete, rate limits, superadmin review queue.
+- Not in launch scope: mentor live sessions, direct messages.
+
+### 5.6 Mentor Studio
+- Apply → superadmin approves → Studio unlocked. Mentors then publish freely; the superadmin can unpublish anything.
+- **Block builder:** drag to reorder blocks and steps, add-block menu, autosave drafts, preview as learner, publish checklist (title, summary, level, topic, at least 1 Step, price valid).
+- **Pricing:** free ($0) or paid with NGN and/or USD prices (section 6).
+- Dashboard: sales, learners, earnings per currency, Q&A inbox.
+
+### 5.7 Notifications (Web Push)
+- Use a Laravel web-push notification channel (e.g. `laravel-notification-channels/webpush`) with VAPID keys and a service worker. Send via queue.
+- Events: reply to your comment, answer to your question, new follower, sale made (mentor), purchase receipt, withdrawal status change, mentor application result, Showcase published.
+- Ask permission only **after a meaningful action** (first completed Step or first comment), with a pre-prompt sheet first. On iPhone, push works only for an installed (Add to Home Screen) web app, so show install instructions.
+- Payloads are minimal and generic; no payment amounts or private content in the push text. Users can toggle each event type.
+
+---
+
+## 6. Money
+
+### 6.1 Rules
+- Store all amounts as **integer minor units** (kobo, cents) with an explicit currency (`NGN`, `USD`). Never floats.
+- Display `₦12,500` and `$15.00`; never mix currencies in one number. Learner chooses a preferred currency; show that price first when both exist.
+- Each paid item has one `prices` row per currency it supports. Free = no price required (`access = free`).
+- **Commission:** flat percentage in basis points from `settings.commission_bps` (value is **OPEN**; suggested starting range 15-20%). Snapshot `commission_bps`, `commission_minor` and `publisher_earning_minor` on every `order_item`; later changes never alter old sales.
+- Payments through **Bachs.io**. The owner supplies the API docs at `docs/integrations/bachs-io/` (**path to confirm**). **Do not invent endpoints or fields**; read those docs, and ask if USD, payouts or splits are not covered.
+- Webhooks: verify signature, store every event (`payment_webhook_events`, unique provider event id), process **idempotently**, never trust the browser redirect as proof of payment. Re-verify with the gateway before granting access if the docs allow.
+- Server computes price and total; the client sends only item ids and currency.
+
+### 6.2 Selling and bundling rule (avoids split payments)
+A paid container (Course, Playlist, Path) grants entitlement only to items **owned by the same publisher**. Another publisher's paid item stays separately priced and is shown with its own price badge inside the container. Free items from anyone may be listed.
+Buying a container creates entitlements for the container and its included same-owner items **as they exist at purchase time** (OPEN: whether later additions are included; default: yes for the same Course/Playlist).
+
+### 6.3 Order flow
+`pending` → (webhook) `paid` | `failed` | `expired`; later `refunded`. On `paid`: create entitlements, write wallet ledger credits for the publisher (status `pending` until the hold ends), send receipt, notify mentor.
+UI states to design for: awaiting confirmation (webhook delay), success, failed with reason, already owned, price changed since page load.
+
+### 6.4 Wallet and withdrawals
+- One wallet per user **per currency**. Truth is `wallet_ledger_entries`; balances are sums (cached only if needed).
+- Entry types: `sale_credit` (pending), `release` (pending → available after `settings.hold_days`), `withdrawal_debit`, `refund_debit`, `adjustment` (admin, with reason).
+- Mentor requests a withdrawal ≤ available balance and ≥ `settings.min_withdrawal` for that currency; status `pending → approved → paid | rejected`. Superadmin approves; if Bachs.io supports payouts, the agent proposes automation after the manual flow works.
+- Bank details live in `payout_accounts`, `encrypted` casts, never logged or shown in full (mask to last 4).
+- **OPEN:** refund policy and window; mentor identity/KYC; tax handling; whether holding funds needs regulatory review. Do not assume; ask the owner.
+
+---
+
+## 7. Content model rules
+- Statuses: `draft → published → unpublished`. Unpublishing never removes access for people who already own it.
+- Learner-generated Builds: `origin = ai_learner`, `visibility = private`, owner-only, not searchable, not sellable.
+- Slugs are unique, human-readable, and stable after publishing.
+- Deleting content that has orders is a soft delete only.
+
+## 8. AI rules
+
+- Use the **Laravel AI SDK with a custom provider** (owner's choice). Check the installed version's docs (Boost `search-docs` if available) before writing code. Do not hardcode a model or vendor name in feature code; wrap calls in one interface (e.g. `App\Ai\AiGateway`) with task classes per use case.
+- Run all generations as **queued jobs** with progress state the UI can poll (`ai_generations.status`: `queued|running|succeeded|failed`). Never block a request on the model.
+- Use **structured output** and validate it against the Block schema before saving; reject and retry once on invalid output.
+- Prompts live in version-controlled files (`resources/prompts/`), not inline strings.
+- Quotas: per-user daily limits from `settings`; a failed generation does not consume quota. Add per-user rate limiting.
+- Safety: moderate learner goals and publisher inputs; refuse harmful-cyber content that goes beyond defensive/educational scope; no medical/legal/financial advice.
+- Grounding: the Showcase write-up may only use facts present in the learner's responses, step titles and links. No invented tools, results or metrics.
+- Label AI output in the UI (`AI-generated` for learner Builds, `AI-assisted` for publisher drafts and write-ups). A human must publish; AI never publishes.
+- Log `kind`, model id, token counts, latency and errors in `ai_generations`. Do not log secrets.
+
+### 8.1 Build draft shape (validate against this)
+```json
+{
+  "title": "string",
+  "summary": "string",
+  "level": "beginner|intermediate|advanced",
+  "est_minutes": 60,
+  "steps": [
+    {
+      "title": "string",
+      "est_minutes": 8,
+      "blocks": [
+        {"type": "text", "data": {"markdown": "..."}},
+        {"type": "code", "data": {"language": "php", "filename": "optional", "code": "..."}},
+        {"type": "callout", "data": {"tone": "tip", "markdown": "..."}},
+        {"type": "checkpoint", "data": {"kind": "reflect", "prompt": "What happened when you ran it?", "required": true}}
+      ]
+    }
+  ]
+}
+```
+Every Step must end with at least one required `checkpoint`.
+
+---
+
+## 9. Data model (main tables; add `created_at/updated_at`, indexes and foreign keys)
+
+- `users`: name, username (unique), email, password, `role`, `preferred_currency`, country.
+- `profiles`: user_id, headline, bio, avatar_path, links (json), mentor_bio.
+- `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
+- `topics`: name, slug, parent_id.
+- `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|paid`), status, visibility, ai_assisted, published_at.
+- `steps`: build_id, position, title, est_minutes, is_free_preview, blocks (json).
+- `courses` / `course_items(course_id, build_id, position)`.
+- `playlists` / `playlist_items(playlist_id, itemable_type, itemable_id, position, note)`.
+- `paths` / `path_phases(path_id, position, title)` / `path_items(phase_id, itemable_type, itemable_id, position, why)`.
+- `prices`: sellable_type, sellable_id, currency, amount_minor (unique per sellable+currency).
+- `orders`: user_id, currency, total_minor, status, gateway, gateway_reference (unique), paid_at.
+- `order_items`: order_id, sellable_type/id, publisher_id, unit_price_minor, commission_bps, commission_minor, publisher_earning_minor.
+- `payment_webhook_events`: provider_event_id (unique), payload (json), processed_at.
+- `entitlements`: user_id, sellable_type/id, source (`purchase|free_claim|admin_grant`), order_id, granted_at, revoked_at.
+- `wallets`: user_id, currency (unique pair). `wallet_ledger_entries`: wallet_id, type, amount_minor (signed), status, available_at, order_item_id, withdrawal_request_id, reference.
+- `withdrawal_requests`: user_id, currency, amount_minor, status, reviewed_by, payout_reference. `payout_accounts`: user_id, bank_code, account_number (encrypted), account_name.
+- `enrollments`: user_id, enrollable_type/id, last_step_id, started_at, completed_at.
+- `step_progress`: user_id, step_id, status, responses (json keyed by block id), completed_at.
+- `showcases`: user_id, build_id, slug, title, summary_final, summary_ai, skills (json), challenges, evidence_links (json), visibility, status, ai_generation_id, published_at (unique user+build).
+- `ai_generations`: user_id, kind, input (json), output (json), status, model, tokens_in, tokens_out, error.
+- `quiz_attempts`: user_id, answers (json), recommended_path_id.
+- Community: `follows`, `activities`, `comments` (commentable, parent_id, is_question, is_answer, status), `spaces`, `threads`, `thread_posts`, `reports`.
+- Platform: `settings` (key/value: commission_bps, hold_days, min_withdrawal_ngn/usd, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
+
+## 10. Routes (Livewire full-page components)
+
+`/` landing · `/start` quiz · `/explore` · `/paths/{slug}` · `/courses/{slug}` · `/playlists/{slug}` · `/builds/{slug}` · `/learn/{build}/{step?}` player · `/generate` · `/me` My learning · `/u/{username}` Portfolio · `/u/{username}/{showcase}` · `/community` · `/community/{space}` · `/community/{space}/{thread}` · `/notifications` · `/settings` · `/checkout/{order}` · `/studio` · `/studio/builds/{build}/edit` · `/studio/wallet` · `/admin/...` (applications, content, reports, withdrawals, settings, users, AI usage).
+
+## 11. Code conventions
+- Follow `AGENTS.md` (Laravel Boost). Check `composer.json`/`package.json` for the actual Laravel, Livewire and Tailwind versions before writing code.
+- Thin Livewire components; business logic in **Action** classes (`app/Actions/...`) and services; money and ledger logic in dedicated, heavily tested classes. Value objects/enums for `Currency`, `Money`, `Role`, statuses.
+- Policies for every model; Form validation via Livewire form objects or Form Requests; no logic in Blade.
+- Wrap multi-table writes (orders, ledger, entitlements) in DB transactions with row locks where needed.
+- Queues for AI, push, receipts, webhook processing. Scheduled job for releasing wallet holds.
+- Use the repo's test framework (see `phpunit.xml`). **Feature tests are mandatory** for: webhook idempotency, entitlement checks, commission math, wallet ledger, withdrawal limits, policy gates, and AI output validation.
+- Run the formatter and tests before reporting a task done. Do not add packages unless needed; explain why when you do.
+- Seeds and examples use realistic local content (names like Tobi, Amaka, Chidi, Zainab; ₦ prices). No lorem ipsum.
+
+## 12. Security and privacy
+- Markdown: render with raw HTML stripped and unsafe links disabled. Embeds only from the allowlist, using privacy-friendly domains where available.
+- Uploads: validate type and size, randomize names, private disk with signed URLs for private files.
+- Rate-limit AI, comments, auth, push subscription and webhook endpoints.
+- Authorization on every read of step content (entitlement check), not only on the page.
+- Encrypt bank details; never log card/bank data, tokens or full payloads containing secrets.
+- Admin actions (unpublish, ban, adjust wallet, approve withdrawal) write `audit_logs` and confirm in the UI.
+- Show only minimal personal data on public pages (username, name, headline, Showcases).
+
+## 13. Build order (milestones)
+1. **Foundation:** auth, roles, policies, profile, mentor application + admin approval, `settings`, audit log.
+2. **Content core:** topics, block schema, Studio block builder, Builds/Steps, Courses, preview.
+3. **Learning loop:** Build player, progress, autosaved Checkpoints, enrollments, Q&A comments.
+4. **Discovery:** onboarding quiz, Paths, Playlists, Explore.
+5. **Money:** prices, orders, Bachs.io checkout + webhooks, entitlements, wallet ledger, withdrawals, admin review.
+6. **Proof of work:** Showcase editor, visibility picker, Portfolio and public Showcase pages.
+7. **AI:** gateway, learner Build generation, Showcase write-up, publisher assist.
+8. **Community + push:** follows, feed, spaces, reports/moderation, Web Push, PWA install.
+Each milestone is done when it works at 390px and desktop, has empty/loading/error states, has the tests listed in section 11, and this file is updated if a decision changed.
+
+## 14. Working agreement for the agent
+- Plan first for tasks that touch money, auth, or the data model; show the plan, then implement.
+- Prefer small, reviewable changes. Never rewrite unrelated files.
+- Do not invent product decisions. Ask, then log the answer below.
+- For any UI, load the `praxmind-ui` skill first.
+- Do not edit the Laravel Boost managed block in `AGENTS.md`. Durable decisions and traps are recorded with Boost's `record-rule` tool (into `.ai/rules`), not by hand-editing rule files.
+
+## 15. Decisions log and OPEN items
+
+| # | Item | Status |
+|---|---|---|
+| 1 | Publishing: approved mentors only; publish freely after approval | Decided |
+| 2 | One-time purchases only (no subscriptions) | Decided |
+| 3 | Currencies NGN and USD | Decided |
+| 4 | Proof of work = self-reported + AI write-up; visibility chosen per Showcase | Decided |
+| 5 | Wallet with withdrawal requests | Decided |
+| 6 | Flat commission percentage | Decided; **value OPEN** |
+| 7 | Hold period before earnings are withdrawable | OPEN (suggest 7-14 days) |
+| 8 | Refund policy and window | OPEN |
+| 9 | Bachs.io: USD support, payouts, split support, sandbox | OPEN: confirm in their docs |
+| 10 | Mentor KYC / identity checks, tax, regulatory review of wallets | OPEN |
+| 11 | Later additions to a purchased container: included or not | OPEN (default: included, same owner) |
+| 12 | Certificates / export of Showcases to PDF | OPEN (phase 2) |

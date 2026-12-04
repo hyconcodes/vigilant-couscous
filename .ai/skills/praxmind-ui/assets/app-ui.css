@@ -1,0 +1,205 @@
+/*
+  praxmind-ui starter for resources/css/app.css (Tailwind v4).
+  Untested against your exact Tailwind version: check package.json first.
+  For Tailwind v3, move the tokens into tailwind.config.js (see references/tokens-tailwind.md).
+  Keep any @source / @plugin lines that Laravel already put in your app.css and merge them with this file.
+*/
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* surfaces and text */
+  --color-canvas: #ffffff;
+  --color-surface: #f7f8fc;
+  --color-chip: #eef0f8;
+  --color-line: #e2e5f1;
+  --color-ink: #0e1020;
+  --color-ink-900: #171a2e;
+  --color-ink-700: #3a3f5c;
+  --color-ink-300: #c3c7db;
+  --color-muted: #565b7c;
+  --color-subtle: #6b7194;
+
+  /* brand (indigo) */
+  --color-brand-50: #eeedfe;
+  --color-brand-100: #dedbfb;
+  --color-brand-600: #4b3fe0;
+  --color-brand-700: #3b30c4;
+  --color-brand-800: #2f2699;
+
+  /* spark (coral): money actions only */
+  --color-spark: #ff6b4a;
+  --color-spark-hover: #f2572f;
+  --color-spark-soft: #ffe9e2;
+  --color-spark-ink: #b83a1d;
+
+  /* mint: progress, free, success */
+  --color-mint: #1fb58f;
+  --color-mint-soft: #ddf6ee;
+  --color-mint-ink: #0b6b52;
+
+  /* info, caution, danger */
+  --color-cyan: #22c7e8;
+  --color-cyan-soft: #ddf6fb;
+  --color-cyan-ink: #0b5f72;
+  --color-amber: #f5b93a;
+  --color-amber-soft: #fff1cc;
+  --color-amber-ink: #7a4d00;
+  --color-danger: #c4282d;
+  --color-danger-bright: #e5484d;
+  --color-danger-soft: #fdecec;
+
+  /* radii */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-sheet: 24px;
+  --radius-pill: 999px;
+
+  /* shadows */
+  --shadow-soft: 0 6px 20px rgb(14 16 32 / 0.06), 0 1px 3px rgb(14 16 32 / 0.05);
+  --shadow-lift: 0 18px 40px rgb(14 16 32 / 0.14), 0 4px 10px rgb(14 16 32 / 0.06);
+  --shadow-cta: 0 8px 20px rgb(75 63 224 / 0.28);
+  --shadow-commit: 0 8px 20px rgb(255 107 74 / 0.3);
+}
+
+/* ---------- base ---------- */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    color: var(--color-ink);
+    background: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+  body { min-height: 100dvh; }
+  [x-cloak] { display: none !important; }
+  :focus-visible { outline: 2px solid var(--color-brand-600); outline-offset: 2px; }
+}
+
+/* ---------- safe areas / PWA ---------- */
+@utility pt-safe { padding-top: env(safe-area-inset-top, 0px); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom, 0px); }
+
+/* ---------- components ---------- */
+@layer components {
+  /* buttons: 48px on mobile, 44px from md up */
+  .btn {
+    @apply inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-5
+           text-[15px] font-semibold text-white shadow-cta transition active:scale-[.98]
+           hover:bg-brand-700 disabled:opacity-50 disabled:shadow-none md:h-11 md:w-auto;
+  }
+  .btn-secondary { @apply bg-chip text-ink shadow-none hover:bg-brand-100; }
+  /* coral = money moves (Buy, Pay, Request withdrawal). Ink text, never white. */
+  .btn-commit { @apply bg-spark text-ink shadow-commit hover:bg-spark-hover; }
+  .btn-danger { @apply bg-danger text-white shadow-none hover:bg-danger; }
+  .btn-ghost { @apply bg-transparent text-brand-600 shadow-none hover:bg-brand-50; }
+
+  .icon-btn {
+    @apply relative grid size-11 shrink-0 place-items-center rounded-full bg-chip text-ink
+           transition active:scale-95 md:size-10;
+  }
+  .icon-btn::after { content: ""; position: absolute; inset: -2px; } /* keeps hit area at 44px */
+
+  .chip {
+    @apply inline-flex h-9 items-center gap-1.5 rounded-pill bg-chip px-3.5 text-[13px] font-medium text-ink md:h-8;
+  }
+  .chip-on { @apply bg-brand-600 text-white; }
+
+  /* badges */
+  .badge { @apply inline-flex h-6 items-center gap-1 rounded-pill px-2.5 text-xs font-semibold; }
+  .badge-free { @apply bg-mint-soft text-mint-ink; }
+  .badge-paid { @apply bg-ink text-white; }
+  .badge-ai { @apply bg-amber-soft text-amber-ink; }
+  .badge-doc { @apply bg-brand-50 text-brand-800; }   /* "Learner-documented" */
+  .badge-locked { @apply bg-chip text-muted; }
+  .badge-error { @apply bg-danger-soft text-danger; }
+
+  .card { @apply rounded-card bg-canvas shadow-soft; }
+
+  .field {
+    @apply h-12 w-full rounded-control border border-line bg-canvas px-4 text-[15px] text-ink
+           placeholder:text-muted focus:border-brand-600 focus:outline-none md:h-11;
+  }
+  .field-area { @apply min-h-28 py-3; }
+  .field-error { @apply border-danger-bright; }
+
+  .sheet {
+    @apply fixed inset-x-0 bottom-0 z-50 max-h-[90dvh] overflow-y-auto rounded-t-sheet bg-canvas p-5 shadow-lift
+           md:inset-auto md:left-1/2 md:top-1/2 md:w-[480px] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-sheet;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  }
+  .sheet-handle { @apply mx-auto mb-4 h-1 w-10 rounded-pill bg-line md:hidden; }
+
+  /* code and Studio preview: the only dark surface in v1 */
+  .ink-panel {
+    @apply overflow-x-auto rounded-control bg-ink-900 p-4 font-mono text-[14px] leading-relaxed text-ink-300;
+  }
+
+  /* progress */
+  .progress { @apply h-2 w-full overflow-hidden rounded-pill bg-chip; }
+  .progress > span { @apply block h-full rounded-pill bg-mint transition-[width] duration-300; }
+
+  /* step rail: <ol class="rail"><li class="rail-item" data-state="done|current|todo"> */
+  .rail { @apply relative ml-2.5; }
+  .rail-item { @apply relative pl-8 pb-6 last:pb-0; }
+  .rail-item::before { content: ""; @apply absolute left-[9px] top-5 h-full w-0.5 bg-line; }
+  .rail-item:last-child::before { display: none; }
+  .rail-item::after {
+    content: ""; @apply absolute left-0 top-0.5 size-5 rounded-full border-2 border-line bg-canvas;
+  }
+  .rail-item[data-state="done"]::after { @apply border-mint bg-mint; }
+  .rail-item[data-state="done"]::before { @apply bg-mint; }
+  .rail-item[data-state="current"]::after { @apply border-brand-600 bg-brand-50 ring-4 ring-brand-100; }
+
+
+  /* lesson text: sanitized Markdown rendered server-side inside <div class="lesson"> */
+  .lesson { @apply text-base leading-relaxed text-ink; max-width: 72ch; }
+  .lesson > * + * { margin-top: 1em; }
+  .lesson h2 { @apply mt-8 text-xl font-bold; }
+  .lesson h3 { @apply mt-6 text-lg font-semibold; }
+  .lesson a { @apply font-medium text-brand-600 underline underline-offset-2; }
+  .lesson ul { @apply list-disc pl-6; }
+  .lesson ol { @apply list-decimal pl-6; }
+  .lesson li + li { margin-top: .35em; }
+  .lesson code:not(pre code) { @apply rounded bg-chip px-1.5 py-0.5 font-mono text-[0.9em]; }
+  .lesson blockquote { @apply border-l-4 border-brand-100 pl-4 text-muted; }
+  .lesson img { @apply h-auto max-w-full rounded-control; }
+
+  .skeleton { @apply animate-pulse rounded-control bg-chip; }
+
+  /* soft hero wash: must fade to white */
+  .wash {
+    background:
+      radial-gradient(60% 45% at 12% 8%, rgb(222 219 251 / 0.95), transparent 70%),
+      radial-gradient(55% 40% at 92% 14%, rgb(221 246 238 / 0.95), transparent 70%),
+      radial-gradient(50% 40% at 80% 48%, rgb(221 246 251 / 0.8), transparent 70%),
+      #fff;
+  }
+
+  /* topic cover fallbacks */
+  .cover-web       { background: linear-gradient(135deg, #4b3fe0, #22c7e8); }
+  .cover-app       { background: linear-gradient(135deg, #22c7e8, #1fb58f); }
+  .cover-data      { background: linear-gradient(135deg, #1fb58f, #f5b93a); }
+  .cover-marketing { background: linear-gradient(135deg, #ff6b4a, #f5b93a); }
+  .cover-cyber     { background: linear-gradient(135deg, #171a2e, #4b3fe0); }
+  .cover-hardware  { background: linear-gradient(135deg, #f5b93a, #ff6b4a); }
+  .cover-ai        { background: linear-gradient(135deg, #3b30c4, #22c7e8); }
+
+  /* avatar placeholders, pick with user_id % 5 */
+  .ph-0 { background: linear-gradient(135deg, #4b3fe0, #22c7e8); }
+  .ph-1 { background: linear-gradient(135deg, #1fb58f, #22c7e8); }
+  .ph-2 { background: linear-gradient(135deg, #ff6b4a, #f5b93a); }
+  .ph-3 { background: linear-gradient(135deg, #3b30c4, #ff6b4a); }
+  .ph-4 { background: linear-gradient(135deg, #f5b93a, #1fb58f); }
+}
+
+/* ---------- motion (decorative only) ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-enter { animation: sheet-in 260ms ease-out; }
+  @keyframes sheet-in { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .pulse-done { animation: pulse-done 600ms ease-out 1; }
+  @keyframes pulse-done { 0% { box-shadow: 0 0 0 0 rgb(31 181 143 / .45); } 100% { box-shadow: 0 0 0 18px rgb(31 181 143 / 0); } }
+}
