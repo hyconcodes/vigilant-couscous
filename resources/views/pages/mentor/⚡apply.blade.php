@@ -137,7 +137,7 @@ new class extends Component
             />
 
             <fieldset class="space-y-2">
-                <legend class="text-sm font-medium text-ink">Sample links</legend>
+                <legend class="text-sm font-medium text-fg">Sample links</legend>
                 <p class="text-xs text-muted">Up to 5 links to your work, portfolio or public profile.</p>
 
                 @foreach ($sampleLinks as $index => $link)
@@ -159,12 +159,12 @@ new class extends Component
                         </button>
                     </div>
                     @error('sampleLinks.'.$index)
-                        <p class="text-xs font-medium text-danger">{{ $message }}</p>
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                 @endforeach
 
                 @if (count($sampleLinks) < 5)
-                    <button type="button" wire:click="addLink" class="text-sm font-medium text-brand-600 hover:underline">
+                    <button type="button" wire:click="addLink" class="text-sm font-medium text-brand-fg hover:underline">
                         Add another link
                     </button>
                 @endif

@@ -1,6 +1,6 @@
 # Screens: tablet and desktop
 
-Same screens and numbering as `screens-mobile.md`. This file says only what **changes** at wider widths; if a screen is not mentioned, it follows mobile with the grid and spacing rules below. Design frames: tablet 820x1180, desktop 1440x900.
+Same screens and numbering as `screens-mobile.md`. This file says only what **changes** at wider widths; if a screen is not mentioned, it follows mobile with the grid and spacing rules below. Design frames: tablet 820x1180, desktop 1440x900. Every screen is designed in **both light and dark themes**; verify at 1280px in both, plus system mode.
 
 ## Contents
 
@@ -15,7 +15,7 @@ Shell and global rules · 1-2 Landing, auth, quiz · 3 Home · 4 Explore · 5-8 
 | >= 1280 | Sidebar + content max 1200px; the step player and Q&A may use a right panel (320px) |
 
 - **Sidebar (learner):** logo · Home · Explore · My learning · Portfolio · Community · divider · `Generate a Build` · Notifications · Settings · user card at the bottom with role switch. **Studio sidebar:** Dashboard · Content · Earnings · Q&A · Settings. **Admin sidebar:** Applications · Content · Reports · Withdrawals · Users · Settings · AI usage.
-- **Top bar:** global search (`/` focuses it), bell, wallet pill (mentors), avatar menu. Page title lives in the content area, not the top bar.
+- **Top bar:** global search (`/` focuses it), bell, wallet pill (mentors), avatar menu (includes the quick Light / Dark / System theme row). Page title lives in the content area, not the top bar.
 - **Grids:** 2 columns at tablet, 3 at 1024, 4 at 1280 for cards; gap 20px. Use the vertical Course card, not the compact row (compact rows are for dense lists and the Studio).
 - **Sheets become modals** (480px, centered). Filters become an inline left filter panel on Explore (>= 1024).
 - Buttons are auto width (44px tall) and right-aligned in forms and modals; the primary action is the right-most button.
@@ -23,7 +23,7 @@ Shell and global rules · 1-2 Landing, auth, quiz · 3 Home · 4 Explore · 5-8 
 
 ## 1-2 Landing, auth, quiz
 
-- **Landing:** two-column hero (copy left, a calm illustrated Showcase/step-rail composition right) on `.wash`; sections for Topics (7 tiles), How it works (3-step rail laid out horizontally), featured Courses (4-up), "Become a mentor" band with `Apply` secondary button, footer.
+- **Landing:** two-column hero (copy left, a calm illustrated Showcase/step-rail composition right) on `.wash` (dark variant fades into `canvas`); sections for Topics (7 tiles), How it works (3-step rail laid out horizontally), featured Courses (4-up), "Become a mentor" band with `Apply` secondary button, footer.
 - **Auth:** centered 440px card on `surface`, logo above; no split-screen imagery needed.
 - **Quiz:** centered card max 640px, progress segments above, one question per view, `Back` and `Continue` buttons side by side; keyboard: number keys select options, Enter continues. Result page shows the recommended Path large on the left and alternatives stacked on the right.
 
@@ -47,7 +47,7 @@ Layout at >= 1280: `grid-cols-[280px_minmax(0,1fr)_320px]`.
 - **Left:** Build title, overall progress, **step rail** (scrolls independently, current Step kept in view, locked/preview states). Collapsible to a thin rail at 1024-1279, where the right panel becomes tabs under the content.
 - **Center:** the reading column (`max-w-[720px]`), Step title, blocks, Checkpoints; code blocks use the full column width. **Action row** at the end of the content: `Previous` secondary, `Mark step done` primary (becomes `Next step`), plus a keyboard hint (`←` `→`).
 - **Right panel:** tabs **Questions** (thread for this Step, composer) and **Notes** (private scratchpad, autosaved). Hidden below 1280.
-- The player hides the sidebar by default (a `Menu` button restores it) to maximise focus; top bar stays minimal (back to Build, progress, avatar).
+- The player hides the sidebar by default (a `Menu` button restores it) to maximise focus; top bar stays minimal (back to Build, progress, avatar). The player respects the active theme in both light and dark.
 
 ## 10 Generate a Build
 
@@ -72,7 +72,7 @@ Buy modal (480px) from any price panel; the full return page `/checkout/{order}`
 
 ## 15 Settings
 
-Left sub-navigation (Profile, Currency, Notifications, Purchases, Mentor, Payout, Account), content in cards to the right (max 720px). Push settings explain per-event toggles and show a test-notification button.
+Left sub-navigation (Appearance, Profile, Currency, Notifications, Purchases, Mentor, Payout, Account), content in cards to the right (max 720px). Appearance holds the Light / Dark / System segmented control (System default); the avatar menu repeats it as a quick row. Push settings explain per-event toggles and show a test-notification button.
 
 ## 16 Studio dashboard and content
 
@@ -85,7 +85,7 @@ Layout at >= 1280: `grid-cols-[280px_minmax(0,1fr)_320px]`; at 1024-1279 the rig
 - **Left: outline** (Build title/summary, drag-sortable Step list, `Add Step`, step status dots).
 - **Center: canvas** (the Step as learners will see it, in the reading column): blocks as editable cards with drag handle, hover toolbar (Move, Duplicate, Delete), inline editing; `+` insertion points between blocks open the **block menu popover** (Text, Image, Video, Code, Callout, Checkpoint, `AI assist`). Markdown editing with a live preview toggle for text blocks.
 - **Right: inspector** for the selected Step/block: block options (code language, filename; callout tone; checkpoint kind and required), Step options (minutes, free preview toggle), and **AI assist** (outline from topic, draft this Step, simplify/rewrite selection). AI output arrives as a draft with an `AI-assisted` badge and Accept/Discard buttons; nothing is applied silently.
-- **Top bar:** title, `Saved` status, `Preview as learner` (opens the player in a panel), readiness chip, `Publish` primary.
+- **Top bar:** title, `Saved` status, `Preview as learner` (opens the player in a panel), readiness chip, `Publish` primary. The builder, preview and player respect the active theme.
 - Keyboard: `Cmd/Ctrl+S` forces save, `Cmd/Ctrl+Enter` adds a block after the current one, `Alt+↑/↓` moves a block.
 
 ## 18 Publish and pricing
@@ -98,7 +98,7 @@ Two currency cards side by side, ledger table below (Date, Type, Reference, Stat
 
 ## 20 Superadmin (desktop-first, still on tokens)
 
-`surface` background, white `card` panels, tables with sticky headers and 48px rows, status chips with icon + text. Master-detail layouts (list left, detail right) for **Applications**, **Reports**, **Withdrawals**.
+`surface` background, `canvas` `card` panels, tables with sticky headers and 48px rows, status chips with icon + text. Master-detail layouts (list left, detail right) for **Applications**, **Reports**, **Withdrawals**.
 - **Applications:** applicant pitch, expertise, sample links, Approve / Reject (note) with confirm modal.
 - **Content:** search any item, preview, `Unpublish` with reason.
 - **Reports:** reported item in context, actions (Dismiss, Remove, Warn user).
@@ -111,6 +111,7 @@ Destructive or money-affecting actions always confirm in a modal and write the a
 
 - Focus order follows reading order; sidebar and top bar have a `Skip to content` link.
 - The step player supports `←` `→` for Steps, `Esc` to close panels, and `?` for a shortcuts modal.
-- Use `wire:navigate` for page transitions; keep scroll position when going back to Explore or lists.
+- Use `wire:navigate` for page transitions; keep scroll position when going back to Explore or lists. Re-apply the stored theme after navigation.
 - At 1440+ do not stretch content: respect the max widths above and let `surface` show on the sides.
+- Theme persists across reload and `wire:navigate`; verify light, dark and system at 1280px.
 - Print styles are out of scope for v1 (Showcase PDF export is phase 2).

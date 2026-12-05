@@ -13,6 +13,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 7. Money: price panel, order summary, wallet card, ledger row
 8. Community: comment, thread row, activity row
 9. States: skeleton, empty, offline banner, save status
+10. Theming: theme switcher, illustrations, charts, code panel
 
 ---
 
@@ -39,7 +40,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 ```blade
 {{-- x-money: integer minor units + currency. NGN => ₦12,500  USD => $15.00 --}}
 @props(['amountMinor', 'currency'])
-<span {{ $attributes->class('tabular-nums') }}>{{ app(\App\Support\MoneyFormatter::class)->format($amountMinor, $currency) }}</span>
+<span {{ $attributes->class('tabular-nums') }}>{{ \App\Support\MoneyFormatter::format($amountMinor, $currency) }}</span>
 ```
 Create `MoneyFormatter` if missing: no floats, whole naira without decimals when the amount is whole, dollars always two decimals.
 
@@ -76,7 +77,7 @@ Add a text value next to it ("40%" or "3 of 8 Steps"); the bar is not the only s
       <li>
         <a wire:navigate href="{{ $tab['href'] }}" @if($tab['active']) aria-current="page" @endif
            @class(['flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold',
-                   'text-brand-600' => $tab['active'], 'text-muted' => ! $tab['active']])>
+                   'text-brand-fg' => $tab['active'], 'text-muted' => ! $tab['active']])>
           <span @class(['grid h-7 w-12 place-items-center rounded-pill', 'bg-brand-50' => $tab['active']])>{{-- 22px icon --}}</span>
           {{ $tab['label'] }}
         </a>
@@ -134,7 +135,7 @@ Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:
 ```blade
 <div x-data="{ open:false }" x-on:open-sheet.window="if($event.detail.name==='{{ $name }}'){ open=true }"
      x-on:keydown.escape.window="open=false" x-show="open" x-cloak class="fixed inset-0 z-50">
-  <div class="absolute inset-0 bg-ink/40" x-on:click="open=false" aria-hidden="true"></div>
+  <div class="absolute inset-0 bg-scrim" x-on:click="open=false" aria-hidden="true"></div>
   <div class="sheet sheet-enter" role="dialog" aria-modal="true" aria-labelledby="{{ $name }}-title" x-trap.noscroll="open">
     <div class="sheet-handle"></div>
     {{ $slot }}
@@ -147,7 +148,7 @@ Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, d
 
 ## 6. Forms
 
-- **Field:** `.field`, visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`.
+- **Field:** `.field` (`border-edge bg-canvas text-fg placeholder:text-muted`), visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`.
 - **Visibility picker** (`x-visibility-picker`, no default):
 
 ```blade
@@ -185,3 +186,52 @@ The publish button is `disabled` until `visibility` is set.
 - **Empty state** (`x-empty`): 96px simple SVG on `.wash`, headline, one sentence, one action ("No Showcases yet. Finish a Build to create your first one." + `Browse Builds`).
 - **Offline banner:** slim `amber-soft` bar under the header, "You're offline. Your progress will sync when you're back." Network actions disabled with a label, not hidden.
 - **Save status** (`x-save-status`): `Saving…`, `Saved`, `Offline, will retry`; small muted text with an icon, `aria-live="polite"`.
+
+## 10. Theming
+
+`x-theme-switcher` is an Alpine + Livewire segmented control. It changes the theme instantly through the Alpine store, then persists the choice for signed-in users; guests only touch `localStorage`. Default is System. Use it in Settings > Appearance and as a quick row in the avatar menu.
+
+```blade
+{{-- resources/views/components/⚡theme-switcher.blade.php --}}
+@props(['variant' => 'settings'])
+
+@php
+    $initial = auth()->user()?->profile?->theme ?? 'system';
+    $options = [
+        ['value' => 'light', 'label' => 'Light', 'icon' => 'sun'],
+        ['value' => 'dark', 'label' => 'Dark', 'icon' => 'moon'],
+        ['value' => 'system', 'label' => 'System', 'icon' => 'device'],
+    ];
+@endphp
+
+<div
+    x-data="{ mode: @js($initial), choose(value) { this.mode = value; $store.theme.set(value); $wire.save(value); } }"
+    role="radiogroup"
+    aria-label="Appearance"
+    @class(['flex gap-1 rounded-control bg-chip p-1', 'w-full' => $variant === 'settings'])
+>
+    @foreach ($options as $option)
+        <button
+            type="button"
+            role="radio"
+            aria-checked="{{ $initial === $option['value'] ? 'true' : 'false' }}"
+            x-on:click="choose('{{ $option['value'] }}')"
+            x-bind:aria-checked="mode === '{{ $option['value'] }}'"
+            x-bind:class="mode === '{{ $option['value'] }}' ? 'bg-raised text-fg shadow-soft' : 'text-muted hover:text-fg'"
+            class="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-control px-3 text-xs font-semibold transition"
+        >
+            <x-theme-icon :name="$option['icon']" />
+            {{ $option['label'] }}
+        </button>
+    @endforeach
+</div>
+```
+
+The Livewire `save(string $mode)` method validates `light|dark|system`, calls `UpdateThemePreference` only when authenticated, and never writes for guests. The head partial mirrors the server value into `localStorage` so the choice survives reload and `wire:navigate`.
+
+Rules for themed assets:
+- Illustrations and empty-state art use `currentColor` or the semantic tokens, never fixed hex.
+- Charts use token colours and include a text/table alternative; verify both themes.
+- Code panels are `bg-code text-code-fg` in both themes and must pass 4.5:1.
+- User-uploaded images and topic cover gradients are not themed; small labels over covers may use `bg-code/35 text-code-fg`.
+- Test every screen in light and dark at 390px and 1280px, including system mode and reload.

@@ -2,7 +2,7 @@
 
 Vertical budgets are targets, not pixels to hard-code. Components named here are in `components.md`. The same screens at tablet and desktop are in `screens-desktop.md` (same numbering).
 
-Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Explore, Learn, Portfolio, Community; Studio: Dashboard, Content, Earnings, Q&A, More). The step player and builder hide the tab bar to give room to their action bars.
+Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Explore, Learn, Portfolio, Community; Studio: Dashboard, Content, Earnings, Q&A, More). The step player and builder hide the tab bar to give room to their action bars. Every screen is designed in **both light and dark themes**; verify at 390px in both, plus system mode.
 
 ## Contents
 1. Landing and auth
@@ -30,7 +30,7 @@ Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Ex
 ---
 
 ## 1. Landing and auth
-- **Landing (logged out):** `.wash` hero (about 55% height): logo, headline "Learn tech from zero. Build as you go." (display), one sentence ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail with 3 items (Pick a goal · Build in small steps · Share your Showcase), footer links.
+- **Landing (logged out):** `.wash` hero (about 55% height, with a dark variant that fades into `canvas`): logo, headline "Learn tech from zero. Build as you go." (display), one sentence ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail with 3 items (Pick a goal · Build in small steps · Share your Showcase), footer links.
 - **Register:** name, email, username (live availability, helper "You can't change this later"), password. One primary `Create account`. No social login row at launch.
 - **Login:** email, password, `Log in`, link `Forgot password?`.
 - **Verify email / reset:** simple centered title + sentence + one CTA. Resend with countdown.
@@ -89,7 +89,7 @@ Buy sheet from any price panel: item summary, currency toggle (if both), total, 
 
 ## 15. Notifications and settings
 - **Notifications:** list with icon, one-line generic text, time-ago, unread dot; tap goes to the item. Empty state.
-- **Settings** (grouped cards): Profile, Preferred currency, Notifications (push on/off + per-event toggles), Purchases, Become a mentor (applies, shows status), Payout account (mentors, masked), Privacy (Showcase defaults are not offered: visibility is chosen per Showcase), Log out.
+- **Settings** (grouped cards): **Appearance** (`x-theme-switcher`: Light / Dark / System, System default), Profile, Preferred currency, Notifications (push on/off + per-event toggles), Purchases, Become a mentor (applies, shows status), Payout account (mentors, masked), Privacy (Showcase defaults are not offered: visibility is chosen per Showcase), Log out. The avatar menu includes the same quick Light / Dark / System row. Signed-in choices sync to the account; guests persist locally.
 - **Mentor application sheet:** pitch, expertise, sample links, `Submit`; status chip afterwards (Pending, Approved, Not approved with note).
 
 ## 16. Studio: dashboard and content list
@@ -101,6 +101,7 @@ Works but is optimized for desktop; show a dismissible hint "Builds are easiest 
 - **Outline screen:** Build title/summary fields, ordered Step list with drag handles (long-press) and `Add Step`.
 - **Step editor screen:** top bar with Step title, `Saved` status, `Preview`. Blocks stacked as cards with a drag handle and overflow menu (Duplicate, Delete). `Add block` opens a **block menu sheet** (Text, Image, Video, Code, Callout, Checkpoint) and `AI assist` (outline, draft this Step, simplify this block). AI output arrives as an editable draft flagged `AI-assisted`.
 - **Checklist chip** in the top bar shows publish readiness and opens the publish sheet.
+- The builder, the learner preview and the player respect the active theme (light, dark or system).
 
 ## 18. Studio: publish and pricing
 Publish sheet: readiness checklist (title, summary, level, topic, at least 1 Step, every Step has a Checkpoint recommended, price valid) with icons + text, **price editor** (Free | Paid, per-currency amounts, earnings preview), cover picker, visibility in catalogue, `Publish` primary. After publishing: toast with `View` and `Share link`. Unpublish confirm explains owners keep access.
@@ -113,8 +114,9 @@ Desktop-first (see desktop file). On phones show a simple list-and-detail versio
 
 ## 21. States and PWA shell
 - **Loading:** skeletons shaped like content; control-level `wire:loading`. **Empty:** `x-empty` with one action. **Error:** inline for forms; failed loads show a card "Couldn't load. Try again" with retry; payments name the reason. **Offline:** amber banner; cached shell opens; network actions are disabled with a label; paid Step content is never cached, so an offline Step shows only what is already on screen.
-- **Manifest:** `display: standalone`, `theme_color` #FFFFFF, `background_color` #F7F8FC, name "Praxmind", maskable icon.
-- **Head:** viewport with `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-capable`, apple touch icon.
+- **Manifest:** `display: standalone`, `theme_color` #FFFFFF (manifests cannot adapt), `background_color` #F7F8FC, name "Praxmind", maskable icon.
+- **Head:** viewport with `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-capable`, apple touch icon. The theme-head partial sets `<meta name="theme-color">` to `#0E1020` in dark and `#FFFFFF` in light; both themes are supported.
 - **Install prompt:** dismissible card after the first completed Step (never on first load). On iPhone show "Share → Add to Home Screen" instructions, since iOS web push only works for installed web apps.
 - **Push pre-prompt sheet:** after the first completed Step or first comment ("Get notified when someone answers your question"), then the browser prompt. If denied, never re-ask automatically; settings shows how to enable.
 - **Service worker:** cache the shell and static assets; never cache Livewire responses, entitlement-gated Step content, or private files.
+- **Theme:** the shell, player, builder, sheets, toasts, empty states and skeletons are designed in light and dark; check 390px in both and confirm the choice survives reload and `wire:navigate`.

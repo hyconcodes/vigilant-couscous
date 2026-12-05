@@ -145,12 +145,12 @@ new class extends Component
                         </div>
 
                         <div class="flex items-center gap-2">
-                            <button type="button" wire:click="edit({{ $topic->id }})" class="text-sm font-medium text-brand-600 hover:underline">
+                            <button type="button" wire:click="edit({{ $topic->id }})" class="text-sm font-medium text-brand-fg hover:underline">
                                 Edit
                             </button>
 
                             @if ($topic->builds_count === 0 && $topic->courses_count === 0)
-                                <button type="button" wire:click="delete({{ $topic->id }})" wire:confirm="Delete this topic?" class="text-sm font-medium text-danger hover:underline">
+                                <button type="button" wire:click="delete({{ $topic->id }})" wire:confirm="Delete this topic?" class="text-sm font-medium text-danger-ink hover:underline">
                                     Delete
                                 </button>
                             @endif

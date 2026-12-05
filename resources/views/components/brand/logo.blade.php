@@ -19,5 +19,5 @@
         </span>
     @endif
 
-    <span class="truncate text-lg font-bold tracking-tight text-ink">{{ $platform->name() }}</span>
+    <span class="truncate text-lg font-bold tracking-tight text-fg">{{ $platform->name() }}</span>
 </a>

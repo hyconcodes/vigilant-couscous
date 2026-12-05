@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Enums\ThemePreference;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['user_id', 'headline', 'bio', 'avatar_path', 'links', 'mentor_bio'])]
+#[Fillable(['user_id', 'headline', 'bio', 'avatar_path', 'links', 'mentor_bio', 'theme'])]
 class Profile extends Model
 {
     use HasFactory;
@@ -20,6 +21,7 @@ class Profile extends Model
     {
         return [
             'links' => 'array',
+            'theme' => ThemePreference::class,
         ];
     }
 

@@ -7,6 +7,7 @@ Praxmind (praxmind.app) is a tech learning platform. Learners work through **Bui
 
 - **Product source of truth:** `docs/PRODUCT.md`. Before any feature task, read sections 1-4 (what Praxmind is, principles, glossary, roles) and the section for the feature you are touching. If an item is marked OPEN, ask the owner instead of guessing, then log the answer in section 15.
 - **UI work:** load the `praxmind-ui` skill first (palette, tokens, components, mobile and desktop layouts). Use only the glossary vocabulary (Path, Course, Build, Step, Playlist, Showcase, Portfolio, Checkpoint); never name or imitate other learning platforms.
+- **Light and dark UI:** support light and dark mode with semantic tokens from the `praxmind-ui` skill; never use raw colours or `dark:` overrides.
 - **Payments (Bachs.io):** read `docs/integrations/bachs-io/` before writing payment code. Do not invent endpoints, fields or webhook formats. Amounts are integers in minor units (NGN, USD); webhooks are signature-verified and idempotent.
 - **AI features:** Laravel AI SDK with the project's custom provider, behind one gateway interface, queued, with structured output validated against the Block schema in `docs/PRODUCT.md` section 8.
 - **Access control:** the server decides entitlements; never send paid Step content to a user without one. Use Policies for every model.
@@ -110,6 +111,23 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 - Laravel can be deployed using [Laravel Cloud](https://cloud.laravel.com/), which is the fastest way to deploy and scale production Laravel applications.
 - Activate the `deploying-to-cloud` skill whenever deploying to Laravel Cloud, configuring Cloud environments or resources, using the Cloud CLI, or troubleshooting Cloud deployments.
+
+=== herd rules ===
+
+# Laravel Herd
+
+- The application is served by Laravel Herd at `https?://[kebab-case-project-dir].test`. Use the `get-absolute-url` tool to generate valid URLs. Never run commands to serve the site. It is always available.
+- Use the `herd` CLI to manage services, PHP versions, and sites (e.g. `herd sites`, `herd services:start <service>`, `herd php:list`). Run `herd list` to discover all available commands.
+
+=== tests rules ===
+
+# Test Enforcement
+
+- Add or update tests for behavior and logic changes when a test provides meaningful regression coverage.
+- Pure copy, styling, and layout-only changes do not require new or updated tests.
+- When test coverage applies, run the affected tests and ensure they pass.
+- Test the changed behavior and its important failure modes, but do not add tests beyond them.
+- Read the `testing-best-practices` skill before writing tests.
 
 === laravel/core rules ===
 

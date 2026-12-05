@@ -81,11 +81,11 @@ new class extends Component
 
         <div class="flex items-center justify-between gap-3">
             <label class="inline-flex items-center gap-2 text-sm text-muted">
-                <input type="checkbox" wire:model="remember" class="size-4 rounded border-line text-brand-600 focus:ring-brand-600">
+                <input type="checkbox" wire:model="remember" class="size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
                 Remember me
             </label>
 
-            <a href="{{ route('password.request') }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+            <a href="{{ route('password.request') }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                 Forgot password?
             </a>
         </div>
@@ -98,6 +98,6 @@ new class extends Component
 
     <p class="mt-6 text-sm text-muted">
         New here?
-        <a href="{{ route('register') }}" wire:navigate class="font-medium text-brand-600 hover:underline">Create an account</a>.
+        <a href="{{ route('register') }}" wire:navigate class="font-medium text-brand-fg hover:underline">Create an account</a>.
     </p>
 </div>

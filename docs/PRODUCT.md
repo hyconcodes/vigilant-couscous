@@ -106,6 +106,7 @@ See section 8 for rules. Summary:
 - Events: reply to your comment, answer to your question, new follower, sale made (mentor), purchase receipt, withdrawal status change, mentor application result, Showcase published.
 - Ask permission only **after a meaningful action** (first completed Step or first comment), with a pre-prompt sheet first. On iPhone, push works only for an installed (Add to Home Screen) web app, so show install instructions.
 - Payloads are minimal and generic; no payment amounts or private content in the push text. Users can toggle each event type.
+- **Appearance:** light, dark or system (default system). The choice is per user (`profiles.theme`) and syncs across devices; guests persist locally in the browser. All UI uses semantic tokens from the `praxmind-ui` skill; no raw colours or per-component `dark:` overrides.
 
 ---
 
@@ -183,7 +184,7 @@ Every Step must end with at least one required `checkpoint`.
 ## 9. Data model (main tables; add `created_at/updated_at`, indexes and foreign keys)
 
 - `users`: name, username (unique), email, password, `role`, `preferred_currency`, country.
-- `profiles`: user_id, headline, bio, avatar_path, links (json), mentor_bio.
+- `profiles`: user_id, headline, bio, avatar_path, links (json), mentor_bio, theme (`light|dark|system`, default `system`).
 - `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
 - `topics`: name, slug, parent_id.
 - `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|paid`), status, visibility, ai_assisted, published_at.
@@ -230,6 +231,7 @@ Every Step must end with at least one required `checkpoint`.
 - Show only minimal personal data on public pages (username, name, headline, Showcases).
 
 ## 13. Build order (milestones)
+0. **Theming foundation (before milestone 1 features):** light/dark/system semantic tokens, anti-flash head, theme switcher in Settings > Appearance and the avatar menu, persisted `profiles.theme`. **Done.**
 1. **Foundation:** auth, roles, policies, profile, mentor application + admin approval, `settings` (including platform name/logo), audit log, real landing, About and Contact pages.
 2. **Content core:** topics, block schema, Studio block builder, Builds/Steps, Courses, preview.
 3. **Learning loop:** Build player, progress, autosaved Checkpoints, enrollments, Q&A comments.

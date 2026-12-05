@@ -228,20 +228,20 @@ new class extends Component
                 @endif
 
                 <div class="space-y-2">
-                    <label for="logo" class="block text-sm font-medium text-ink">Logo</label>
+                    <label for="logo" class="block text-sm font-medium text-fg">Logo</label>
                     <input
                         id="logo"
                         type="file"
                         wire:model="logo"
                         accept="image/jpeg,image/png,image/webp,image/svg+xml"
-                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink"
+                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                     >
                     <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 2 MB. Stored on Cloudflare R2.</p>
                     @error('logo')
-                        <p class="text-xs font-medium text-danger">{{ $message }}</p>
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                     @if (app(PlatformSettings::class)->logoPath())
-                        <button type="button" wire:click="removeLogo" class="text-sm font-medium text-danger hover:underline">
+                        <button type="button" wire:click="removeLogo" class="text-sm font-medium text-danger-ink hover:underline">
                             Remove logo
                         </button>
                     @endif
@@ -285,7 +285,7 @@ new class extends Component
                 />
 
                 <div>
-                    <label for="minWithdrawalNgn" class="block text-sm font-medium text-ink">Minimum withdrawal (₦)</label>
+                    <label for="minWithdrawalNgn" class="block text-sm font-medium text-fg">Minimum withdrawal (₦)</label>
                     <input
                         id="minWithdrawalNgn"
                         type="text"
@@ -296,12 +296,12 @@ new class extends Component
                     >
                     <p class="mt-1.5 text-xs text-muted">Major units, e.g. 5000 = ₦5,000.</p>
                     @error('minWithdrawalNgn')
-                        <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div>
-                    <label for="minWithdrawalUsd" class="block text-sm font-medium text-ink">Minimum withdrawal ($)</label>
+                    <label for="minWithdrawalUsd" class="block text-sm font-medium text-fg">Minimum withdrawal ($)</label>
                     <input
                         id="minWithdrawalUsd"
                         type="text"
@@ -312,7 +312,7 @@ new class extends Component
                     >
                     <p class="mt-1.5 text-xs text-muted">Major units, e.g. 10.00 = $10.00.</p>
                     @error('minWithdrawalUsd')
-                        <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                 </div>
             </div>

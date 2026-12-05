@@ -112,7 +112,7 @@ new class extends Component
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="preferred_currency" class="block text-sm font-medium text-ink">Preferred currency</label>
+                <label for="preferred_currency" class="block text-sm font-medium text-fg">Preferred currency</label>
                 <select
                     id="preferred_currency"
                     name="preferred_currency"
@@ -124,7 +124,7 @@ new class extends Component
                     @endforeach
                 </select>
                 @error('preferred_currency')
-                    <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                 @enderror
             </div>
 
@@ -145,6 +145,6 @@ new class extends Component
 
     <p class="mt-6 text-sm text-muted">
         Already have an account?
-        <a href="{{ route('login') }}" wire:navigate class="font-medium text-brand-600 hover:underline">Log in</a>.
+        <a href="{{ route('login') }}" wire:navigate class="font-medium text-brand-fg hover:underline">Log in</a>.
     </p>
 </div>

@@ -6,10 +6,10 @@
 @endphp
 
 <div {{ $attributes->only('class') }}>
-    <label for="{{ $name }}" class="block text-sm font-medium text-ink">
+    <label for="{{ $name }}" class="block text-sm font-medium text-fg">
         {{ $label }}
         @if ($required)
-            <span class="text-danger" aria-hidden="true">*</span>
+            <span class="text-danger-ink" aria-hidden="true">*</span>
         @endif
     </label>
 
@@ -28,6 +28,6 @@
     @endif
 
     @error($name)
-        <p id="{{ $name }}-error" class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+        <p id="{{ $name }}-error" class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
     @enderror
 </div>

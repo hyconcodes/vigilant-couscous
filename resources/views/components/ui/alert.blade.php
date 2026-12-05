@@ -4,7 +4,7 @@
     $classes = match ($tone) {
         'success' => 'bg-mint-soft text-mint-ink',
         'warning' => 'bg-amber-soft text-amber-ink',
-        'danger' => 'bg-danger-soft text-danger',
+        'danger' => 'bg-danger-soft text-danger-ink',
         default => 'bg-cyan-soft text-cyan-ink',
     };
 

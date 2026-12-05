@@ -68,7 +68,7 @@ new class extends Component
             @if (app(\App\Support\PlatformSettings::class)->contactEmail())
                 <p class="text-sm text-muted">
                     Prefer email? Write to
-                    <a href="mailto:{{ app(\App\Support\PlatformSettings::class)->contactEmail() }}" class="font-medium text-brand-600 underline underline-offset-2">
+                    <a href="mailto:{{ app(\App\Support\PlatformSettings::class)->contactEmail() }}" class="font-medium text-brand-fg underline underline-offset-2">
                         {{ app(\App\Support\PlatformSettings::class)->contactEmail() }}
                     </a>.
                 </p>

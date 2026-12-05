@@ -72,36 +72,36 @@ new class extends Component
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="level" class="block text-sm font-medium text-ink">Level</label>
+                <label for="level" class="block text-sm font-medium text-fg">Level</label>
                 <select id="level" wire:model="level" class="field mt-1.5">
                     @foreach (Level::cases() as $option)
                         <option value="{{ $option->value }}">{{ $option->label() }}</option>
                     @endforeach
                 </select>
                 @error('level')
-                    <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                 @enderror
             </div>
 
             <div>
-                <label for="topicId" class="block text-sm font-medium text-ink">Topic</label>
+                <label for="topicId" class="block text-sm font-medium text-fg">Topic</label>
                 <select id="topicId" wire:model="topicId" class="field mt-1.5">
                     @foreach ($this->topics as $topic)
                         <option value="{{ $topic->id }}">{{ $topic->name }}</option>
                     @endforeach
                 </select>
                 @error('topicId')
-                    <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                 @enderror
             </div>
         </div>
 
         <fieldset>
-            <legend class="text-sm font-medium text-ink">Access</legend>
+            <legend class="text-sm font-medium text-fg">Access</legend>
             <div class="mt-2 grid gap-2 sm:grid-cols-2">
                 @foreach (AccessType::cases() as $option)
-                    <label @class(['flex cursor-pointer items-start gap-3 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $access === $option->value, 'border-line bg-canvas' => $access !== $option->value])>
-                        <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="mt-1 size-4 text-brand-600 focus:ring-brand-600">
+                    <label @class(['flex cursor-pointer items-start gap-3 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $access === $option->value, 'border-edge bg-canvas' => $access !== $option->value])>
+                        <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="mt-1 size-4 text-brand-fg focus:ring-brand-600">
                         <span>
                             <span class="block text-sm font-semibold">{{ $option->label() }}</span>
                             <span class="block text-xs text-muted">
@@ -112,7 +112,7 @@ new class extends Component
                 @endforeach
             </div>
             @error('access')
-                <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
             @enderror
         </fieldset>
 

@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\ThemePreference;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,6 +26,7 @@ class ProfileFactory extends Factory
             'links' => [
                 ['label' => 'Portfolio', 'url' => fake()->url()],
             ],
+            'theme' => ThemePreference::System,
         ];
     }
 }

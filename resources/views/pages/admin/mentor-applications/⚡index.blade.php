@@ -79,7 +79,7 @@ new class extends Component
         </div>
 
         <div class="w-full md:w-56">
-            <label for="statusFilter" class="block text-sm font-medium text-ink">Show</label>
+            <label for="statusFilter" class="block text-sm font-medium text-fg">Show</label>
             <select id="statusFilter" wire:model.live="statusFilter" class="field mt-1.5">
                 <option value="pending">Pending</option>
                 <option value="approved">Approved</option>
@@ -94,7 +94,7 @@ new class extends Component
     @endif
 
     <div class="mt-6">
-        <label for="reviewNote" class="block text-sm font-medium text-ink">Review note (optional)</label>
+        <label for="reviewNote" class="block text-sm font-medium text-fg">Review note (optional)</label>
         <input id="reviewNote" type="text" wire:model="note" class="field mt-1.5" placeholder="Saved with the decision">
         <p class="mt-1 text-xs text-muted">Admin actions are logged.</p>
     </div>
@@ -161,7 +161,7 @@ new class extends Component
                             <ul class="mt-1 space-y-1 text-sm">
                                 @foreach ($application->sample_links as $link)
                                     <li>
-                                        <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="font-medium text-brand-600 underline underline-offset-2">
+                                        <a href="{{ $link }}" target="_blank" rel="noopener noreferrer" class="font-medium text-brand-fg underline underline-offset-2">
                                             {{ $link }}
                                         </a>
                                     </li>

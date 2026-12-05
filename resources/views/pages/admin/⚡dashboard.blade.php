@@ -42,7 +42,7 @@ new class extends Component
         <a href="{{ route('admin.applications.index') }}" wire:navigate class="card p-5 transition hover:shadow-lift">
             <p class="text-sm text-muted">Pending applications</p>
             <p class="mt-2 text-3xl font-bold tabular-nums">{{ $pendingApplications }}</p>
-            <p class="mt-2 text-sm font-medium text-brand-600">Review queue</p>
+            <p class="mt-2 text-sm font-medium text-brand-fg">Review queue</p>
         </a>
         <div class="card p-5">
             <p class="text-sm text-muted">Mentors</p>
@@ -55,7 +55,7 @@ new class extends Component
         <a href="{{ route('admin.audit-log') }}" wire:navigate class="card p-5 transition hover:shadow-lift">
             <p class="text-sm text-muted">Audit entries</p>
             <p class="mt-2 text-3xl font-bold tabular-nums">{{ $auditEntries }}</p>
-            <p class="mt-2 text-sm font-medium text-brand-600">Open log</p>
+            <p class="mt-2 text-sm font-medium text-brand-fg">Open log</p>
         </a>
     </div>
 

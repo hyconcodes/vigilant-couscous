@@ -109,7 +109,7 @@ new class extends Component
                                 <x-ui.button href="{{ route('studio.builds.edit', $build) }}" wire:navigate variant="secondary" class="w-auto">
                                     Edit
                                 </x-ui.button>
-                                <a href="{{ route('studio.builds.preview', $build) }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+                                <a href="{{ route('studio.builds.preview', $build) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                                     Preview
                                 </a>
                             </div>
@@ -164,7 +164,7 @@ new class extends Component
                                     Edit
                                 </x-ui.button>
                                 @if ($course->isPublished())
-                                    <a href="{{ route('courses.show', $course) }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+                                    <a href="{{ route('courses.show', $course) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                                         View
                                     </a>
                                 @endif

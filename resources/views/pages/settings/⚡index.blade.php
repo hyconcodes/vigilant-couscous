@@ -233,20 +233,20 @@ new class extends Component
                 @endif
 
                 <div class="space-y-2">
-                    <label for="avatar" class="block text-sm font-medium text-ink">Avatar</label>
+                    <label for="avatar" class="block text-sm font-medium text-fg">Avatar</label>
                     <input
                         id="avatar"
                         type="file"
                         wire:model="avatar"
                         accept="image/jpeg,image/png,image/webp"
-                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink"
+                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                     >
                     <p class="text-xs text-muted">JPG, PNG or WebP, up to 2 MB. Stored on Cloudflare R2.</p>
                     @error('avatar')
-                        <p class="text-xs font-medium text-danger">{{ $message }}</p>
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                     @if ($profile?->avatar_path)
-                        <button type="button" wire:click="removeAvatar" class="text-sm font-medium text-danger hover:underline">
+                        <button type="button" wire:click="removeAvatar" class="text-sm font-medium text-danger-ink hover:underline">
                             Remove avatar
                         </button>
                     @endif
@@ -266,14 +266,14 @@ new class extends Component
                 <x-ui.field name="email" label="Email" type="email" wire:model="email" autocomplete="email" required />
 
                 <div>
-                    <label for="preferredCurrency" class="block text-sm font-medium text-ink">Preferred currency</label>
+                    <label for="preferredCurrency" class="block text-sm font-medium text-fg">Preferred currency</label>
                     <select id="preferredCurrency" name="preferredCurrency" wire:model="preferredCurrency" class="field mt-1.5">
                         @foreach (Currency::cases() as $currency)
                             <option value="{{ $currency->value }}">{{ $currency->value }} · {{ $currency->label() }}</option>
                         @endforeach
                     </select>
                     @error('preferredCurrency')
-                        <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                 </div>
 
@@ -291,7 +291,7 @@ new class extends Component
             </div>
 
             <fieldset class="mt-6 space-y-2">
-                <legend class="text-sm font-medium text-ink">Links</legend>
+                <legend class="text-sm font-medium text-fg">Links</legend>
                 <p class="text-xs text-muted">Up to 5 links. A label and a full URL are both required for a link to be saved.</p>
 
                 @foreach ($links as $index => $link)
@@ -314,16 +314,16 @@ new class extends Component
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" stroke-linecap="round"/></svg>
                         </button>
                         @error('links.'.$index.'.label')
-                            <p class="text-xs font-medium text-danger sm:col-span-2">{{ $message }}</p>
+                            <p class="text-xs font-medium text-danger-ink sm:col-span-2">{{ $message }}</p>
                         @enderror
                         @error('links.'.$index.'.url')
-                            <p class="text-xs font-medium text-danger sm:col-span-2">{{ $message }}</p>
+                            <p class="text-xs font-medium text-danger-ink sm:col-span-2">{{ $message }}</p>
                         @enderror
                     </div>
                 @endforeach
 
                 @if (count($links) < 5)
-                    <button type="button" wire:click="addLink" class="text-sm font-medium text-brand-600 hover:underline">
+                    <button type="button" wire:click="addLink" class="text-sm font-medium text-brand-fg hover:underline">
                         Add another link
                     </button>
                 @endif
@@ -337,6 +337,14 @@ new class extends Component
             </div>
         </section>
     </form>
+
+    <section class="card mt-6 p-5 md:p-6">
+        <h2 class="text-lg font-bold">Appearance</h2>
+        <p class="mt-1 text-sm text-muted">Choose Light, Dark or System. System follows your device setting.</p>
+        <div class="mt-4 max-w-md">
+            <livewire:theme-switcher />
+        </div>
+    </section>
 
     <section class="card mt-6 p-5 md:p-6">
         <h2 class="text-lg font-bold">Password</h2>

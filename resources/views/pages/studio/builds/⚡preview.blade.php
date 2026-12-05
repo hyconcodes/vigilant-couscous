@@ -20,7 +20,7 @@ new class extends Component
 <div class="mx-auto max-w-[1000px] px-4 py-8 md:px-6 md:py-12">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('studio.builds.edit', $build) }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+            <a href="{{ route('studio.builds.edit', $build) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                 Back to builder
             </a>
             <x-ui.status-badge :status="$build->status" />

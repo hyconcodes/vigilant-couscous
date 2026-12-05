@@ -1,47 +1,51 @@
 ---
 name: praxmind-ui
-description: UI and design system for Praxmind, a Laravel + Livewire + Tailwind learning platform with mobile web app and desktop layouts. Use whenever creating or editing ANY user-facing screen or component in this project - Blade views, Livewire components, Tailwind styles, onboarding quiz, Explore, Path/Course/Playlist/Build pages, the step player and checkpoints, the Studio block builder, pricing and checkout, wallet and withdrawals, Showcase and Portfolio pages, community, notifications, admin screens, empty/loading/error states, or the PWA shell. Also use it to review UI for consistency. It provides the color palette, design tokens, component specs, mobile and desktop screen layouts, and rules for Free/Paid, AI-assisted and learner-documented labels. Use it even when the request is just "build the page" or "style this".
+description: UI and design system for Praxmind, a Laravel + Livewire + Tailwind learning platform with mobile web app and desktop layouts and light/dark theming. Use whenever creating or editing ANY user-facing screen or component in this project - Blade views, Livewire components, Tailwind styles, the theme switcher, onboarding quiz, Explore, Path/Course/Playlist/Build pages, the step player and checkpoints, the Studio block builder, pricing and checkout, wallet and withdrawals, Showcase and Portfolio pages, community, notifications, admin screens, empty/loading/error states, or the PWA shell. Also use it to review UI for consistency in both themes. It provides semantic light/dark tokens, component specs, mobile and desktop screen layouts, and rules for Free/Paid, AI-assisted and learner-documented labels. Use it even when the request is just "build the page" or "style this".
 ---
 
 # Praxmind UI
 
-Design system for a calm, structured learning workbench: light canvas, **indigo** as the working colour, **mint** for progress and free, **coral** only where money moves, an ink-dark panel for code. Mobile-first PWA that scales up to a real desktop layout.
+Design system for a calm, structured learning workbench: **two themes from one semantic token set**, **indigo** as the working colour, **mint** for progress and free, **coral** only where money moves, and a code panel that stays dark in both themes. Mobile-first PWA that scales up to a real desktop layout.
 
-Stack facts: Laravel monolith, **Livewire + Tailwind + Alpine**, no SPA. Check `package.json` for the Tailwind major version before writing config (v4 uses `@theme` in CSS; v3 uses `tailwind.config.js`) and `composer.json` for the Livewire version. Product rules live in `docs/PRODUCT.md`; this skill only covers how things look and behave.
+Stack facts: Laravel monolith, **Livewire + Tailwind + Alpine**, no SPA. Check `package.json` for the Tailwind major version before writing config (v4 uses `@theme`/`@theme inline` in CSS; v3 uses `tailwind.config.js` + `darkMode: 'class'`) and `composer.json` for the Livewire version. Product rules live in `docs/PRODUCT.md`; this skill only covers how things look and behave.
 
 ## Workflow
 
 1. Read the relevant section of `docs/PRODUCT.md`, then the matching reference below.
 2. Reuse an existing Blade component before writing markup. If none fits, create one in `resources/views/components/` and add it to `references/components.md`.
-3. Tokens only (`bg-brand-600`, `rounded-card`, `shadow-soft`). No raw hex, no arbitrary radii, no ad-hoc shadows in views.
+3. Semantic tokens only (`bg-canvas`, `text-fg`, `border-edge`, `rounded-card`, `shadow-soft`). No raw hex or rgb in views, no arbitrary radii, no ad-hoc shadows.
 4. Build **mobile first at 390px**, check 360 and 430, then lay out `md` (768) and `lg` (1024+) per the desktop reference. Do not ship a phone layout stretched across a monitor.
 5. Handle every state: loading (skeleton), empty, error, offline, locked/not-purchased, awaiting-payment.
-6. Run the checklist at the bottom before finishing.
+6. Check the screen in **light and dark** (and system) before finishing. Run the checklist at the bottom.
 
 References (read only what you need):
-- `references/tokens-tailwind.md`: palette, Tailwind v4 theme and v3 mapping, type scale, spacing, motion, contrast.
-- `references/components.md`: component catalog with Blade/Tailwind recipes.
+- `references/tokens-tailwind.md`: semantic light/dark tokens, Tailwind v4/v3 setup, type scale, spacing, contrast, theming mechanics.
+- `references/components.md`: component catalog with Blade/Tailwind recipes, including `x-theme-switcher`.
 - `references/screens-mobile.md`: every screen as a phone layout, plus PWA and push prompts.
 - `references/screens-desktop.md`: the same screens at tablet and desktop, plus the Studio builder and admin.
-- `assets/app-ui.css`: drop-in starter for `resources/css/app.css` (Tailwind v4).
+- `assets/app-ui.css`: drop-in starter for `resources/css/app.css` (Tailwind v4, both themes).
+- `assets/theme-head.blade.php`: anti-flash partial for the first line of `<head>`.
+- `assets/theme.js`: Alpine theme store imported by the app.
 
 ## Design DNA
 
-**Quiet canvas, one working colour, progress you can see, coral means money moves.**
+**Quiet canvas, one working colour, progress you can see, coral means money moves, two themes from one system.**
 
-- **Canvas:** `canvas` (#FFFFFF) and `surface` (#F7F8FC). Light only in v1. The only dark surface is the **ink panel** for code and the Studio preview.
+- **Canvas:** `canvas` (#FFFFFF light / #171A2E dark) for cards, inputs and sheets; `surface` (#F7F8FC / #0E1020) for the app background; `raised` (#FFFFFF / #22263F) for menus, modals and popovers. The code panel is dark (`code` / `code-fg`) in both themes.
 - **Colour roles:**
-  - `brand` indigo: primary buttons, links, active nav, focus.
+  - `brand-600` is a **fill**: primary buttons and `chip-on`, with white text. Never use it as text.
+  - `brand-fg` is **text/icon**: links, active nav, focus rings.
   - `mint`: progress, completed steps, Free badges. Never a button background.
-  - `spark` coral: **only** Buy, Pay and Request withdrawal. If coral appears, money is moving.
-  - `cyan` info, `amber` caution/AI-assisted, `danger` errors. All used as tints with matching ink text.
+  - `spark` coral: **only** Buy, Pay and Request withdrawal. If coral appears, money is moving. `text-ink` on coral, never white.
+  - The `-soft` / `-ink` pairs (`mint`, `cyan`, `amber`, `danger`, `spark`) flip with the theme; use them for tints and text on tints.
+  - `danger-ink` is error text; `danger` is a destructive fill with white text; `danger-bright` is dots/icons/borders only.
 - **Shapes:** controls 12px (`rounded-control`), cards 16px (`rounded-card`), sheets 24px (`rounded-sheet`), avatars circular, chips pill. Code blocks 12px.
-- **Depth:** cards use `shadow-soft`. Hairline borders (`line`) only on inputs, tables, dividers and code panels.
+- **Depth:** cards use `shadow-soft`; floating surfaces use `shadow-lift`. Inputs use `border-edge`; `line` is only for decorative dividers, table rules and code-panel rings.
 - **The step rail:** a thin vertical rail with dots (done = mint filled with check, current = indigo ring, upcoming = hollow) is Praxmind's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
 - **Type:** Figtree for UI and headings (weights 400/500/600/700), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px.
-- **Imagery:** covers are 16:9 with `rounded-card`; every cover has a gradient fallback tied to the topic. No grey boxes.
+- **Imagery:** covers are 16:9 with `rounded-card`; every cover has a gradient fallback tied to the topic. No grey boxes. User-uploaded images and cover gradients are not themed.
 - **One primary action:** a single full-width button on mobile (48px), auto-width on desktop (44px). Secondary actions are `btn-secondary` or text links.
-- **Decoration:** sparse. One soft brand wash on landing/onboarding hero. Emoji only in reactions and celebration moments, never as functional icons. Icons: inline SVG line icons, stroke 1.75.
+- **Decoration:** sparse. One soft brand wash on landing/onboarding hero (`.wash` has a dark variant). Emoji only in reactions and celebration moments, never as functional icons. Icons: inline SVG line icons, stroke 1.75, `currentColor`.
 
 ## Project rules (these override generic style advice)
 
@@ -59,6 +63,21 @@ References (read only what you need):
 12. **Settings-driven values** (commission, hold days, minimums, quotas) are passed in from Livewire, never hardcoded in markup.
 13. **Autosave feedback.** Anywhere answers are autosaved (checkpoints, builder) show a quiet "Saved" / "Saving…" / "Offline, will retry" status.
 14. **Timestamps** use one component (`<x-time-ago>`): `now`, `5m`, `3h`, `2d`, `Nov 26`, `Nov 26, 2025`.
+15. **All colour through semantic tokens.** Components never pick a theme: no raw `bg-white`, `bg-black`, `text-black`, `gray-*`/`slate-*`, hex or `rgb()` in views, CSS or inline SVG. `text-white` only on `brand-600`, `danger` and inverted `fg` fills; `text-ink` only on coral and mint fills; generic text is `text-fg`; error text is `danger-ink`.
+16. **Every layout includes the theme head first.** `@include('partials.theme-head')` is the first thing inside `<head>` on every layout, before styles or content.
+17. **The theme switcher lives in Settings > Appearance and the avatar menu.** Modes Light / Dark / System, default System, current mode visible, 44px options. Guests persist locally; signed-in users persist `profiles.theme`.
+
+## Theming (light and dark)
+
+- Modes: `light`, `dark`, `system`. Default `system`. Dark applies `.dark` on `<html>` plus `color-scheme: dark`.
+- The source of truth is `:root` / `.dark` CSS variables mapped through `@theme inline`; components consume tokens and should not use `dark:` overrides. `dark:` is only for the rare case a token cannot express.
+- Include `resources/views/partials/theme-head.blade.php` first in `<head>` to avoid a flash; it reads the server preference, then `localStorage`, then the OS.
+- `resources/js/theme.js` registers the Alpine store: `$store.theme.set(mode)` updates the DOM instantly and persists. Signed-in persistence goes through the `UpdateThemePreference` action from a Livewire method; the server value wins on load.
+- `<meta name="theme-color">` follows the active theme (`#0E1020` dark, `#FFFFFF` light); the PWA manifest `theme_color` stays `#FFFFFF`.
+- `html.theme-transition` animates background-color, color, border-color and box-shadow for 200ms, only when reduced motion is not requested.
+- Every screen, illustration, chart, empty-state art, logo and code panel must work in both themes. Code panels stay dark in both and must pass 4.5:1 on `code`.
+- User-uploaded images and topic cover gradients are not themed.
+- Check every screen in both themes at 390px and 1280px, including reload and `wire:navigate`.
 
 ## Layout
 
@@ -89,10 +108,10 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 ## Accessibility (non-negotiable)
 
 - Tap targets at least 44x44px (extend hit area with padding where the visual is smaller).
-- Text contrast at least 4.5:1. Use `muted` (#565B7C) for secondary text; `subtle` (#6B7194) is for icons and decoration only. White text is allowed on `brand` and `danger`; use **ink text on coral and mint** backgrounds.
+- Text contrast at least 4.5:1 in both themes. Use `text-muted` for secondary text; `text-subtle` is icons/decoration only. White text is allowed only on `brand-600` and `danger`; use `text-ink` on coral and mint backgrounds. Input/control borders use `border-edge` (about 3:1).
 - State is never colour alone: done = check icon, locked = lock icon, current = ring + "Current" for screen readers, errors = icon + text.
 - Sheets/modals trap focus, close on Escape and backdrop tap, and return focus. Toasts use `aria-live="polite"`.
-- Visible focus ring on everything focusable (`:focus-visible`, 2px brand). Desktop must be fully keyboard-usable (player: arrow keys for prev/next step).
+- Visible focus ring on everything focusable (`:focus-visible`, 2px `brand-fg`). Desktop must be fully keyboard-usable (player: arrow keys for prev/next step).
 - Inputs have visible labels or `aria-label`. Code blocks are scrollable regions with a label and keyboard focus.
 - `motion-safe:` for decorative motion; essential feedback works with reduced motion.
 
@@ -103,9 +122,8 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 - A phone layout stretched to desktop width, or a desktop table crammed onto a phone (use stacked cards on mobile).
 - Hiding prices, hiding the Withdraw button, or showing prices without a currency.
 - Full-screen blocking spinners; auto-playing video; infinite animation.
-- Raw hex colours, arbitrary radii, one-off shadows, inline styles.
+- Raw colours, colour inversion, or sprinkling `dark:` overrides instead of semantic tokens.
 - Every item in an identical decorated card with an uppercase eyebrow above each heading; use the card variants in the catalog and let hierarchy do the work.
-- Dark mode by inverting colours (v1 is light only; only the code panel is dark).
 
 ## Pre-delivery checklist
 
@@ -113,6 +131,8 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 - [ ] One primary action per screen; coral only for money actions.
 - [ ] Free/Paid badge present on every sellable item; money via `x-money`.
 - [ ] Mobile (360/390/430) and desktop (1024/1280) layouts both verified; tablet checked.
+- [ ] **Light and dark** verified at 390 and 1280; `system` follows the device; theme persists across reload and `wire:navigate`.
+- [ ] No raw colours or old tokens; contrast checked in both themes.
 - [ ] Loading skeleton, empty, error, offline states exist.
 - [ ] Locked, preview, owned, and awaiting-payment states handled where relevant.
 - [ ] Showcases labelled learner-documented; AI content labelled; visibility has no default.

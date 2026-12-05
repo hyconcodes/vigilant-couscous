@@ -424,7 +424,7 @@ new class extends Component
     <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('studio.dashboard') }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">
+                <a href="{{ route('studio.dashboard') }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                     Studio
                 </a>
                 <span class="text-subtle">/</span>
@@ -495,7 +495,7 @@ new class extends Component
                         <li
                             wire:key="{{ $step['key'] }}"
                             wire:sort:item="{{ $step['key'] }}"
-                            @class(['flex items-center gap-3 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $index === $selectedStepIndex, 'border-line bg-canvas' => $index !== $selectedStepIndex])
+                            @class(['flex items-center gap-3 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $index === $selectedStepIndex, 'border-edge bg-canvas' => $index !== $selectedStepIndex])
                         >
                             <span wire:sort:handle class="cursor-grab text-subtle" aria-label="Drag to reorder">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
@@ -531,7 +531,7 @@ new class extends Component
                         </div>
 
                         <label class="inline-flex items-center gap-2 text-sm text-muted">
-                            <input type="checkbox" wire:model.live="steps.{{ $selectedStepIndex }}.is_free_preview" class="size-4 rounded border-line text-brand-600 focus:ring-brand-600">
+                            <input type="checkbox" wire:model.live="steps.{{ $selectedStepIndex }}.is_free_preview" class="size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
                             Free preview
                         </label>
                     </div>
@@ -578,7 +578,7 @@ new class extends Component
                                             <span wire:sort:handle class="cursor-grab text-subtle" aria-label="Drag to reorder">
                                                 <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.5"/><circle cx="15" cy="6" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="18" r="1.5"/><circle cx="15" cy="18" r="1.5"/></svg>
                                             </span>
-                                            <span class="text-xs font-bold uppercase tracking-wide text-brand-600">{{ $block['type'] }}</span>
+                                            <span class="text-xs font-bold uppercase tracking-wide text-brand-fg">{{ $block['type'] }}</span>
                                         </div>
 
                                         <button type="button" wire:click="removeBlock({{ $blockIndex }})" wire:confirm="Delete this block?" class="icon-btn" aria-label="Delete block">
@@ -603,9 +603,9 @@ new class extends Component
                                                     <x-block.image :data="$block['data']" />
                                                 @endif
 
-                                                <input type="file" wire:model="blockUploads.{{ $blockId }}" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink">
+                                                <input type="file" wire:model="blockUploads.{{ $blockId }}" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg">
                                                 @error('blockUploads.'.$blockId)
-                                                    <p class="text-xs font-medium text-danger">{{ $message }}</p>
+                                                    <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                                                 @enderror
 
                                                 <x-ui.field
@@ -668,7 +668,7 @@ new class extends Component
                                         @case('callout')
                                             <div class="mt-3 space-y-3">
                                                 <div>
-                                                    <label for="callout_tone_{{ $blockIndex }}" class="block text-sm font-medium text-ink">Tone</label>
+                                                    <label for="callout_tone_{{ $blockIndex }}" class="block text-sm font-medium text-fg">Tone</label>
                                                     <select id="callout_tone_{{ $blockIndex }}" wire:model.live="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.tone" class="field mt-1.5">
                                                         @foreach (CalloutTone::cases() as $tone)
                                                             <option value="{{ $tone->value }}">{{ $tone->label() }}</option>
@@ -688,7 +688,7 @@ new class extends Component
                                         @case('checkpoint')
                                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                                 <div>
-                                                    <label for="checkpoint_kind_{{ $blockIndex }}" class="block text-sm font-medium text-ink">Type</label>
+                                                    <label for="checkpoint_kind_{{ $blockIndex }}" class="block text-sm font-medium text-fg">Type</label>
                                                     <select id="checkpoint_kind_{{ $blockIndex }}" wire:model.live="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.kind" class="field mt-1.5">
                                                         @foreach (CheckpointKind::cases() as $kind)
                                                             <option value="{{ $kind->value }}">{{ $kind->label() }}</option>
@@ -696,7 +696,7 @@ new class extends Component
                                                     </select>
                                                 </div>
                                                 <label class="mt-7 inline-flex items-center gap-2 text-sm text-muted">
-                                                    <input type="checkbox" wire:model.live="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.required" class="size-4 rounded border-line text-brand-600 focus:ring-brand-600">
+                                                    <input type="checkbox" wire:model.live="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.required" class="size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
                                                     Required
                                                 </label>
                                                 <div class="sm:col-span-2">
@@ -737,7 +737,7 @@ new class extends Component
 
                     <div class="grid gap-3 sm:grid-cols-2">
                         <div>
-                            <label for="level" class="block text-sm font-medium text-ink">Level</label>
+                            <label for="level" class="block text-sm font-medium text-fg">Level</label>
                             <select id="level" wire:model.live="level" class="field mt-1.5">
                                 @foreach (Level::cases() as $option)
                                     <option value="{{ $option->value }}">{{ $option->label() }}</option>
@@ -746,7 +746,7 @@ new class extends Component
                         </div>
 
                         <div>
-                            <label for="topicId" class="block text-sm font-medium text-ink">Topic</label>
+                            <label for="topicId" class="block text-sm font-medium text-fg">Topic</label>
                             <select id="topicId" wire:model.live="topicId" class="field mt-1.5">
                                 @foreach ($this->topics as $topic)
                                     <option value="{{ $topic->id }}">{{ $topic->name }}</option>
@@ -756,7 +756,7 @@ new class extends Component
                     </div>
 
                     <div>
-                        <label for="visibility" class="block text-sm font-medium text-ink">Visibility</label>
+                        <label for="visibility" class="block text-sm font-medium text-fg">Visibility</label>
                         <select id="visibility" wire:model.live="visibility" class="field mt-1.5">
                             <option value="public">Public</option>
                             <option value="unlisted">Unlisted</option>
@@ -765,11 +765,11 @@ new class extends Component
                     </div>
 
                     <div>
-                        <span class="block text-sm font-medium text-ink">Access</span>
+                        <span class="block text-sm font-medium text-fg">Access</span>
                         <div class="mt-2 grid gap-2 sm:grid-cols-2">
                             @foreach (AccessType::cases() as $option)
-                                <label @class(['flex cursor-pointer items-center gap-2 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $access === $option->value, 'border-line bg-canvas' => $access !== $option->value])>
-                                    <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="size-4 text-brand-600 focus:ring-brand-600">
+                                <label @class(['flex cursor-pointer items-center gap-2 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $access === $option->value, 'border-edge bg-canvas' => $access !== $option->value])>
+                                    <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="size-4 text-brand-fg focus:ring-brand-600">
                                     <span class="text-sm font-semibold">{{ $option->label() }}</span>
                                 </label>
                             @endforeach
@@ -784,7 +784,7 @@ new class extends Component
                             <div class="mt-3 grid gap-3 sm:grid-cols-2">
                                 @foreach (Currency::cases() as $currency)
                                     <div>
-                                        <label for="price_{{ $currency->value }}" class="block text-sm font-medium text-ink">
+                                        <label for="price_{{ $currency->value }}" class="block text-sm font-medium text-fg">
                                             {{ $currency->value }} ({{ $currency->symbol() }})
                                         </label>
                                         <input
@@ -800,7 +800,7 @@ new class extends Component
                             </div>
 
                             @if ($priceError !== '')
-                                <p class="mt-2 text-xs font-medium text-danger">{{ $priceError }}</p>
+                                <p class="mt-2 text-xs font-medium text-danger-ink">{{ $priceError }}</p>
                             @endif
                         </div>
                     @endif
@@ -821,9 +821,9 @@ new class extends Component
                     @endif
                 </div>
 
-                <input type="file" wire:model="cover" accept="image/jpeg,image/png,image/webp" class="mt-3 block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink">
+                <input type="file" wire:model="cover" accept="image/jpeg,image/png,image/webp" class="mt-3 block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg">
                 @error('cover')
-                    <p class="mt-1.5 text-xs font-medium text-danger">{{ $message }}</p>
+                    <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                 @enderror
             </section>
 
@@ -840,7 +840,7 @@ new class extends Component
             <section class="card border border-danger-soft p-5">
                 <h2 class="text-lg font-bold">Danger zone</h2>
                 <p class="mt-1 text-sm text-muted">Deleting a Build soft-deletes it. Existing orders are not affected in later milestones.</p>
-                <button type="button" wire:click="deleteBuild" wire:confirm="Delete this Build? This is logged and cannot be undone from the UI." class="mt-3 text-sm font-medium text-danger hover:underline">
+                <button type="button" wire:click="deleteBuild" wire:confirm="Delete this Build? This is logged and cannot be undone from the UI." class="mt-3 text-sm font-medium text-danger-ink hover:underline">
                     Delete Build
                 </button>
             </section>

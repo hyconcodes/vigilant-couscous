@@ -6,19 +6,19 @@
 
 <section class="card p-4 ring-1 ring-brand-100">
     <div class="flex flex-wrap items-center gap-2">
-        <span class="text-xs font-bold uppercase tracking-wide text-brand-600">Checkpoint</span>
+        <span class="text-xs font-bold uppercase tracking-wide text-brand-fg">Checkpoint</span>
         <x-ui.badge tone="locked">{{ $kind->label() }}</x-ui.badge>
         @if (($data['required'] ?? true))
             <span class="text-xs font-medium text-muted">Required</span>
         @endif
     </div>
 
-    <p class="mt-2 text-sm font-medium text-ink">{{ $data['prompt'] ?? '' }}</p>
+    <p class="mt-2 text-sm font-medium text-fg">{{ $data['prompt'] ?? '' }}</p>
 
     @switch($kind)
         @case(\App\Enums\CheckpointKind::Confirm)
             <label class="mt-3 inline-flex items-center gap-2 text-sm text-muted">
-                <input type="checkbox" disabled class="size-4 rounded border-line">
+                <input type="checkbox" disabled class="size-4 rounded border-edge">
                 I did this
             </label>
             @break

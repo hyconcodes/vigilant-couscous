@@ -23,7 +23,7 @@ new class extends Component
     <div class="grid gap-8 md:grid-cols-[1.25fr_1fr] md:items-start">
         <div class="space-y-4">
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('home') }}" wire:navigate class="text-sm font-medium text-brand-600 hover:underline">Home</a>
+                <a href="{{ route('home') }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">Home</a>
                 <span class="text-subtle">/</span>
                 <span class="chip">{{ $course->topic?->name }}</span>
                 <x-ui.status-badge :status="$course->status" />

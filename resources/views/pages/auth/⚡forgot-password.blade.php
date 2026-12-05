@@ -56,6 +56,6 @@ new class extends Component
     </form>
 
     <p class="mt-6 text-sm text-muted">
-        <a href="{{ route('login') }}" wire:navigate class="font-medium text-brand-600 hover:underline">Back to log in</a>
+        <a href="{{ route('login') }}" wire:navigate class="font-medium text-brand-fg hover:underline">Back to log in</a>
     </p>
 </div>

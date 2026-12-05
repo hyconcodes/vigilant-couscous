@@ -96,22 +96,22 @@ new class extends Component
 
         <div class="mt-8 grid gap-4 md:grid-cols-2">
             <div class="card p-5">
-                <p class="text-sm font-semibold text-brand-600">1. Pick a direction</p>
+                <p class="text-sm font-semibold text-brand-fg">1. Pick a direction</p>
                 <h3 class="mt-1 text-lg font-semibold">Choose a Path or a Build</h3>
                 <p class="mt-2 text-sm text-muted">Start from zero in web, app, data, cybersecurity, AI and more.</p>
             </div>
             <div class="card p-5">
-                <p class="text-sm font-semibold text-brand-600">2. Build in baby steps</p>
+                <p class="text-sm font-semibold text-brand-fg">2. Build in baby steps</p>
                 <h3 class="mt-1 text-lg font-semibold">Finish one Step at a time</h3>
                 <p class="mt-2 text-sm text-muted">Read, try, and record a Checkpoint before moving on.</p>
             </div>
             <div class="card p-5">
-                <p class="text-sm font-semibold text-brand-600">3. Document your work</p>
+                <p class="text-sm font-semibold text-brand-fg">3. Document your work</p>
                 <h3 class="mt-1 text-lg font-semibold">Turn the Build into a Showcase</h3>
                 <p class="mt-2 text-sm text-muted">Your summary, skills and evidence come from what you actually did.</p>
             </div>
             <div class="card p-5">
-                <p class="text-sm font-semibold text-brand-600">4. Share your Portfolio</p>
+                <p class="text-sm font-semibold text-brand-fg">4. Share your Portfolio</p>
                 <h3 class="mt-1 text-lg font-semibold">Show what you can do</h3>
                 <p class="mt-2 text-sm text-muted">Publish publicly, share an unlisted link, or keep it private.</p>
             </div>
