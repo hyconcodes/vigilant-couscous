@@ -21,8 +21,6 @@ new class extends Component
     /** @var array<int, string> */
     public array $sampleLinks = [''];
 
-    public string $statusMessage = '';
-
     public function mount(): void
     {
         $application = auth()->user()->mentorApplication;
@@ -68,7 +66,7 @@ new class extends Component
 
         $this->applicationId = $application->id;
         $this->applicationStatus = $application->status->value;
-        $this->statusMessage = 'Application sent. A Superadmin will review it.';
+        $this->dispatch('toast', type: 'success', message: 'Application sent. A Superadmin will review it.');
         $this->reset('pitch', 'expertise');
         $this->sampleLinks = [''];
     }
@@ -89,10 +87,6 @@ new class extends Component
         <x-ui.alert tone="success" class="mt-6">
             You already have publishing access as {{ auth()->user()->role->label() }}.
         </x-ui.alert>
-    @endif
-
-    @if ($statusMessage !== '')
-        <x-ui.alert tone="success" class="mt-6">{{ $statusMessage }}</x-ui.alert>
     @endif
 
     @if ($applicationId && $applicationStatus === MentorApplicationStatus::Pending->value)

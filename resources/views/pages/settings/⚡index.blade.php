@@ -39,8 +39,6 @@ new class extends Component
 
     public string $new_password_confirmation = '';
 
-    public string $status = '';
-
     public function mount(): void
     {
         $user = auth()->user()->loadMissing('profile');
@@ -146,7 +144,7 @@ new class extends Component
 
             if (! $newPath) {
                 $this->addError('avatar', 'Upload failed. Check the Cloudflare R2 configuration.');
-                $this->status = 'Profile saved, but the avatar could not be uploaded.';
+                $this->dispatch('toast', type: 'error', message: 'Profile saved, but the avatar could not be uploaded.');
 
                 return;
             }
@@ -165,7 +163,7 @@ new class extends Component
         }
 
         $user->refresh();
-        $this->status = 'Profile saved.';
+        $this->dispatch('toast', type: 'success', message: 'Profile saved.');
     }
 
     public function removeAvatar(): void
@@ -186,7 +184,7 @@ new class extends Component
 
         $profile->forceFill(['avatar_path' => null])->save();
         $this->avatar = null;
-        $this->status = 'Avatar removed.';
+        $this->dispatch('toast', type: 'success', message: 'Avatar removed.');
     }
 
     public function updatePassword(): void
@@ -200,7 +198,7 @@ new class extends Component
         $user->forceFill(['password' => $validated['new_password']])->save();
 
         $this->reset('current_password', 'new_password', 'new_password_confirmation');
-        $this->status = 'Password updated.';
+        $this->dispatch('toast', type: 'success', message: 'Password updated.');
     }
 };
 ?>
@@ -212,11 +210,10 @@ new class extends Component
         <span class="chip">{{ auth()->user()->role->label() }}</span>
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Settings</h1>
         <p class="text-muted">Your profile, account details and password.</p>
+        <a href="{{ route('quiz.show') }}" wire:navigate class="inline-flex text-sm font-medium text-brand-fg hover:underline">
+            Retake the onboarding quiz
+        </a>
     </div>
-
-    @if ($status !== '')
-        <x-ui.alert tone="success" class="mt-6">{{ $status }}</x-ui.alert>
-    @endif
 
     <form wire:submit="saveProfile" class="mt-8 space-y-6">
         <section class="card p-5 md:p-6">

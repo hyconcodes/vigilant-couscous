@@ -25,7 +25,7 @@
             @break
 
         @case('checkpoint')
-            <x-block.checkpoint :data="$data" />
+            <x-block.checkpoint :data="$data" :preview="true" />
             @break
     @endswitch
 @endif

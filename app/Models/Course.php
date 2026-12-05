@@ -75,4 +75,9 @@ class Course extends Model
     {
         return AssetUrl::url($this->cover_path);
     }
+
+    public function totalMinutes(): int
+    {
+        return (int) $this->items->sum(fn (CourseItem $item): int => $item->build?->totalMinutes() ?? 0);
+    }
 }

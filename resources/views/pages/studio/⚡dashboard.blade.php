@@ -2,6 +2,8 @@
 
 use App\Models\Build;
 use App\Models\Course;
+use App\Models\Path;
+use App\Models\Playlist;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -38,8 +40,32 @@ new class extends Component
             ->latest()
             ->get();
     }
-};
-?>
+    #[Computed]
+    public function paths()
+    {
+        $user = auth()->user();
+
+        return Path::query()
+            ->with('topic')
+            ->withCount('phases')
+            ->when(! $user->isSuperadmin(), fn ($query) => $query->where('owner_id', $user->id))
+            ->latest()
+            ->get();
+    }
+
+    #[Computed]
+    public function playlists()
+    {
+        $user = auth()->user();
+
+        return Playlist::query()
+            ->with('topic')
+            ->withCount('items')
+            ->when(! $user->isSuperadmin(), fn ($query) => $query->where('owner_id', $user->id))
+            ->latest()
+            ->get();
+    }
+};?>
 
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
@@ -47,16 +73,22 @@ new class extends Component
             <span class="chip">Studio</span>
             <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Your content</h1>
             <p class="max-w-2xl text-muted">
-                Builds are hands-on projects made of Steps. Courses order Builds into a guided set.
+                Builds are hands-on projects made of Steps. Courses order Builds, Paths guide a learner end to end, and Playlists collect content.
             </p>
         </div>
 
-        <div class="flex flex-col gap-2 sm:flex-row">
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-row">
             <x-ui.button href="{{ route('studio.builds.create') }}" wire:navigate class="sm:w-auto">
                 New Build
             </x-ui.button>
             <x-ui.button href="{{ route('studio.courses.create') }}" wire:navigate variant="secondary" class="sm:w-auto">
                 New Course
+            </x-ui.button>
+            <x-ui.button href="{{ route('studio.paths.create') }}" wire:navigate variant="secondary" class="sm:w-auto">
+                New Path
+            </x-ui.button>
+            <x-ui.button href="{{ route('studio.playlists.create') }}" wire:navigate variant="secondary" class="sm:w-auto">
+                New Playlist
             </x-ui.button>
         </div>
     </div>
@@ -165,6 +197,117 @@ new class extends Component
                                 </x-ui.button>
                                 @if ($course->isPublished())
                                     <a href="{{ route('courses.show', $course) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
+                                        View
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    <section class="mt-12">
+        <div>
+            <h2 class="text-xl font-bold">Paths</h2>
+            <p class="text-sm text-muted">{{ $this->paths->count() }} in your workspace</p>
+        </div>
+
+        @if ($this->paths->isEmpty())
+            <div class="card mt-4 p-8 text-center">
+                <h3 class="text-lg font-bold">No Paths yet</h3>
+                <p class="mt-1 text-sm text-muted">A Path guides a learner through phases of Builds, Courses and Playlists.</p>
+                <div class="mt-4">
+                    <x-ui.button href="{{ route('studio.paths.create') }}" wire:navigate class="mx-auto md:w-auto">
+                        Create your first Path
+                    </x-ui.button>
+                </div>
+            </div>
+        @else
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($this->paths as $path)
+                    <article class="card overflow-hidden" wire:key="studio-path-{{ $path->id }}">
+                        <x-ui.cover :path="$path->cover_path" :topic="$path->topic" :alt="$path->title" class="rounded-none" />
+
+                        <div class="space-y-3 p-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <x-ui.status-badge :status="$path->status" />
+                                <x-ui.access-badge :item="$path" />
+                            </div>
+
+                            <div>
+                                <h3 class="line-clamp-2 font-bold">{{ $path->title }}</h3>
+                                <p class="mt-1 line-clamp-2 text-sm text-muted">{{ $path->summary }}</p>
+                            </div>
+
+                            <p class="text-xs text-muted">
+                                {{ $path->phases_count }} {{ \Illuminate\Support\Str::plural('phase', $path->phases_count) }}
+                                · {{ $path->topic?->name }}
+                                · {{ $path->level->label() }}
+                            </p>
+
+                            <div class="flex items-center gap-2">
+                                <x-ui.button href="{{ route('studio.paths.edit', $path) }}" wire:navigate variant="secondary" class="w-auto">
+                                    Edit
+                                </x-ui.button>
+                                @if ($path->isPublished())
+                                    <a href="{{ route('paths.show', $path) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
+                                        View
+                                    </a>
+                                @endif
+                            </div>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+    </section>
+
+    <section class="mt-12">
+        <div>
+            <h2 class="text-xl font-bold">Playlists</h2>
+            <p class="text-sm text-muted">{{ $this->playlists->count() }} in your workspace</p>
+        </div>
+
+        @if ($this->playlists->isEmpty())
+            <div class="card mt-4 p-8 text-center">
+                <h3 class="text-lg font-bold">No Playlists yet</h3>
+                <p class="mt-1 text-sm text-muted">A Playlist collects published Builds and Courses around a theme.</p>
+                <div class="mt-4">
+                    <x-ui.button href="{{ route('studio.playlists.create') }}" wire:navigate class="mx-auto md:w-auto">
+                        Create your first Playlist
+                    </x-ui.button>
+                </div>
+            </div>
+        @else
+            <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                @foreach ($this->playlists as $playlist)
+                    <article class="card overflow-hidden" wire:key="studio-playlist-{{ $playlist->id }}">
+                        <x-ui.cover :path="$playlist->cover_path" :topic="$playlist->topic" :alt="$playlist->title" class="rounded-none" />
+
+                        <div class="space-y-3 p-4">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <x-ui.status-badge :status="$playlist->status" />
+                                <x-ui.access-badge :item="$playlist" />
+                            </div>
+
+                            <div>
+                                <h3 class="line-clamp-2 font-bold">{{ $playlist->title }}</h3>
+                                <p class="mt-1 line-clamp-2 text-sm text-muted">{{ $playlist->summary }}</p>
+                            </div>
+
+                            <p class="text-xs text-muted">
+                                {{ $playlist->items_count }} {{ \Illuminate\Support\Str::plural('item', $playlist->items_count) }}
+                                · {{ $playlist->topic?->name }}
+                            </p>
+
+                            <div class="flex items-center gap-2">
+                                <x-ui.button href="{{ route('studio.playlists.edit', $playlist) }}" wire:navigate variant="secondary" class="w-auto">
+                                    Edit
+                                </x-ui.button>
+                                @if ($playlist->isPublished())
+                                    <a href="{{ route('playlists.show', $playlist) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                                         View
                                     </a>
                                 @endif

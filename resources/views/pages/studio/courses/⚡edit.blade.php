@@ -60,8 +60,6 @@ new class extends Component
     /** @var array<int, string> */
     public array $checklist = [];
 
-    public string $statusMessage = '';
-
     public function mount(Course $course): void
     {
         Gate::authorize('update', $course);
@@ -138,6 +136,7 @@ new class extends Component
 
         if (! $path) {
             $this->addError('cover', 'Upload failed. Check the Cloudflare R2 configuration.');
+            $this->dispatch('toast', type: 'error', message: 'Cover upload failed.');
 
             return;
         }
@@ -222,10 +221,9 @@ new class extends Component
             $this->status = $this->course->status->value;
             $this->slugLocked = true;
             $this->checklist = [];
-            $this->statusMessage = 'Published. The Course is now visible on its public page.';
+            $this->dispatch('toast', type: 'success', message: 'Published. The Course is now visible on its public page.');
         } catch (ValidationException $exception) {
             $this->checklist = $exception->errors()['checklist'] ?? ['Fix the checklist before publishing.'];
-            $this->statusMessage = '';
         }
     }
 
@@ -235,7 +233,7 @@ new class extends Component
 
         $this->course = app(UnpublishCourse::class)->handle($this->course);
         $this->status = $this->course->status->value;
-        $this->statusMessage = 'Unpublished.';
+        $this->dispatch('toast', type: 'success', message: 'Unpublished.');
     }
 
     public function deleteCourse(): void
@@ -244,7 +242,9 @@ new class extends Component
 
         app(DeleteCourse::class)->handle($this->course);
 
-        $this->redirect(route('studio.dashboard'), navigate: true);
+        session()->flash('status', 'Course deleted.');
+
+        $this->redirect(route('studio.dashboard'));
     }
 
     /**
@@ -322,10 +322,6 @@ new class extends Component
             @endif
         </div>
     </div>
-
-    @if ($statusMessage !== '')
-        <x-ui.alert tone="success" class="mt-4">{{ $statusMessage }}</x-ui.alert>
-    @endif
 
     @if ($checklist !== [])
         <x-ui.alert tone="danger" class="mt-4">

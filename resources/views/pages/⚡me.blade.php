@@ -1,10 +1,23 @@
 <?php
 
+use App\Models\Build;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component
 {
-    //
+    #[Computed]
+    public function enrollments()
+    {
+        return auth()->user()
+            ->enrollments()
+            ->with('enrollable')
+            ->latest('updated_at')
+            ->take(3)
+            ->get()
+            ->filter(fn ($enrollment): bool => $enrollment->enrollable instanceof Build)
+            ->values();
+    }
 };
 ?>
 
@@ -24,16 +37,75 @@ new class extends Component
     </div>
 
     <div class="mt-8 grid gap-4 md:grid-cols-2">
-        <section class="card p-5 md:p-6">
-            <h2 class="text-lg font-bold">Your learning</h2>
-            <p class="mt-2 text-sm text-muted">
-                Nothing in progress yet. Start with a Build when content is published.
-            </p>
-            <div class="mt-4 flex flex-col gap-3 sm:flex-row">
-                <x-ui.button href="{{ route('settings') }}" variant="secondary" class="sm:w-auto">
-                    Complete your profile
-                </x-ui.button>
+        <section class="card p-5 md:col-span-2 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">Continue learning</h2>
+                    <p class="text-sm text-muted">Pick up where you left off.</p>
+                </div>
+                @if ($this->enrollments->isNotEmpty())
+                    <span class="chip">{{ $this->enrollments->count() }} recent</span>
+                @endif
             </div>
+
+            @if ($this->enrollments->isEmpty())
+                <p class="mt-3 rounded-control bg-chip px-4 py-3 text-sm text-muted">
+                    Nothing in progress yet. Start with a Build when content is published.
+                </p>
+                <div class="mt-4">
+                    <x-ui.button href="{{ route('settings') }}" variant="secondary" class="sm:w-auto">
+                        Complete your profile
+                    </x-ui.button>
+                </div>
+            @else
+                <div class="mt-4 space-y-3">
+                    @foreach ($this->enrollments as $enrollment)
+                        @php($build = $enrollment->enrollable)
+                        @php($nextStep = $build->nextIncompleteStepFor(auth()->user()))
+                        @php($completed = count($build->completedStepIdsFor(auth()->user())))
+                        <article class="flex flex-col gap-4 rounded-control border border-line bg-canvas p-4 sm:flex-row sm:items-center" wire:key="enrollment-{{ $enrollment->id }}">
+                            <div class="w-24 shrink-0">
+                                <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" />
+                            </div>
+
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="truncate font-semibold">{{ $build->title }}</h3>
+                                    @if ($enrollment->isCompleted())
+                                        <x-ui.badge tone="free">Completed</x-ui.badge>
+                                    @elseif ($nextStep)
+                                        <x-ui.badge tone="locked">In progress</x-ui.badge>
+                                    @else
+                                        <x-ui.badge tone="locked">Preview complete</x-ui.badge>
+                                    @endif
+                                </div>
+                                <p class="mt-1 text-sm text-muted">
+                                    @if ($nextStep)
+                                        Next: {{ $nextStep->title }}
+                                    @else
+                                        {{ $build->isFree() ? 'All Steps done.' : 'Free preview finished.' }}
+                                    @endif
+                                </p>
+                                <p class="mt-1 text-xs text-muted">
+                                    {{ $completed }} of {{ $build->steps->count() }} Steps done
+                                </p>
+                            </div>
+
+                            <div class="shrink-0">
+                                @if ($nextStep)
+                                    <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $nextStep->position]) }}" wire:navigate variant="secondary" class="w-full sm:w-auto">
+                                        Continue
+                                    </x-ui.button>
+                                @else
+                                    <x-ui.button href="{{ route('builds.show', $build) }}" wire:navigate variant="secondary" class="w-full sm:w-auto">
+                                        Review Build
+                                    </x-ui.button>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
         </section>
 
         <section class="card p-5 md:p-6">

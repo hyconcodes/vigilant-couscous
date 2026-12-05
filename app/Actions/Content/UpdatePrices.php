@@ -5,6 +5,8 @@ namespace App\Actions\Content;
 use App\Enums\Currency;
 use App\Models\Build;
 use App\Models\Course;
+use App\Models\Path;
+use App\Models\Playlist;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -13,7 +15,7 @@ final class UpdatePrices
     /**
      * @param  array<string, int|string|null>  $prices  Keyed by currency code, amount in minor units.
      */
-    public function handle(Build|Course $sellable, array $prices): void
+    public function handle(Build|Course|Playlist|Path $sellable, array $prices): void
     {
         DB::transaction(function () use ($sellable, $prices): void {
             foreach (Currency::cases() as $currency) {

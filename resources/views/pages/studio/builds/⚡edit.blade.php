@@ -70,8 +70,6 @@ new class extends Component
     /** @var array<int, string> */
     public array $checklist = [];
 
-    public string $statusMessage = '';
-
     public function mount(Build $build): void
     {
         Gate::authorize('update', $build);
@@ -135,6 +133,7 @@ new class extends Component
 
         if (! $path) {
             $this->addError('cover', 'Upload failed. Check the Cloudflare R2 configuration.');
+            $this->dispatch('toast', type: 'error', message: 'Cover upload failed.');
 
             return;
         }
@@ -294,10 +293,9 @@ new class extends Component
             $this->status = $this->build->status->value;
             $this->slugLocked = true;
             $this->checklist = [];
-            $this->statusMessage = 'Published. The Build is now visible on its public page.';
+            $this->dispatch('toast', type: 'success', message: 'Published. The Build is now visible on its public page.');
         } catch (ValidationException $exception) {
             $this->checklist = $exception->errors()['checklist'] ?? ['Fix the checklist before publishing.'];
-            $this->statusMessage = '';
         }
     }
 
@@ -307,7 +305,7 @@ new class extends Component
 
         $this->build = app(UnpublishBuild::class)->handle($this->build);
         $this->status = $this->build->status->value;
-        $this->statusMessage = 'Unpublished. Existing links will show that it is not available.';
+        $this->dispatch('toast', type: 'success', message: 'Unpublished. Existing links will show that it is not available.');
     }
 
     public function deleteBuild(): void
@@ -316,7 +314,9 @@ new class extends Component
 
         app(DeleteBuild::class)->handle($this->build);
 
-        $this->redirect(route('studio.dashboard'), navigate: true);
+        session()->flash('status', 'Build deleted.');
+
+        $this->redirect(route('studio.dashboard'));
     }
 
     /**
@@ -455,10 +455,6 @@ new class extends Component
             @endif
         </div>
     </div>
-
-    @if ($statusMessage !== '')
-        <x-ui.alert tone="success" class="mt-4">{{ $statusMessage }}</x-ui.alert>
-    @endif
 
     @if ($checklist !== [])
         <x-ui.alert tone="danger" class="mt-4">

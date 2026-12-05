@@ -7,11 +7,27 @@ new class extends Component
 {
     public Build $build;
 
+    public bool $enrolled = false;
+
+    public ?int $nextStepPosition = null;
+
+    public int $completedSteps = 0;
+
+    public bool $buildCompleted = false;
+
     public function mount(Build $build): void
     {
         abort_unless($build->isVisibleTo(auth()->user()), 404);
 
         $this->build = $build->load(['steps', 'topic', 'owner', 'prices']);
+
+        if (auth()->check()) {
+            $user = auth()->user();
+            $this->enrolled = $build->enrollments()->where('user_id', $user->id)->exists();
+            $this->nextStepPosition = $build->nextIncompleteStepFor($user)?->position;
+            $this->completedSteps = count($build->completedStepIdsFor($user));
+            $this->buildCompleted = $this->completedSteps >= $build->steps->count();
+        }
     }
 };
 ?>
@@ -40,19 +56,40 @@ new class extends Component
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 @php($firstPreview = $build->steps->firstWhere('is_free_preview', true))
-                @if ($build->isFree())
-                    <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
-                        Start learning
-                    </x-ui.button>
-                @elseif ($firstPreview)
-                    <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $firstPreview->position]) }}" wire:navigate class="w-auto">
-                        Preview the free Steps
-                    </x-ui.button>
-                @else
-                    <x-ui.button type="button" disabled class="w-auto">
-                        Paid Build
-                    </x-ui.button>
-                    <p class="text-sm text-muted">Checkout is not open yet.</p>
+
+                @auth
+                    @if ($enrolled)
+                        @if ($nextStepPosition)
+                            <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $nextStepPosition]) }}" wire:navigate class="w-auto">
+                                Continue
+                            </x-ui.button>
+                            <p class="text-sm text-muted">{{ $completedSteps }} of {{ $build->steps->count() }} Steps done</p>
+                        @else
+                            <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate variant="secondary" class="w-auto">
+                                Review Build
+                            </x-ui.button>
+                            <x-ui.badge :tone="$buildCompleted ? 'free' : 'locked'">
+                                {{ $buildCompleted ? 'Completed' : 'Preview complete' }}
+                            </x-ui.badge>
+                        @endif
+                    @endif
+                @endauth
+
+                @if (! $enrolled)
+                    @if ($build->isFree())
+                        <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
+                            Start learning
+                        </x-ui.button>
+                    @elseif ($firstPreview)
+                        <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $firstPreview->position]) }}" wire:navigate class="w-auto">
+                            Preview the free Steps
+                        </x-ui.button>
+                    @else
+                        <x-ui.button type="button" disabled class="w-auto">
+                            Paid Build
+                        </x-ui.button>
+                        <p class="text-sm text-muted">Checkout is not open yet.</p>
+                    @endif
                 @endif
 
                 @auth

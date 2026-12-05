@@ -143,7 +143,7 @@ Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:
 </div>
 ```
 Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, delete, approve withdrawal), Filters, Avatar menu, Step list (mobile player), Push pre-prompt.
-- **Toast:** container with `aria-live="polite"`, 4s, one at a time, optional action ("Undo", "Open").
+- **Toast (`x-ui.toast-container`):** global, queued, one at a time, `aria-live="polite"`, 4s (6s for errors), optional action. The store is `resources/js/toasts.js`; the container lives once in the layout inside `@persist('toasts')`. Types: `success`, `error`, `warning`, `info`; aliases `danger`, `warn`, `notice`; unknown types fall back to `info`. It lives once in the layout inside `@persist('toasts')` so it survives `wire:navigate`. Trigger it from Alpine/JS with `window.toast('Saved.')` or `window.toast('Try again.', { type: 'error' })`; from Livewire use `$this->dispatch('toast', type: 'success', message: 'Saved.')`. The toast surface is `bg-raised text-fg shadow-lift`; only the icon bubble uses the type tint. Do not use a toast for validation errors that belong on a field, or for a persistent lock/price state.
 - **Confirm sheet:** names the consequence in one sentence; destructive confirm uses `btn-danger`; admin actions say "This is logged."
 
 ## 6. Forms

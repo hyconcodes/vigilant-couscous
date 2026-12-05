@@ -1,6 +1,11 @@
 <?php
 
+use App\Actions\Learning\CompleteStep;
+use App\Actions\Learning\SaveStepResponses;
+use App\Actions\Learning\StartBuild;
 use App\Models\Build;
+use App\Models\Step;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 new class extends Component
@@ -8,6 +13,18 @@ new class extends Component
     public Build $build;
 
     public ?int $currentStepId = null;
+
+    /** @var array<string, mixed> */
+    public array $checkpointResponses = [];
+
+    public string $saveStatus = 'saved';
+
+    public bool $buildCompleted = false;
+
+    public int $progressPercent = 0;
+
+    /** @var list<int> */
+    public array $completedStepIds = [];
 
     public function mount(Build $build, ?string $step = null): void
     {
@@ -29,25 +46,163 @@ new class extends Component
             abort_unless($accessible->contains('id', $requested->id), 403);
 
             $this->currentStepId = $requested->id;
+        } else {
+            $this->currentStepId = $accessible->first()->id;
+        }
+
+        if (auth()->check()) {
+            app(StartBuild::class)->handle(auth()->user(), $this->build, $this->currentStep());
+        }
+
+        $this->refreshProgress();
+        $this->loadResponses();
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, Step>
+     */
+    public function accessibleSteps()
+    {
+        return $this->build->accessibleStepsFor(auth()->user());
+    }
+
+    public function currentStep(): ?Step
+    {
+        return $this->build->steps->firstWhere('id', $this->currentStepId);
+    }
+
+    public function updated(string $name): void
+    {
+        if (str_starts_with($name, 'checkpointResponses.')) {
+            $this->saveResponses();
+        }
+    }
+
+    public function saveResponses(): void
+    {
+        if (! auth()->check()) {
+            return;
+        }
+
+        $step = $this->currentStep();
+
+        if (! $step) {
+            return;
+        }
+
+        $this->saveStatus = 'saving';
+
+        try {
+            app(SaveStepResponses::class)->handle(auth()->user(), $step, $this->checkpointResponses);
+            $this->saveStatus = 'saved';
+        } catch (\Throwable $exception) {
+            $this->saveStatus = 'error';
+            report($exception);
+            $this->dispatch('toast', type: 'error', message: 'Could not save your answers.');
+        }
+    }
+
+    public function markStepDone(): void
+    {
+        if (! auth()->check()) {
+            $this->redirect(route('login'), navigate: true);
 
             return;
         }
 
-        $this->currentStepId = $accessible->first()->id;
+        $step = $this->currentStep();
+
+        if (! $step) {
+            return;
+        }
+
+        $this->saveResponses();
+
+        if ($this->saveStatus === 'error') {
+            $this->dispatch('toast', type: 'error', message: 'Your answers are not saved yet.');
+
+            return;
+        }
+
+        try {
+            app(CompleteStep::class)->handle(auth()->user(), $this->build, $step);
+        } catch (ValidationException $exception) {
+            $this->addError('checkpoints', $exception->errors()['checkpoints'][0] ?? 'Answer the required Checkpoints.');
+            $this->dispatch('toast', type: 'error', message: 'Answer the required Checkpoints first.');
+
+            return;
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->dispatch('toast', type: 'error', message: 'Could not mark this Step done.');
+
+            return;
+        }
+
+        $this->refreshProgress();
+        $this->loadResponses();
+
+        $next = $this->accessibleSteps()
+            ->first(fn (Step $candidate): bool => $candidate->position > $step->position);
+
+        if ($next) {
+            session()->flash('status', 'Step done. Nice.');
+            $this->redirect(route('learn.show', ['build' => $this->build, 'step' => $next->position]));
+
+            return;
+        }
+
+        $this->dispatch(
+            'toast',
+            type: 'success',
+            message: $this->buildCompleted ? 'Build finished. Nice.' : 'Free preview finished.',
+        );
     }
 
-    /**
-     * @return \Illuminate\Support\Collection<int, \App\Models\Step>
-     */
-    public function accessibleSteps()
+    public function isCompleted(Step $step): bool
     {
-        $user = auth()->user();
-        $fullAccess = $this->build->isFree()
-            || ($user && ($this->build->owner_id === $user->id || $user->isSuperadmin()));
+        return in_array($step->id, $this->completedStepIds, true);
+    }
 
-        return $this->build->steps
-            ->when(! $fullAccess, fn ($steps) => $steps->where('is_free_preview', true))
-            ->values();
+    private function refreshProgress(): void
+    {
+        $this->completedStepIds = auth()->check()
+            ? $this->build->completedStepIdsFor(auth()->user())
+            : [];
+
+        $accessibleIds = $this->accessibleSteps()->pluck('id')->all();
+        $completedAccessible = count(array_intersect($this->completedStepIds, $accessibleIds));
+
+        $this->progressPercent = $accessibleIds === []
+            ? 0
+            : (int) round($completedAccessible / count($accessibleIds) * 100);
+
+        $this->buildCompleted = auth()->check()
+            && count($this->completedStepIds) >= $this->build->steps->count();
+    }
+
+    private function loadResponses(): void
+    {
+        $this->checkpointResponses = [];
+
+        $step = $this->currentStep();
+
+        if (! $step) {
+            return;
+        }
+
+        $progress = auth()->check() ? $step->progressFor(auth()->user()) : null;
+        $responses = $progress?->responses ?? [];
+
+        foreach ($step->checkpointBlocks() as $block) {
+            $id = $block['id'] ?? null;
+
+            if (! is_string($id) || $id === '') {
+                continue;
+            }
+
+            $default = (($block['data']['kind'] ?? '') === 'confirm') ? false : '';
+            $this->checkpointResponses[$id] = $responses[$id] ?? $default;
+        }
     }
 };
 ?>
@@ -58,6 +213,9 @@ new class extends Component
     $index = $accessible->search(fn ($step) => $step->id === $current->id);
     $previous = $index > 0 ? $accessible[$index - 1] : null;
     $next = $index < $accessible->count() - 1 ? $accessible[$index + 1] : null;
+    $currentCompleted = $this->isCompleted($current);
+    $doneCount = count(array_intersect($this->completedStepIds, $accessible->pluck('id')->all()));
+    $previewOnly = $build->isPaid() && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin()));
 @endphp
 
 <div class="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
@@ -70,10 +228,24 @@ new class extends Component
             <span class="text-sm text-muted">Step {{ $current->position }} of {{ $build->steps->count() }}</span>
         </div>
 
-        @php($previewOnly = $build->isPaid() && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin())))
-        @if ($previewOnly)
-            <x-ui.badge tone="free">Free preview</x-ui.badge>
-        @endif
+        <div class="flex flex-wrap items-center gap-2">
+            @if ($previewOnly)
+                <x-ui.badge tone="free">Free preview</x-ui.badge>
+            @endif
+
+            @auth
+                <span class="text-xs text-muted" aria-live="polite">
+                    {{ $saveStatus === 'saving' ? 'Saving…' : ($saveStatus === 'saved' ? 'Saved' : 'Not saved') }}
+                </span>
+            @endauth
+        </div>
+    </div>
+
+    <div class="mt-3 flex items-center gap-3">
+        <div class="progress flex-1" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressPercent }}">
+            <span style="width: {{ $progressPercent }}%"></span>
+        </div>
+        <span class="shrink-0 text-xs text-muted">{{ $doneCount }} of {{ $accessible->count() }} done</span>
     </div>
 
     <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -84,11 +256,21 @@ new class extends Component
                 <ol class="rail mt-4">
                     @foreach ($build->steps as $step)
                         @php($isAccessible = $accessible->contains('id', $step->id))
-                        <li class="rail-item" data-state="{{ $step->id === $current->id ? 'current' : 'todo' }}">
+                        @php($isDone = $this->isCompleted($step))
+                        <li
+                            wire:key="step-rail-{{ $step->id }}"
+                            class="rail-item"
+                            data-state="{{ $isDone ? 'done' : ($step->id === $current->id ? 'current' : 'todo') }}"
+                        >
                             @if ($isAccessible)
                                 <a href="{{ route('learn.show', ['build' => $build, 'step' => $step->position]) }}" wire:navigate class="block">
                                     <span class="text-sm font-semibold">{{ $step->title }}</span>
-                                    <span class="mt-0.5 block text-xs text-muted">{{ $step->est_minutes }} min</span>
+                                    <span class="mt-0.5 block text-xs text-muted">
+                                        {{ $step->est_minutes }} min
+                                        @if ($isDone)
+                                            · Done
+                                        @endif
+                                    </span>
                                 </a>
                             @else
                                 <span class="block text-sm font-semibold text-muted">{{ $step->title }}</span>
@@ -109,16 +291,46 @@ new class extends Component
                     <span class="chip">Step {{ $current->position }}</span>
                     <h1 class="text-2xl font-bold tracking-tight">{{ $current->title }}</h1>
                     <span class="text-sm text-muted">{{ $current->est_minutes }} min</span>
+                    @if ($currentCompleted)
+                        <x-ui.badge tone="free">Done</x-ui.badge>
+                    @endif
                 </div>
+
+                @error('checkpoints')
+                    <x-ui.alert tone="danger" class="mt-4">{{ $message }}</x-ui.alert>
+                @enderror
 
                 <div class="mt-6 space-y-5">
                     @foreach ($current->blocks ?? [] as $block)
-                        <x-block.renderer :block="$block" />
+                        @if (($block['type'] ?? null) === 'checkpoint')
+                            <x-block.checkpoint
+                                :data="$block['data'] ?? []"
+                                :interactive="auth()->check()"
+                                :model="'checkpointResponses.'.$block['id']"
+                                :preview="false"
+                            />
+                        @else
+                            <x-block.renderer :block="$block" />
+                        @endif
                     @endforeach
                 </div>
             </article>
 
-            <div class="mt-4 flex items-center justify-between gap-3">
+            @if ($buildCompleted)
+                <section class="card mt-4 border border-mint-soft p-5">
+                    <h2 class="text-lg font-bold">Build finished. Nice.</h2>
+                    <p class="mt-1 text-sm text-muted">
+                        Your progress is saved. You can review any Step, and your Portfolio will grow from here.
+                    </p>
+                    <div class="mt-4 flex flex-wrap gap-2">
+                        <x-ui.button href="{{ route('builds.show', $build) }}" wire:navigate variant="secondary" class="w-auto">
+                            Back to Build
+                        </x-ui.button>
+                    </div>
+                </section>
+            @endif
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                 @if ($previous)
                     <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $previous->position]) }}" wire:navigate variant="secondary" class="w-auto">
                         Previous
@@ -127,15 +339,40 @@ new class extends Component
                     <span></span>
                 @endif
 
-                @if ($next)
-                    <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $next->position]) }}" wire:navigate class="w-auto">
-                        Next Step
-                    </x-ui.button>
-                @else
-                    <x-ui.button href="{{ route('builds.show', $build) }}" wire:navigate variant="secondary" class="w-auto">
-                        Back to Build
-                    </x-ui.button>
-                @endif
+                <div class="flex flex-wrap items-center gap-2">
+                    @auth
+                        @if ($currentCompleted && $next)
+                            <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $next->position]) }}" wire:navigate class="w-auto">
+                                Next Step
+                            </x-ui.button>
+                        @elseif (! $currentCompleted)
+                            <x-ui.button
+                                type="button"
+                                wire:click="markStepDone"
+                                wire:loading.attr="disabled"
+                                wire:target="markStepDone"
+                                class="w-auto"
+                            >
+                                <span wire:loading.remove wire:target="markStepDone">Mark step done</span>
+                                <span wire:loading wire:target="markStepDone">Saving…</span>
+                            </x-ui.button>
+                        @endif
+                    @else
+                        <x-ui.button href="{{ route('login') }}" wire:navigate class="w-auto">
+                            Log in to track progress
+                        </x-ui.button>
+                    @endauth
+
+                    @if (! $next && ! $buildCompleted)
+                        <x-ui.button href="{{ route('builds.show', $build) }}" wire:navigate variant="secondary" class="w-auto">
+                            Back to Build
+                        </x-ui.button>
+                    @endif
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <livewire:step-comments :step="$current" :key="'step-comments-'.$current->id" />
             </div>
         </main>
     </div>

@@ -7,8 +7,6 @@ new class extends Component
 {
     public string $email = '';
 
-    public string $status = '';
-
     public function send(): void
     {
         $this->validate([
@@ -18,7 +16,7 @@ new class extends Component
         $status = Password::sendResetLink(['email' => $this->email]);
 
         if ($status === Password::RESET_LINK_SENT) {
-            $this->status = __($status);
+            $this->dispatch('toast', type: 'success', message: __($status));
             $this->reset('email');
 
             return;
@@ -34,10 +32,6 @@ new class extends Component
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Reset your password</h1>
         <p class="text-muted">Enter your email and we will send you a reset link.</p>
     </div>
-
-    @if ($status !== '')
-        <x-ui.alert tone="success" class="mt-6">{{ $status }}</x-ui.alert>
-    @endif
 
     <form wire:submit="send" class="mt-8 space-y-4">
         <x-ui.field

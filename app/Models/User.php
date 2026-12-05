@@ -55,6 +55,36 @@ class User extends Authenticatable
         return $this->hasMany(AuditLog::class, 'actor_id');
     }
 
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class);
+    }
+
+    public function stepProgress(): HasMany
+    {
+        return $this->hasMany(StepProgress::class);
+    }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(Comment::class);
+    }
+
+    public function playlists(): HasMany
+    {
+        return $this->hasMany(Playlist::class, 'owner_id');
+    }
+
+    public function paths(): HasMany
+    {
+        return $this->hasMany(Path::class, 'owner_id');
+    }
+
+    public function quizAttempts(): HasMany
+    {
+        return $this->hasMany(QuizAttempt::class);
+    }
+
     public function hasRole(Role|string $role): bool
     {
         $role = $role instanceof Role ? $role : Role::from($role);

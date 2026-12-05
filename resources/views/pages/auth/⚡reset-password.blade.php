@@ -50,7 +50,7 @@ new class extends Component
         if ($status === Password::PASSWORD_RESET) {
             session()->flash('status', __($status));
 
-            $this->redirect(route('login'), navigate: true);
+            $this->redirect(route('login'));
 
             return;
         }

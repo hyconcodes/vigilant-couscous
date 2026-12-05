@@ -22,7 +22,8 @@ it('lets a user update their own profile', function () {
         ->set('bio', 'I build small things.')
         ->set('links', [['label' => 'GitHub', 'url' => 'https://github.com/example']])
         ->call('saveProfile')
-        ->assertHasNoErrors();
+        ->assertHasNoErrors()
+        ->assertDispatched('toast');
 
     $user->refresh();
 

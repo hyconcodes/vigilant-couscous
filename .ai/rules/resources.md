@@ -13,3 +13,6 @@ Every Showcase is labelled "Learner-documented", never "Verified" or "Certified"
 
 ## Coral only for money actions
 The spark/coral token and .btn-commit are reserved for Buy, Pay, and Request withdrawal. If coral appears, money is moving. Load the praxmind-ui skill before any UI work and use tokens only.
+
+## All UI colour uses semantic tokens
+Use only semantic tokens from the praxmind-ui skill for UI colour. Never use raw bg-white/bg-black/text-black, gray-*/slate-* utilities, hex or rgb() values in views, CSS or inline SVG. Allowed exceptions are the token definitions, cover/avatar gradients, theme files, and white/ink text on the specific fills documented by the skill.

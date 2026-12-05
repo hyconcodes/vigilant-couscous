@@ -9,8 +9,11 @@ require __DIR__.'/auth.php';
 Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');
 Route::livewire('/contact', 'pages::contact')->name('contact');
+Route::livewire('/explore', 'pages::explore.index')->name('explore');
 Route::livewire('/builds/{build:slug}', 'pages::builds.show')->name('builds.show');
 Route::livewire('/courses/{course:slug}', 'pages::courses.show')->name('courses.show');
+Route::livewire('/playlists/{playlist:slug}', 'pages::playlists.show')->name('playlists.show');
+Route::livewire('/paths/{path:slug}', 'pages::paths.show')->name('paths.show');
 Route::livewire('/learn/{build:slug}/{step?}', 'pages::learn.show')->name('learn.show');
 
 Route::post('/logout', function (Request $request) {
@@ -23,6 +26,7 @@ Route::post('/logout', function (Request $request) {
 })->middleware('auth')->name('logout');
 
 Route::middleware('auth')->group(function (): void {
+    Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/me', 'pages::me')->name('me');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
@@ -35,6 +39,10 @@ Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio
     Route::livewire('/builds/{build:id}/preview', 'pages::studio.builds.preview')->name('builds.preview');
     Route::livewire('/courses/create', 'pages::studio.courses.create')->name('courses.create');
     Route::livewire('/courses/{course:id}/edit', 'pages::studio.courses.edit')->name('courses.edit');
+    Route::livewire('/playlists/create', 'pages::studio.playlists.create')->name('playlists.create');
+    Route::livewire('/playlists/{playlist:id}/edit', 'pages::studio.playlists.edit')->name('playlists.edit');
+    Route::livewire('/paths/create', 'pages::studio.paths.create')->name('paths.create');
+    Route::livewire('/paths/{path:id}/edit', 'pages::studio.paths.edit')->name('paths.edit');
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {

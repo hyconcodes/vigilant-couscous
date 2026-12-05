@@ -17,8 +17,6 @@ new class extends Component
 
     public string $note = '';
 
-    public string $statusMessage = '';
-
     public function mount(): void
     {
         Gate::authorize('viewAny', MentorApplication::class);
@@ -51,7 +49,7 @@ new class extends Component
         app(ApproveMentorApplication::class)->handle($application, auth()->user(), $this->note ?: null);
 
         $this->note = '';
-        $this->statusMessage = 'Mentor approved. The audit log has the decision.';
+        $this->dispatch('toast', type: 'success', message: 'Mentor approved. The audit log has the decision.');
         unset($this->applications);
     }
 
@@ -64,7 +62,7 @@ new class extends Component
         app(RejectMentorApplication::class)->handle($application, auth()->user(), $this->note ?: null);
 
         $this->note = '';
-        $this->statusMessage = 'Application rejected. The audit log has the decision.';
+        $this->dispatch('toast', type: 'success', message: 'Application rejected. The audit log has the decision.');
         unset($this->applications);
     }
 };
@@ -88,10 +86,6 @@ new class extends Component
             </select>
         </div>
     </div>
-
-    @if ($statusMessage !== '')
-        <x-ui.alert tone="success" class="mt-6">{{ $statusMessage }}</x-ui.alert>
-    @endif
 
     <div class="mt-6">
         <label for="reviewNote" class="block text-sm font-medium text-fg">Review note (optional)</label>

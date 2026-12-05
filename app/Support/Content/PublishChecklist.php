@@ -6,6 +6,8 @@ use App\Enums\AccessType;
 use App\Enums\BuildStatus;
 use App\Models\Build;
 use App\Models\Course;
+use App\Models\Path;
+use App\Models\Playlist;
 use App\Models\Step;
 
 final class PublishChecklist
@@ -92,6 +94,98 @@ final class PublishChecklist
         }
 
         if ($course->access === AccessType::Paid && ! $course->prices()->exists()) {
+            $errors[] = 'Add at least one price (NGN or USD).';
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function forPlaylist(Playlist $playlist): array
+    {
+        $errors = [];
+
+        if (trim($playlist->title) === '') {
+            $errors[] = 'Add a title.';
+        }
+
+        if (trim($playlist->summary) === '') {
+            $errors[] = 'Add a summary.';
+        }
+
+        $items = $playlist->items()->with('itemable')->get();
+
+        if ($items->isEmpty()) {
+            $errors[] = 'Add at least one Build or Course.';
+        }
+
+        foreach ($items as $item) {
+            if ($item->itemable?->status !== BuildStatus::Published) {
+                $errors[] = 'Playlist item "'.($item->itemable?->title ?? 'Unknown').'" is not published.';
+            }
+        }
+
+        if ($playlist->access === AccessType::Paid && ! $playlist->prices()->exists()) {
+            $errors[] = 'Add at least one price (NGN or USD).';
+        }
+
+        return $errors;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function forPath(Path $path): array
+    {
+        $errors = [];
+
+        if (trim($path->title) === '') {
+            $errors[] = 'Add a title.';
+        }
+
+        if (trim($path->summary) === '') {
+            $errors[] = 'Add a summary.';
+        }
+
+        if (trim($path->goal) === '') {
+            $errors[] = 'Add a goal.';
+        }
+
+        if (! $path->topic_id) {
+            $errors[] = 'Choose a topic.';
+        }
+
+        $phases = $path->phases()->with('items.itemable')->get();
+
+        if ($phases->isEmpty()) {
+            $errors[] = 'Add at least one phase.';
+        }
+
+        $itemCount = 0;
+
+        foreach ($phases as $phase) {
+            $label = 'Phase "'.$phase->title.'"';
+
+            if ($phase->items->isEmpty()) {
+                $errors[] = $label.' needs at least one item.';
+            }
+
+            foreach ($phase->items as $item) {
+                $itemCount++;
+
+                if ($item->itemable?->status !== BuildStatus::Published) {
+                    $errors[] = $label.' item "'.($item->itemable?->title ?? 'Unknown').'" is not published.';
+                }
+            }
+        }
+
+        if ($itemCount === 0) {
+            $errors[] = 'Add at least one Build, Course or Playlist.';
+        }
+
+        if ($path->access === AccessType::Paid && ! $path->prices()->exists()) {
             $errors[] = 'Add at least one price (NGN or USD).';
         }
 

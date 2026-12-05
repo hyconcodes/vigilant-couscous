@@ -34,8 +34,6 @@ new class extends Component
 
     public $logo = null;
 
-    public string $status = '';
-
     public function mount(): void
     {
         $this->authorize('viewAny', Setting::class);
@@ -89,6 +87,7 @@ new class extends Component
 
             if (! $newPath) {
                 $this->addError('logo', 'Upload failed. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Logo upload failed.');
 
                 return;
             }
@@ -108,7 +107,7 @@ new class extends Component
         app(UpdateSettings::class)->handle(auth()->user(), $values);
 
         $this->logo = null;
-        $this->status = 'Settings saved.';
+        $this->dispatch('toast', type: 'success', message: 'Settings saved.');
         $this->loadSettings();
     }
 
@@ -123,6 +122,7 @@ new class extends Component
                 Storage::disk('r2')->delete($oldPath);
             } catch (\Throwable) {
                 $this->addError('logo', 'Could not delete the old logo. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Could not remove the logo.');
 
                 return;
             }
@@ -133,7 +133,7 @@ new class extends Component
         ]);
 
         $this->logo = null;
-        $this->status = 'Logo removed.';
+        $this->dispatch('toast', type: 'success', message: 'Logo removed.');
         $this->loadSettings();
     }
 
@@ -200,10 +200,6 @@ new class extends Component
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Platform settings</h1>
         <p class="text-muted">These values drive the whole product. Nothing here is hardcoded in the UI.</p>
     </div>
-
-    @if ($status !== '')
-        <x-ui.alert tone="success" class="mt-6">{{ $status }}</x-ui.alert>
-    @endif
 
     @if (empty(config('filesystems.disks.r2.bucket')))
         <x-ui.alert tone="warning" class="mt-6">

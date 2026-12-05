@@ -17,8 +17,6 @@ new class extends Component
 
     public string $editingName = '';
 
-    public string $message = '';
-
     public function mount(): void
     {
         Gate::authorize('viewAny', Topic::class);
@@ -44,7 +42,7 @@ new class extends Component
         app(CreateTopic::class)->handle(auth()->user(), $validated['newName']);
 
         $this->newName = '';
-        $this->message = 'Topic created.';
+        $this->dispatch('toast', type: 'success', message: 'Topic created.');
         unset($this->topics);
     }
 
@@ -77,7 +75,7 @@ new class extends Component
 
         $this->editingId = null;
         $this->editingName = '';
-        $this->message = 'Topic updated.';
+        $this->dispatch('toast', type: 'success', message: 'Topic updated.');
         unset($this->topics);
     }
 
@@ -96,7 +94,7 @@ new class extends Component
 
         app(DeleteTopic::class)->handle(auth()->user(), $topic);
 
-        $this->message = 'Topic deleted.';
+        $this->dispatch('toast', type: 'success', message: 'Topic deleted.');
         unset($this->topics);
     }
 };
@@ -108,10 +106,6 @@ new class extends Component
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Topics</h1>
         <p class="text-muted">Topics group Builds and Courses. A topic cannot be deleted while content uses it.</p>
     </div>
-
-    @if ($message !== '')
-        <x-ui.alert tone="success" class="mt-6">{{ $message }}</x-ui.alert>
-    @endif
 
     <form wire:submit="create" class="card mt-6 flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
         <div class="flex-1">

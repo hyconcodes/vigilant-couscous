@@ -6,6 +6,7 @@ use App\Enums\AccessType;
 use App\Enums\BuildOrigin;
 use App\Enums\BuildStatus;
 use App\Enums\Level;
+use App\Enums\StepProgressStatus;
 use App\Enums\Visibility;
 use App\Models\Concerns\HasPrices;
 use App\Support\Assets\AssetUrl;
@@ -15,7 +16,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Collection;
 
 #[Fillable([
     'owner_id', 'origin', 'title', 'slug', 'summary', 'level', 'topic_id',
@@ -66,6 +69,11 @@ class Build extends Model
         return $this->hasMany(CourseItem::class);
     }
 
+    public function enrollments(): MorphMany
+    {
+        return $this->morphMany(Enrollment::class, 'enrollable');
+    }
+
     public function scopePublished(Builder $query): void
     {
         $query->where('status', BuildStatus::Published);
@@ -98,5 +106,40 @@ class Build extends Model
     public function totalMinutes(): int
     {
         return (int) $this->steps->sum('est_minutes');
+    }
+
+    /**
+     * @return Collection<int, Step>
+     */
+    public function accessibleStepsFor(?User $user): Collection
+    {
+        $fullAccess = $this->isFree()
+            || ($user && ($this->isOwnedBy($user) || $user->isSuperadmin()));
+
+        return $this->steps
+            ->when(! $fullAccess, fn (Collection $steps) => $steps->where('is_free_preview', true))
+            ->values();
+    }
+
+    /**
+     * @return list<int>
+     */
+    public function completedStepIdsFor(User $user): array
+    {
+        return StepProgress::query()
+            ->where('user_id', $user->id)
+            ->where('status', StepProgressStatus::Completed->value)
+            ->whereIn('step_id', $this->steps->pluck('id'))
+            ->pluck('step_id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+    }
+
+    public function nextIncompleteStepFor(User $user): ?Step
+    {
+        $completed = $this->completedStepIdsFor($user);
+
+        return $this->accessibleStepsFor($user)
+            ->first(fn (Step $step): bool => ! in_array($step->id, $completed, true));
     }
 }

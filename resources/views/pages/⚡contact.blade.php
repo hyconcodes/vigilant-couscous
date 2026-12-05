@@ -14,8 +14,6 @@ new class extends Component
 
     public string $message = '';
 
-    public bool $sent = false;
-
     public function send(): void
     {
         $validated = $this->validate([
@@ -49,7 +47,7 @@ new class extends Component
         ));
 
         $this->reset('name', 'email', 'message');
-        $this->sent = true;
+        $this->dispatch('toast', type: 'success', message: 'Message sent. We will reply to the email address you gave us.');
     }
 };
 ?>
@@ -76,12 +74,6 @@ new class extends Component
         </div>
 
         <div class="card p-5 md:p-6">
-            @if ($sent)
-                <x-ui.alert tone="success" class="mb-4">
-                    Message sent. We will reply to the email address you gave us.
-                </x-ui.alert>
-            @endif
-
             @if (! app(\App\Support\PlatformSettings::class)->contactEmail())
                 <x-ui.alert tone="warning" class="mb-4">
                     Contact is not configured yet. A Superadmin can set the contact email in Admin → Settings.

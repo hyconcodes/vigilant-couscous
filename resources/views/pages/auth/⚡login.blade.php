@@ -54,12 +54,6 @@ new class extends Component
         <p class="text-muted">Welcome back. Pick up where you left off.</p>
     </div>
 
-    @if (session('status'))
-        <x-ui.alert tone="success" class="mt-6">
-            {{ session('status') }}
-        </x-ui.alert>
-    @endif
-
     <form wire:submit="login" class="mt-8 space-y-4">
         <x-ui.field
             name="email"

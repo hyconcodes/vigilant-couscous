@@ -26,6 +26,9 @@
 
                 <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
                     @auth
+                        <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Explore
+                        </a>
                         <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             My learning
                         </a>
@@ -43,6 +46,9 @@
                             </a>
                         @endcan
                     @else
+                        <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Explore
+                        </a>
                         <a href="{{ route('about') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             About
                         </a>
@@ -66,6 +72,7 @@
                             </summary>
                             <div class="absolute right-0 z-50 mt-2 w-64 rounded-card border border-line bg-raised p-2 shadow-lift">
                                 <p class="px-3 py-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
+                                <a href="{{ route('explore') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Explore</a>
                                 <a href="{{ route('me') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">My learning</a>
                                 @if (auth()->user()->role->canPublish())
                                     <a href="{{ route('studio.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Studio</a>
@@ -102,6 +109,7 @@
             <div class="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6">
                 <p>&copy; {{ date('Y') }} {{ $platform->name() }}. Learner-documented proof of work.</p>
                 <nav class="flex items-center gap-4" aria-label="Footer">
+                    <a href="{{ route('explore') }}" wire:navigate class="hover:text-fg">Explore</a>
                     <a href="{{ route('about') }}" wire:navigate class="hover:text-fg">About</a>
                     <a href="{{ route('contact') }}" wire:navigate class="hover:text-fg">Contact</a>
                     @auth
@@ -120,6 +128,15 @@
                                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke-linecap="round" stroke-linejoin="round"/></svg>
                             </span>
                             Home
+                        </a>
+                    </li>
+
+                    <li class="flex-1">
+                        <a href="{{ route('explore') }}" wire:navigate wire:current="text-brand-fg" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                            <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-linecap="round"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
+                            </span>
+                            Explore
                         </a>
                     </li>
 
@@ -156,6 +173,18 @@
                 </ul>
             </nav>
         @endauth
+
+        <x-ui.toast-container />
+
+        @if (session('status'))
+            <script>
+                window.addEventListener('load', function () {
+                    if (typeof window.toast === 'function') {
+                        window.toast(@js(session('status')), { type: 'success' });
+                    }
+                });
+            </script>
+        @endif
 
         @livewireScripts
     </body>
