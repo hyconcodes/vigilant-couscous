@@ -8,11 +8,14 @@ new class extends Component
 {
     public Playlist $playlist;
 
+    public bool $owns = false;
+
     public function mount(Playlist $playlist): void
     {
         abort_unless($playlist->isVisibleTo(auth()->user()), 404);
 
         $this->playlist = $playlist->load(['items.itemable.topic', 'items.itemable.owner', 'topic', 'owner', 'prices']);
+        $this->owns = auth()->check() && (auth()->user()->hasEntitlement($playlist) || $playlist->isOwnedBy(auth()->user()));
     }
 };
 ?>
@@ -47,13 +50,24 @@ new class extends Component
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 @php($first = $playlist->items->first()?->itemable)
                 @php($firstUrl = ContentLink::url($first))
-                @if ($playlist->isFree() && $firstUrl)
-                    <x-ui.button href="{{ $firstUrl }}" wire:navigate class="w-auto">
-                        Start with {{ ContentLink::typeLabel($first) }}
-                    </x-ui.button>
-                @elseif ($playlist->isPaid())
-                    <x-ui.button type="button" disabled class="w-auto">Paid Playlist</x-ui.button>
-                    <p class="text-sm text-muted">Checkout is not open yet.</p>
+                @if ($playlist->isFree())
+                    @if ($firstUrl)
+                        <x-ui.button href="{{ $firstUrl }}" wire:navigate class="w-auto">
+                            Start with {{ ContentLink::typeLabel($first) }}
+                        </x-ui.button>
+                    @endif
+                @elseif ($owns)
+                    @if ($firstUrl)
+                        <x-ui.button href="{{ $firstUrl }}" wire:navigate class="w-auto">
+                            Continue with {{ ContentLink::typeLabel($first) }}
+                        </x-ui.button>
+                    @endif
+                @else
+                    <livewire:buy-button
+                        :sellable="$playlist"
+                        :continue-url="$firstUrl ?? ''"
+                        continue-label="Start this Playlist"
+                    />
                 @endif
 
                 @auth

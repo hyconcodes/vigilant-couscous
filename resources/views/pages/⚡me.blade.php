@@ -1,6 +1,8 @@
 <?php
 
+use App\Enums\EntitlementSource;
 use App\Models\Build;
+use App\Support\Content\ContentLink;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -16,6 +18,21 @@ new class extends Component
             ->take(3)
             ->get()
             ->filter(fn ($enrollment): bool => $enrollment->enrollable instanceof Build)
+            ->values();
+    }
+
+    #[Computed]
+    public function purchases()
+    {
+        return auth()->user()
+            ->entitlements()
+            ->active()
+            ->where('source', EntitlementSource::Purchase->value)
+            ->with('sellable.topic')
+            ->latest('granted_at')
+            ->take(6)
+            ->get()
+            ->filter(fn ($entitlement): bool => $entitlement->sellable !== null)
             ->values();
     }
 };
@@ -107,6 +124,37 @@ new class extends Component
                 </div>
             @endif
         </section>
+
+        @if ($this->purchases->isNotEmpty())
+            <section class="card p-5 md:col-span-2 md:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                        <h2 class="text-lg font-bold">Purchased</h2>
+                        <p class="text-sm text-muted">Paid content you own. It stays available even if it is unpublished later.</p>
+                    </div>
+                    <span class="chip">{{ $this->purchases->count() }}</span>
+                </div>
+
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($this->purchases as $entitlement)
+                        @php($content = $entitlement->sellable)
+                        @php($url = ContentLink::url($content))
+                        @if ($url)
+                            <a href="{{ $url }}" wire:navigate wire:key="purchase-{{ $entitlement->id }}" class="flex items-center gap-3 rounded-control border border-line bg-canvas p-4 transition hover:shadow-lift">
+                                <div class="w-16 shrink-0">
+                                    <x-ui.cover :path="$content->cover_path" :topic="$content->topic" :alt="$content->title" />
+                                </div>
+                                <div class="min-w-0">
+                                    <p class="text-xs font-medium text-muted">{{ ContentLink::typeLabel($content) }}</p>
+                                    <p class="truncate font-semibold">{{ $content->title }}</p>
+                                    <p class="text-xs text-muted">{{ $content->topic?->name }}</p>
+                                </div>
+                            </a>
+                        @endif
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <section class="card p-5 md:p-6">
             <h2 class="text-lg font-bold">Your account</h2>

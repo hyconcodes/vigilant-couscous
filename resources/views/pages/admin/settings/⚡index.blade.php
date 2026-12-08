@@ -142,8 +142,8 @@ new class extends Component
         $this->platformName = (string) Setting::get(SettingKey::PlatformName);
         $this->platformTagline = (string) Setting::get(SettingKey::PlatformTagline);
         $this->contactEmail = (string) (Setting::get(SettingKey::ContactEmail) ?? '');
-        $this->commissionBps = $this->stringValue(Setting::get(SettingKey::CommissionBps));
-        $this->holdDays = $this->stringValue(Setting::get(SettingKey::HoldDays));
+        $this->commissionBps = $this->stringValue(Setting::get(SettingKey::CommissionBps) ?? SettingKey::CommissionBps->default());
+        $this->holdDays = $this->stringValue(Setting::get(SettingKey::HoldDays) ?? SettingKey::HoldDays->default());
         $this->minWithdrawalNgn = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalNgn));
         $this->minWithdrawalUsd = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalUsd));
         $this->aiDailyBuildQuota = $this->stringValue(Setting::get(SettingKey::AiDailyBuildQuota));

@@ -29,7 +29,7 @@ new class extends Component
     public function mount(Build $build, ?string $step = null): void
     {
         $visible = $build->isPublished()
-            || (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin()));
+            || (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin() || auth()->user()->hasEntitlement($build)));
 
         abort_unless($visible, 404);
 

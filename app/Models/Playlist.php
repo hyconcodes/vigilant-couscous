@@ -74,7 +74,7 @@ class Playlist extends Model
             return true;
         }
 
-        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
+        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this));
     }
 
     public function coverUrl(): ?string

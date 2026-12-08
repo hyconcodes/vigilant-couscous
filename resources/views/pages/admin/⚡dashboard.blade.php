@@ -74,6 +74,13 @@ new class extends Component
             </div>
             <span aria-hidden="true">→</span>
         </a>
+        <a href="{{ route('admin.withdrawals.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Withdrawals</h2>
+                <p class="mt-1 text-sm text-muted">Approve requests and mark bank transfers paid.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
         <a href="{{ route('admin.topics.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
                 <h2 class="text-lg font-bold">Topics</h2>

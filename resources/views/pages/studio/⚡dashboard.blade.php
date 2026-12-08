@@ -90,6 +90,9 @@ new class extends Component
             <x-ui.button href="{{ route('studio.playlists.create') }}" wire:navigate variant="secondary" class="sm:w-auto">
                 New Playlist
             </x-ui.button>
+            <x-ui.button href="{{ route('studio.wallet') }}" wire:navigate variant="secondary" class="sm:w-auto">
+                Wallet
+            </x-ui.button>
         </div>
     </div>
 

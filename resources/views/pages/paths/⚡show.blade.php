@@ -9,6 +9,8 @@ new class extends Component
 {
     public Path $path;
 
+    public bool $owns = false;
+
     /** @var array{total: int, done: int, percent: int, completed_ids: list<int>, next: \App\Models\PathItem|null} */
     public array $progress = ['total' => 0, 'done' => 0, 'percent' => 0, 'completed_ids' => [], 'next' => null];
 
@@ -17,6 +19,7 @@ new class extends Component
         abort_unless($path->isVisibleTo(auth()->user()), 404);
 
         $this->path = $path->load(['phases.items.itemable.topic', 'phases.items.itemable.owner', 'topic', 'owner', 'prices']);
+        $this->owns = auth()->check() && (auth()->user()->hasEntitlement($path) || $path->isOwnedBy(auth()->user()));
 
         if (auth()->check()) {
             $this->progress = app(PathProgress::class)->for($this->path, auth()->user());
@@ -76,9 +79,18 @@ new class extends Component
                     @else
                         <x-ui.badge tone="free">Path complete</x-ui.badge>
                     @endif
+                @elseif ($owns)
+                    @if ($nextUrl)
+                        <x-ui.button href="{{ $nextUrl }}" wire:navigate class="w-auto">
+                            {{ $progress['done'] === 0 ? 'Start Path' : 'Continue' }}
+                        </x-ui.button>
+                    @endif
                 @else
-                    <x-ui.button type="button" disabled class="w-auto">Paid Path</x-ui.button>
-                    <p class="text-sm text-muted">Checkout is not open yet.</p>
+                    <livewire:buy-button
+                        :sellable="$path"
+                        :continue-url="$nextUrl ?? ''"
+                        continue-label="Start this Path"
+                    />
                 @endif
 
                 @auth

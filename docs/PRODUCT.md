@@ -258,8 +258,8 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 3 | Currencies NGN and USD | Decided |
 | 4 | Proof of work = self-reported + AI write-up; visibility chosen per Showcase | Decided |
 | 5 | Wallet with withdrawal requests | Decided |
-| 6 | Flat commission percentage | Decided; **value OPEN** |
-| 7 | Hold period before earnings are withdrawable | OPEN (suggest 7-14 days) |
+| 6 | Flat commission percentage | Decided; **15% (1500 bps)** as of 2026-12-05 |
+| 7 | Hold period before earnings are withdrawable | Decided: **0 days** as of 2026-12-05 |
 | 8 | Refund policy and window | OPEN |
 | 9 | Bachs.io: USD support, payouts, split support, sandbox | Confirmed in docs: sandbox, NGN+USD, payouts, splits via transfers/platform fees/connected accounts. Signature algorithm still OPEN (#16) |
 | 10 | Mentor KYC / identity checks, tax, regulatory review of wallets | OPEN |
@@ -268,6 +268,6 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 13 | Asset storage: all uploads and project assets (avatars, covers, logos) live on Cloudflare R2 | Decided (2026-12-04) |
 | 14 | Platform name and logo come from admin settings; never hardcoded | Decided (2026-12-04) |
 | 15 | Milestone 1 includes real landing, About and Contact pages | Decided (2026-12-04) |
-| 16 | Bachs.io webhook signature algorithm | OPEN: reference only names `X-Bachs-Signature` + signing secret |
+| 16 | Bachs.io webhook signature algorithm | Provisional: **HMAC-SHA256 of the raw body**, isolated in one verifier; revisit if Bachs confirms a different algorithm (2026-12-05) |
 | 17 | Contact destination/support email | OPEN (provisional default `hello@praxmind.app`) |
 | 18 | Username format, reserved names, email verification policy | OPEN (provisional defaults applied for milestone 1) |

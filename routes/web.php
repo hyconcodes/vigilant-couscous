@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\BachsWebhookController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
+
+Route::post('/webhooks/bachs', BachsWebhookController::class)->name('webhooks.bachs');
 
 Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');
@@ -27,6 +30,7 @@ Route::post('/logout', function (Request $request) {
 
 Route::middleware('auth')->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
+    Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
     Route::livewire('/me', 'pages::me')->name('me');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
@@ -43,6 +47,7 @@ Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio
     Route::livewire('/playlists/{playlist:id}/edit', 'pages::studio.playlists.edit')->name('playlists.edit');
     Route::livewire('/paths/create', 'pages::studio.paths.create')->name('paths.create');
     Route::livewire('/paths/{path:id}/edit', 'pages::studio.paths.edit')->name('paths.edit');
+    Route::livewire('/wallet', 'pages::studio.wallet')->name('wallet');
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
@@ -50,5 +55,6 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
+    Route::livewire('/withdrawals', 'pages::admin.withdrawals.index')->name('withdrawals.index');
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
 });

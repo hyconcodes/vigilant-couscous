@@ -6,5 +6,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | --- | --- |
 | app/** | .ai/rules/app.md |
 | resources/views/layouts/** | .ai/rules/layouts.md |
+| app/Actions/Payments/** | .ai/rules/payments.md |
 | resources/** | .ai/rules/resources.md |
+| app/Services/Payments/** | .ai/rules/services-payments.md |
 | resources/views/** | .ai/rules/views.md |

@@ -95,7 +95,11 @@ class Build extends Model
             return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
         }
 
-        return $this->isPublished();
+        if ($this->isPublished()) {
+            return true;
+        }
+
+        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this));
     }
 
     public function coverUrl(): ?string
@@ -114,7 +118,7 @@ class Build extends Model
     public function accessibleStepsFor(?User $user): Collection
     {
         $fullAccess = $this->isFree()
-            || ($user && ($this->isOwnedBy($user) || $user->isSuperadmin()));
+            || ($user && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this)));
 
         return $this->steps
             ->when(! $fullAccess, fn (Collection $steps) => $steps->where('is_free_preview', true))

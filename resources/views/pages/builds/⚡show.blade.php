@@ -15,6 +15,8 @@ new class extends Component
 
     public bool $buildCompleted = false;
 
+    public bool $owns = false;
+
     public function mount(Build $build): void
     {
         abort_unless($build->isVisibleTo(auth()->user()), 404);
@@ -23,6 +25,7 @@ new class extends Component
 
         if (auth()->check()) {
             $user = auth()->user();
+            $this->owns = $user->hasEntitlement($build) || $build->isOwnedBy($user);
             $this->enrolled = $build->enrollments()->where('user_id', $user->id)->exists();
             $this->nextStepPosition = $build->nextIncompleteStepFor($user)?->position;
             $this->completedSteps = count($build->completedStepIdsFor($user));
@@ -80,15 +83,18 @@ new class extends Component
                         <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
                             Start learning
                         </x-ui.button>
-                    @elseif ($firstPreview)
-                        <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $firstPreview->position]) }}" wire:navigate class="w-auto">
-                            Preview the free Steps
+                    @elseif ($owns)
+                        <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
+                            Start learning
                         </x-ui.button>
                     @else
-                        <x-ui.button type="button" disabled class="w-auto">
-                            Paid Build
-                        </x-ui.button>
-                        <p class="text-sm text-muted">Checkout is not open yet.</p>
+                        @if ($firstPreview)
+                            <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $firstPreview->position]) }}" wire:navigate variant="secondary" class="w-auto">
+                                Preview the free Steps
+                            </x-ui.button>
+                        @endif
+
+                        <livewire:buy-button :sellable="$build" :continue-url="route('learn.show', $build)" />
                     @endif
                 @endif
 
@@ -122,7 +128,7 @@ new class extends Component
 
             <ol class="rail mt-5">
                 @foreach ($build->steps as $step)
-                    @php($locked = $build->isPaid() && ! $step->is_free_preview && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin())))
+                    @php($locked = $build->isPaid() && ! $step->is_free_preview && ! $owns && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin())))
                     <li class="rail-item" data-state="{{ $loop->first ? 'current' : 'todo' }}">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-semibold">{{ $step->title }}</span>

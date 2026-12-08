@@ -7,14 +7,17 @@ new class extends Component
 {
     public Course $course;
 
+    public bool $owns = false;
+
     public function mount(Course $course): void
     {
         $visible = $course->isPublished()
-            || (auth()->check() && (auth()->id() === $course->owner_id || auth()->user()->isSuperadmin()));
+            || (auth()->check() && (auth()->id() === $course->owner_id || auth()->user()->isSuperadmin() || auth()->user()->hasEntitlement($course)));
 
         abort_unless($visible, 404);
 
         $this->course = $course->load(['items.build.owner', 'items.build.topic', 'topic', 'owner', 'prices']);
+        $this->owns = auth()->check() && (auth()->user()->hasEntitlement($course) || $course->isOwnedBy(auth()->user()));
     }
 };
 ?>
@@ -40,16 +43,26 @@ new class extends Component
             </div>
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
+                @php($first = $course->items->first()?->build)
+
                 @if ($course->isFree())
-                    @php($first = $course->items->first()?->build)
+                    @if ($first)
+                        <x-ui.button href="{{ route('builds.show', $first) }}" wire:navigate class="w-auto">
+                            Start with {{ $first->title }}
+                        </x-ui.button>
+                    @endif
+                @elseif ($owns)
                     @if ($first)
                         <x-ui.button href="{{ route('builds.show', $first) }}" wire:navigate class="w-auto">
                             Start with {{ $first->title }}
                         </x-ui.button>
                     @endif
                 @else
-                    <x-ui.button type="button" disabled class="w-auto">Paid Course</x-ui.button>
-                    <p class="text-sm text-muted">Checkout is not open yet.</p>
+                    <livewire:buy-button
+                        :sellable="$course"
+                        :continue-url="$first ? route('builds.show', $first) : ''"
+                        continue-label="Start this Course"
+                    />
                 @endif
             </div>
 
