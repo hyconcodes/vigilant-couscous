@@ -1,11 +1,17 @@
 <?php
 
+use App\Actions\Ai\QueueAiGeneration;
 use App\Actions\Content\CreateBuild;
+use App\Ai\AiQuota;
+use App\Enums\AiGenerationKind;
+use App\Enums\AiGenerationStatus;
 use App\Enums\AccessType;
 use App\Enums\Level;
+use App\Models\AiGeneration;
 use App\Models\Topic;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -21,6 +27,14 @@ new class extends Component
 
     public string $access = 'free';
 
+    public string $aiGoal = '';
+
+    public ?int $aiGenerationId = null;
+
+    public string $aiStatus = '';
+
+    public string $aiError = '';
+
     public function mount(): void
     {
         Gate::authorize('access-studio');
@@ -32,6 +46,87 @@ new class extends Component
     public function topics()
     {
         return Topic::query()->orderBy('position')->get();
+    }
+
+    #[Computed]
+    public function aiRemaining(): ?int
+    {
+        return app(AiQuota::class)->remaining(auth()->user(), AiGenerationKind::PublisherDraft);
+    }
+
+    public function generateWithAi(QueueAiGeneration $queue): void
+    {
+        Gate::authorize('create', \App\Models\Build::class);
+
+        $validated = $this->validate([
+            'aiGoal' => ['required', 'string', 'max:1000'],
+            'level' => ['required', Rule::in(Level::values())],
+            'topicId' => ['required', 'integer', Rule::exists('topics', 'id')],
+            'access' => ['required', Rule::in(AccessType::values())],
+        ]);
+
+        $topic = Topic::query()->findOrFail($validated['topicId']);
+
+        try {
+            $generation = $queue->handle(auth()->user(), AiGenerationKind::PublisherDraft, [
+                'goal' => $validated['aiGoal'],
+                'topic_id' => $topic->id,
+                'topic' => $topic->name,
+                'level' => $validated['level'],
+                'access' => $validated['access'],
+            ]);
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $this->addError($field, $messages[0]);
+            }
+
+            return;
+        }
+
+        $this->aiGenerationId = $generation->id;
+        $this->aiStatus = $generation->status->value;
+        $this->aiError = '';
+        unset($this->aiRemaining);
+    }
+
+    public function checkAiGeneration(): void
+    {
+        if (! $this->aiGenerationId) {
+            return;
+        }
+
+        $generation = AiGeneration::query()
+            ->where('user_id', auth()->id())
+            ->find($this->aiGenerationId);
+
+        if (! $generation) {
+            $this->aiGenerationId = null;
+
+            return;
+        }
+
+        $this->aiStatus = $generation->status->value;
+
+        if ($generation->status === AiGenerationStatus::Failed) {
+            $this->aiError = $generation->error ?: 'Generation failed. Try again.';
+
+            return;
+        }
+
+        if ($generation->status !== AiGenerationStatus::Succeeded) {
+            return;
+        }
+
+        $buildId = $generation->output['build_id'] ?? null;
+
+        if (! $buildId) {
+            $this->aiError = 'The draft was generated but could not be opened.';
+
+            return;
+        }
+
+        session()->flash('status', 'AI draft created. Review every Step before publishing.');
+        $this->redirect(route('studio.builds.edit', $buildId), navigate: true);
     }
 
     public function save(): void
@@ -128,4 +223,50 @@ new class extends Component
             <span wire:loading wire:target="save">Creating…</span>
         </x-ui.button>
     </form>
+
+    <section class="card mt-6 p-5 md:p-6">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+                <span class="chip">AI-assisted</span>
+                <h2 class="mt-2 text-lg font-bold">Or generate a draft with AI</h2>
+                <p class="mt-1 text-sm text-muted">
+                    Uses the level, topic and access selected above. You review every Step before publishing.
+                </p>
+            </div>
+            @if ($this->aiRemaining !== null)
+                <span class="text-xs text-muted">{{ $this->aiRemaining }} of {{ app(AiQuota::class)->limit(AiGenerationKind::PublisherDraft) }} assists left today</span>
+            @endif
+        </div>
+
+        <div class="mt-4 space-y-4">
+            <x-ui.textarea
+                name="aiGoal"
+                label="What should the Build teach?"
+                wire:model="aiGoal"
+                rows="3"
+                help="A specific outcome, for example: build a Laravel form that saves to a database."
+            />
+
+            @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
+                <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg" role="status">
+                    Generating an editable draft…
+                </div>
+            @endif
+
+            @if ($aiError !== '')
+                <x-ui.alert tone="danger">{{ $aiError }}</x-ui.alert>
+            @endif
+
+            @error('ai') <p class="text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
+
+            <x-ui.button type="button" wire:click="generateWithAi" wire:loading.attr="disabled" wire:target="generateWithAi" variant="secondary" class="w-auto">
+                <span wire:loading.remove wire:target="generateWithAi">Generate AI draft</span>
+                <span wire:loading wire:target="generateWithAi">Queuing…</span>
+            </x-ui.button>
+        </div>
+
+        @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
+            <div wire:poll.2s="checkAiGeneration" aria-hidden="true"></div>
+        @endif
+    </section>
 </div>

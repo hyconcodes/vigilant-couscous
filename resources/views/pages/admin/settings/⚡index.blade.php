@@ -146,8 +146,8 @@ new class extends Component
         $this->holdDays = $this->stringValue(Setting::get(SettingKey::HoldDays) ?? SettingKey::HoldDays->default());
         $this->minWithdrawalNgn = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalNgn));
         $this->minWithdrawalUsd = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalUsd));
-        $this->aiDailyBuildQuota = $this->stringValue(Setting::get(SettingKey::AiDailyBuildQuota));
-        $this->aiDailyAssistQuota = $this->stringValue(Setting::get(SettingKey::AiDailyAssistQuota));
+        $this->aiDailyBuildQuota = $this->stringValue(Setting::get(SettingKey::AiDailyBuildQuota) ?? SettingKey::AiDailyBuildQuota->default());
+        $this->aiDailyAssistQuota = $this->stringValue(Setting::get(SettingKey::AiDailyAssistQuota) ?? SettingKey::AiDailyAssistQuota->default());
     }
 
     private function stringValue(mixed $value): string
@@ -324,12 +324,14 @@ new class extends Component
                     label="Learner Build generations per day"
                     type="number"
                     wire:model="aiDailyBuildQuota"
+                    help="Default 3. Failed generations do not count."
                 />
                 <x-ui.field
                     name="aiDailyAssistQuota"
                     label="Publisher AI assists per day"
                     type="number"
                     wire:model="aiDailyAssistQuota"
+                    help="Default 10. Covers drafts, Step blocks and rewrites."
                 />
             </div>
         </section>

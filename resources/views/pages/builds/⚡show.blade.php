@@ -50,6 +50,11 @@ new class extends Component
                 <span class="text-subtle">/</span>
                 <span class="chip">{{ $build->topic?->name }}</span>
                 <x-ui.status-badge :status="$build->status" />
+                @if ($build->origin === \App\Enums\BuildOrigin::AiLearner)
+                    <x-ui.badge tone="ai">AI-generated</x-ui.badge>
+                @elseif ($build->ai_assisted)
+                    <x-ui.badge tone="ai">AI-assisted</x-ui.badge>
+                @endif
             </div>
 
             <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">{{ $build->title }}</h1>
@@ -119,9 +124,11 @@ new class extends Component
 
                 @auth
                     @can('preview', $build)
-                        <x-ui.button href="{{ route('studio.builds.edit', $build) }}" wire:navigate variant="secondary" class="w-auto">
-                            Edit
-                        </x-ui.button>
+                        @if ($build->origin !== \App\Enums\BuildOrigin::AiLearner)
+                            <x-ui.button href="{{ route('studio.builds.edit', $build) }}" wire:navigate variant="secondary" class="w-auto">
+                                Edit
+                            </x-ui.button>
+                        @endif
                     @endcan
                 @endauth
             </div>
@@ -165,18 +172,26 @@ new class extends Component
         </div>
 
         <div class="card p-5 md:p-6">
-            <h2 class="text-lg font-bold">Mentor</h2>
-            <div class="mt-3 flex items-center gap-3">
-                <x-ui.avatar :user="$build->owner" size="size-10" />
-                <div class="min-w-0">
-                    <p class="truncate font-semibold">{{ $build->owner->name }}</p>
-                    <p class="truncate text-sm text-muted">&#64;{{ $build->owner->username }}</p>
+            @if ($build->origin === \App\Enums\BuildOrigin::AiLearner)
+                <h2 class="text-lg font-bold">Private AI Build</h2>
+                <p class="mt-3 text-sm text-muted">
+                    This Build was generated for you. It is private, never listed and never sold.
+                    Your Checkpoint answers are yours; publish a Showcase when you finish.
+                </p>
+            @else
+                <h2 class="text-lg font-bold">Mentor</h2>
+                <div class="mt-3 flex items-center gap-3">
+                    <x-ui.avatar :user="$build->owner" size="size-10" />
+                    <div class="min-w-0">
+                        <p class="truncate font-semibold">{{ $build->owner->name }}</p>
+                        <p class="truncate text-sm text-muted">&#64;{{ $build->owner->username }}</p>
+                    </div>
                 </div>
-            </div>
 
-            <p class="mt-4 text-sm text-muted">
-                This Build is published by an approved Mentor. Every Showcase based on it is learner-documented.
-            </p>
+                <p class="mt-4 text-sm text-muted">
+                    This Build is published by an approved Mentor. Every Showcase based on it is learner-documented.
+                </p>
+            @endif
         </div>
     </section>
 </div>

@@ -4,7 +4,9 @@ Before planning or editing, check every row for a glob matching the file's path 
 
 | Applies to | Rule file |
 | --- | --- |
+| app/Ai/** | .ai/rules/ai.md |
 | app/** | .ai/rules/app.md |
+| resources/css/** | .ai/rules/css.md |
 | resources/views/layouts/** | .ai/rules/layouts.md |
 | app/Actions/Payments/** | .ai/rules/payments.md |
 | resources/** | .ai/rules/resources.md |

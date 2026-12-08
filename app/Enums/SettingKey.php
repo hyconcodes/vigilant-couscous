@@ -41,9 +41,9 @@ enum SettingKey: string
             self::CommissionBps => 1500,
             self::HoldDays => 0,
             self::MinWithdrawalNgn,
-            self::MinWithdrawalUsd,
-            self::AiDailyBuildQuota,
-            self::AiDailyAssistQuota => null,
+            self::MinWithdrawalUsd => null,
+            self::AiDailyBuildQuota => 3,
+            self::AiDailyAssistQuota => 10,
         };
     }
 

@@ -1,10 +1,15 @@
 <?php
 
+use App\Actions\Ai\QueueAiGeneration;
 use App\Actions\Showcases\OpenShowcase;
 use App\Actions\Showcases\PublishShowcase;
 use App\Actions\Showcases\SaveShowcaseDraft;
 use App\Actions\Showcases\UnpublishShowcase;
+use App\Ai\ShowcaseWriteupContext;
+use App\Enums\AiGenerationKind;
+use App\Enums\AiGenerationStatus;
 use App\Enums\Visibility;
+use App\Models\AiGeneration;
 use App\Models\Build;
 use App\Models\Showcase;
 use App\Support\Assets\AssetUrl;
@@ -46,6 +51,12 @@ new class extends Component
 
     /** @var array<int, string> */
     public array $checklist = [];
+
+    public ?int $aiGenerationId = null;
+
+    public string $aiStatus = '';
+
+    public string $aiError = '';
 
     public function mount(Build $build): void
     {
@@ -167,6 +178,76 @@ new class extends Component
             report($exception);
             $this->dispatch('toast', type: 'error', message: 'Could not save the Showcase.');
         }
+    }
+
+    public function generateWriteup(QueueAiGeneration $queue, ShowcaseWriteupContext $context): void
+    {
+        Gate::authorize('update', $this->showcase);
+
+        $this->saveDraft();
+
+        $input = $context->for($this->showcase);
+        $input['showcase_id'] = $this->showcase->id;
+
+        try {
+            $generation = $queue->handle(
+                auth()->user(),
+                AiGenerationKind::ShowcaseWriteup,
+                $input,
+                $this->showcase,
+            );
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $this->addError($field, $messages[0]);
+            }
+
+            return;
+        }
+
+        $this->aiGenerationId = $generation->id;
+        $this->aiStatus = $generation->status->value;
+        $this->aiError = '';
+    }
+
+    public function checkWriteup(): void
+    {
+        if (! $this->aiGenerationId) {
+            return;
+        }
+
+        $generation = AiGeneration::query()
+            ->where('user_id', auth()->id())
+            ->find($this->aiGenerationId);
+
+        if (! $generation) {
+            $this->aiGenerationId = null;
+
+            return;
+        }
+
+        $this->aiStatus = $generation->status->value;
+
+        if ($generation->status === AiGenerationStatus::Failed) {
+            $this->aiError = $generation->error ?: 'The AI write-up failed. Try again.';
+
+            return;
+        }
+
+        if ($generation->status !== AiGenerationStatus::Succeeded) {
+            return;
+        }
+
+        $data = $generation->output['data'] ?? [];
+        $this->showcase = $this->showcase->refresh();
+        $this->summaryFinal = (string) ($data['summary'] ?? $this->showcase->summary_ai ?? $this->summaryFinal);
+        $this->skillsText = implode(', ', $data['skills'] ?? $this->showcase->skills ?? []);
+        $this->challenges = (string) ($data['challenges'] ?? $this->showcase->challenges ?? $this->challenges);
+
+        $this->aiGenerationId = null;
+        $this->aiStatus = '';
+        $this->aiError = '';
+        $this->saveDraft();
+        $this->dispatch('toast', type: 'success', message: 'AI write-up ready. Edit it in your own voice before publishing.');
     }
 
     public function publish(): void
@@ -418,6 +499,37 @@ new class extends Component
                     @endforeach
                 </div>
                 @error('visibility') <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
+            </section>
+
+            <section class="card p-5">
+                <span class="chip">AI-assisted</span>
+                <h2 class="mt-2 text-lg font-bold">Draft the write-up</h2>
+                <p class="mt-1 text-sm text-muted">
+                    Uses only your own Checkpoint answers, Step titles and evidence links. It replaces the fields below with an editable draft.
+                </p>
+
+                <div class="mt-3 space-y-3">
+                    @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
+                        <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg" role="status">
+                            Drafting your Showcase…
+                        </div>
+                    @endif
+
+                    @if ($aiError !== '')
+                        <x-ui.alert tone="danger">{{ $aiError }}</x-ui.alert>
+                    @endif
+
+                    @error('ai') <p class="text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
+
+                    <x-ui.button type="button" wire:click="generateWriteup" wire:loading.attr="disabled" wire:target="generateWriteup" variant="secondary" class="w-auto">
+                        <span wire:loading.remove wire:target="generateWriteup">Generate AI write-up</span>
+                        <span wire:loading wire:target="generateWriteup">Queuing…</span>
+                    </x-ui.button>
+                </div>
+
+                @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
+                    <div wire:poll.2s="checkWriteup" aria-hidden="true"></div>
+                @endif
             </section>
 
             <section class="card p-5">

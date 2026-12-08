@@ -79,6 +79,7 @@ See section 8 for rules. Summary:
 - **Learner:** goal + topic + level + time available → a **private** Build draft (never listed, never sold).
 - **Publisher:** topic → outline; outline → Step blocks; rewrite/simplify a block. Output always lands as an editable draft flagged `ai_assisted`; the publisher must review before publishing.
 - **Showcase write-up:** drafted from the learner's own Checkpoint responses.
+- **Job-description planner:** paste a job description (treated as untrusted input) and generate a private Build, Playlist or phased Path of Builds that produces relevant evidence. Never publish automatically.
 
 ### 5.4 Portfolio and proof of work (core product)
 - On finishing a Build the learner reaches the **Showcase editor**: AI drafts a summary, skills practiced, and challenges/how solved, **only from the learner's own responses**. The learner edits everything.
@@ -271,3 +272,7 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 16 | Bachs.io webhook signature algorithm | Provisional: **HMAC-SHA256 of the raw body**, isolated in one verifier; revisit if Bachs confirms a different algorithm (2026-12-05) |
 | 17 | Contact destination/support email | OPEN (provisional default `hello@praxmind.app`) |
 | 18 | Username format, reserved names, email verification policy | OPEN (provisional defaults applied for milestone 1) |
+| 19 | AI provider and model choice | Decided: config-driven `AI_PROVIDER` / `AI_MODEL`; feature code never hardcodes a vendor or model (2026-12-08) |
+| 20 | Default daily AI quotas | Decided: 3 learner Build generations and 10 publisher assists per day; editable in Platform settings (2026-12-08) |
+| 21 | AI job-description planner | Decided: paste a job description and generate a private Build, Playlist or phased Path of Builds; never published automatically (2026-12-08) |
+| 22 | Typography | Decided: Space Grotesk for UI and headings, JetBrains Mono for code (2026-12-08) |

@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
     Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
+    Route::livewire('/generate', 'pages::generate.show')->name('generate');
     Route::livewire('/me', 'pages::me')->name('me');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
@@ -59,5 +60,6 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
     Route::livewire('/withdrawals', 'pages::admin.withdrawals.index')->name('withdrawals.index');
+    Route::livewire('/ai-usage', 'pages::admin.ai-usage.index')->name('ai-usage.index');
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
 });

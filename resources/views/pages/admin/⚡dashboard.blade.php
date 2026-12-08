@@ -81,6 +81,13 @@ new class extends Component
             </div>
             <span aria-hidden="true">→</span>
         </a>
+        <a href="{{ route('admin.ai-usage.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">AI usage</h2>
+                <p class="mt-1 text-sm text-muted">Generation log, token counts, latency and failures.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
         <a href="{{ route('admin.topics.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
                 <h2 class="text-lg font-bold">Topics</h2>

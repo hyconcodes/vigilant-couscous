@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Ai\Tasks;
+
+use App\Ai\Agents\StepBlocksAgent;
+use App\Ai\Contracts\AiTask;
+use App\Ai\Tasks\Concerns\FormatsTaskPrompt;
+use App\Ai\Validators\StepBlocksValidator;
+use App\Enums\AiGenerationKind;
+use Laravel\Ai\Contracts\Agent;
+
+class PublisherStepBlocksTask implements AiTask
+{
+    use FormatsTaskPrompt;
+
+    public function kind(): AiGenerationKind
+    {
+        return AiGenerationKind::PublisherStepBlocks;
+    }
+
+    public function agent(): Agent
+    {
+        return new StepBlocksAgent($this->systemPrompt('step-blocks.system.md'));
+    }
+
+    public function prompt(array $input): string
+    {
+        return "Write teaching blocks for this Step.\n\n".$this->context($input);
+    }
+
+    public function validate(array $output): array
+    {
+        return app(StepBlocksValidator::class)->validate($output);
+    }
+}

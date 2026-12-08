@@ -42,6 +42,9 @@
                         <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Explore
                         </a>
+                        <a href="{{ route('generate') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Generate
+                        </a>
                         <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             My learning
                         </a>
@@ -89,6 +92,7 @@
                             <div class="absolute right-0 z-50 mt-2 w-64 rounded-card border border-line bg-raised p-2 shadow-lift">
                                 <p class="px-3 py-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
                                 <a href="{{ route('explore') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Explore</a>
+                                <a href="{{ route('generate') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Generate with AI</a>
                                 <a href="{{ route('me') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">My learning</a>
                                 <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Portfolio</a>
                                 @if (auth()->user()->role->canPublish())

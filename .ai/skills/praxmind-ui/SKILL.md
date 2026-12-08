@@ -42,7 +42,7 @@ References (read only what you need):
 - **Shapes:** controls 12px (`rounded-control`), cards 16px (`rounded-card`), sheets 24px (`rounded-sheet`), avatars circular, chips pill. Code blocks 12px.
 - **Depth:** cards use `shadow-soft`; floating surfaces use `shadow-lift`. Inputs use `border-edge`; `line` is only for decorative dividers, table rules and code-panel rings.
 - **The step rail:** a thin vertical rail with dots (done = mint filled with check, current = indigo ring, upcoming = hollow) is Praxmind's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
-- **Type:** Figtree for UI and headings (weights 400/500/600/700), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px.
+- **Type:** Space Grotesk for UI and headings (weights 400/500/600/700), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px.
 - **Imagery:** covers are 16:9 with `rounded-card`; every cover has a gradient fallback tied to the topic. No grey boxes. User-uploaded images and cover gradients are not themed.
 - **One primary action:** a single full-width button on mobile (48px), auto-width on desktop (44px). Secondary actions are `btn-secondary` or text links.
 - **Decoration:** sparse. One soft brand wash on landing/onboarding hero (`.wash` has a dark variant). Emoji only in reactions and celebration moments, never as functional icons. Icons: inline SVG line icons, stroke 1.75, `currentColor`.

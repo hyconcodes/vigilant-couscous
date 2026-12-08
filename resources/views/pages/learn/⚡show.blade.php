@@ -233,6 +233,11 @@ new class extends Component
             </a>
             <span class="text-subtle">/</span>
             <span class="text-sm text-muted">Step {{ $current->position }} of {{ $build->steps->count() }}</span>
+            @if ($build->origin === \App\Enums\BuildOrigin::AiLearner)
+                <x-ui.badge tone="ai">AI-generated</x-ui.badge>
+            @elseif ($build->ai_assisted)
+                <x-ui.badge tone="ai">AI-assisted</x-ui.badge>
+            @endif
         </div>
 
         <div class="flex flex-wrap items-center gap-2">

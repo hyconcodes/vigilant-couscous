@@ -86,6 +86,11 @@ class User extends Authenticatable
         return $this->hasMany(QuizAttempt::class);
     }
 
+    public function aiGenerations(): HasMany
+    {
+        return $this->hasMany(AiGeneration::class);
+    }
+
     public function showcases(): HasMany
     {
         return $this->hasMany(Showcase::class);

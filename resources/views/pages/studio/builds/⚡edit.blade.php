@@ -1,16 +1,21 @@
 <?php
 
+use App\Actions\Ai\QueueAiGeneration;
 use App\Actions\Content\DeleteBuild;
 use App\Actions\Content\PublishBuild;
 use App\Actions\Content\SaveBuildDraft;
 use App\Actions\Content\UnpublishBuild;
 use App\Actions\Content\UpdatePrices;
+use App\Ai\AiQuota;
+use App\Enums\AiGenerationKind;
+use App\Enums\AiGenerationStatus;
 use App\Enums\AccessType;
 use App\Enums\BlockType;
 use App\Enums\CalloutTone;
 use App\Enums\CheckpointKind;
 use App\Enums\Currency;
 use App\Enums\Level;
+use App\Models\AiGeneration;
 use App\Models\Build;
 use App\Models\Step;
 use App\Models\Topic;
@@ -70,6 +75,14 @@ new class extends Component
     /** @var array<int, string> */
     public array $checklist = [];
 
+    public string $aiInstruction = '';
+
+    public ?int $aiGenerationId = null;
+
+    public string $aiStatus = '';
+
+    public string $aiError = '';
+
     public function mount(Build $build): void
     {
         Gate::authorize('update', $build);
@@ -100,6 +113,12 @@ new class extends Component
     public function topics()
     {
         return Topic::query()->orderBy('position')->get();
+    }
+
+    #[Computed]
+    public function aiRemaining(): ?int
+    {
+        return app(AiQuota::class)->remaining(auth()->user(), AiGenerationKind::PublisherStepBlocks);
     }
 
     public function updated(string $name): void
@@ -306,6 +325,111 @@ new class extends Component
         $this->build = app(UnpublishBuild::class)->handle($this->build);
         $this->status = $this->build->status->value;
         $this->dispatch('toast', type: 'success', message: 'Unpublished. Existing links will show that it is not available.');
+    }
+
+    public function assistSelectedStep(QueueAiGeneration $queue): void
+    {
+        Gate::authorize('update', $this->build);
+
+        $this->saveDraft();
+
+        if ($this->saveState === 'error') {
+            $this->aiError = 'Save the Build before asking AI to edit a Step.';
+
+            return;
+        }
+
+        $this->build = $this->build->refresh()->load('steps');
+        $this->steps = $this->builderSteps($this->build);
+
+        $index = $this->selectedStepIndex;
+        $stepId = $this->steps[$index]['id'] ?? null;
+
+        if (! $stepId) {
+            $this->aiError = 'Add a Step first.';
+
+            return;
+        }
+
+        $step = Step::query()->find($stepId);
+
+        if (! $step) {
+            $this->aiError = 'That Step could not be found.';
+
+            return;
+        }
+
+        $existingBlocks = is_array($step->blocks) ? $step->blocks : [];
+        $kind = $existingBlocks === []
+            ? AiGenerationKind::PublisherStepBlocks
+            : AiGenerationKind::PublisherRewrite;
+
+        $instruction = trim($this->aiInstruction);
+
+        if ($instruction === '') {
+            $instruction = 'Make this Step clearer, more practical and easier to follow.';
+        }
+
+        try {
+            $generation = $queue->handle(auth()->user(), $kind, [
+                'build_title' => $this->title,
+                'build_summary' => $this->summary,
+                'level' => $this->level,
+                'topic' => Topic::query()->find($this->topicId)?->name,
+                'step_title' => $step->title,
+                'instruction' => $instruction,
+                'blocks' => $existingBlocks,
+                'step_id' => $step->id,
+            ], $step);
+        } catch (ValidationException $exception) {
+            foreach ($exception->errors() as $field => $messages) {
+                $this->addError($field, $messages[0]);
+            }
+
+            return;
+        }
+
+        $this->aiGenerationId = $generation->id;
+        $this->aiStatus = $generation->status->value;
+        $this->aiError = '';
+        unset($this->aiRemaining);
+    }
+
+    public function checkAiGeneration(): void
+    {
+        if (! $this->aiGenerationId) {
+            return;
+        }
+
+        $generation = AiGeneration::query()
+            ->where('user_id', auth()->id())
+            ->find($this->aiGenerationId);
+
+        if (! $generation) {
+            $this->aiGenerationId = null;
+
+            return;
+        }
+
+        $this->aiStatus = $generation->status->value;
+
+        if ($generation->status === AiGenerationStatus::Failed) {
+            $this->aiError = $generation->error ?: 'AI assist failed. Try again.';
+
+            return;
+        }
+
+        if ($generation->status !== AiGenerationStatus::Succeeded) {
+            return;
+        }
+
+        $this->build = $this->build->refresh()->load('steps');
+        $this->steps = $this->builderSteps($this->build);
+        $this->aiGenerationId = null;
+        $this->aiInstruction = '';
+        $this->aiError = '';
+        unset($this->aiRemaining);
+        $this->dispatch('toast', type: 'success', message: 'AI draft applied to this Step. Review it before publishing.');
     }
 
     public function deleteBuild(): void
@@ -821,6 +945,51 @@ new class extends Component
                 @error('cover')
                     <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
                 @enderror
+            </section>
+
+            <section class="card p-5">
+                <div class="flex items-center justify-between gap-2">
+                    <div>
+                        <span class="chip">AI-assisted</span>
+                        <h2 class="mt-2 text-lg font-bold">Assist this Step</h2>
+                    </div>
+                    @if ($this->aiRemaining !== null)
+                        <span class="text-xs text-muted">{{ $this->aiRemaining }} left today</span>
+                    @endif
+                </div>
+
+                <p class="mt-1 text-sm text-muted">Generate blocks for the selected Step, or rewrite its existing blocks. You review before publishing.</p>
+
+                <div class="mt-3 space-y-3">
+                    <x-ui.textarea
+                        name="aiInstruction"
+                        label="Instruction"
+                        wire:model="aiInstruction"
+                        rows="2"
+                        help="Optional. For example: simplify the code, add a warning callout, or make the checkpoint reflective."
+                    />
+
+                    @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
+                        <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg" role="status">
+                            Drafting the selected Step…
+                        </div>
+                    @endif
+
+                    @if ($aiError !== '')
+                        <x-ui.alert tone="danger">{{ $aiError }}</x-ui.alert>
+                    @endif
+
+                    @error('ai') <p class="text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
+
+                    <x-ui.button type="button" wire:click="assistSelectedStep" wire:loading.attr="disabled" wire:target="assistSelectedStep" variant="secondary" class="w-auto">
+                        <span wire:loading.remove wire:target="assistSelectedStep">Generate / rewrite Step</span>
+                        <span wire:loading wire:target="assistSelectedStep">Queuing…</span>
+                    </x-ui.button>
+                </div>
+
+                @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
+                    <div wire:poll.2s="checkAiGeneration" aria-hidden="true"></div>
+                @endif
             </section>
 
             <section class="card p-5">

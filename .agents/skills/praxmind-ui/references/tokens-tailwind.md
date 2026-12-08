@@ -145,7 +145,7 @@ Copy `assets/app-ui.css`. It contains:
 - `bg-canvas/95`, `bg-scrim`, opacity modifiers and `shadow-soft` work because the mapped values are runtime CSS variables.
 - Add themed tokens in three steps: define `--name` in `:root`, override it in `.dark`, then map `--color-name: var(--name)` in `@theme inline`.
 
-Fonts: Figtree (UI) and JetBrains Mono (code), self-hosted through Vite (`laravel-vite-plugin/fonts` Bunny provider). Keep the fallback stack.
+Fonts: Space Grotesk (UI) and JetBrains Mono (code), self-hosted through Vite (`laravel-vite-plugin/fonts` Bunny provider). Keep the fallback stack.
 
 ## 4. Tailwind v3 note
 
