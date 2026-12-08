@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BachsWebhookController;
+use App\Http\Controllers\BethStreamController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -35,6 +36,7 @@ Route::middleware('auth')->group(function (): void {
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
     Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
     Route::livewire('/generate', 'pages::generate.show')->name('generate');
+    Route::post('/beth/stream', BethStreamController::class)->name('beth.stream');
     Route::livewire('/me', 'pages::me')->name('me');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');

@@ -11,12 +11,18 @@ new class extends Component
 
     public ?string $logoUrl = null;
 
+    public string $assistantName = 'Beth';
+
+    public string $assistantAvatar = '';
+
     public function mount(): void
     {
         $platform = app(PlatformSettings::class);
         $this->platformName = $platform->name();
         $this->tagline = $platform->tagline();
         $this->logoUrl = $platform->logoUrl();
+        $this->assistantName = $platform->assistantName();
+        $this->assistantAvatar = $platform->assistantAvatarUrl();
     }
 };
 ?>
@@ -114,6 +120,75 @@ new class extends Component
                 <p class="text-sm font-semibold text-brand-fg">4. Share your Portfolio</p>
                 <h3 class="mt-1 text-lg font-semibold">Show what you can do</h3>
                 <p class="mt-2 text-sm text-muted">Publish publicly, share an unlisted link, or keep it private.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="ask-beth" class="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
+        <div class="wash overflow-hidden rounded-card border border-line">
+            <div class="grid gap-8 p-6 md:grid-cols-[1.1fr_1fr] md:items-center md:p-10">
+                <div class="space-y-4">
+                    <span class="chip">Ask {{ $assistantName }}</span>
+                    <h2 class="text-2xl font-bold tracking-tight md:text-3xl">
+                        Stuck mid-Step? Highlight it. Ask {{ $assistantName }}.
+                    </h2>
+                    <p class="max-w-xl text-muted">
+                        {{ $assistantName }} is your learning companion inside every Step. Highlight a sentence,
+                        a command or a code snippet and ask her to explain it, break it down, or walk you through it.
+                    </p>
+
+                    <div class="flex flex-wrap gap-2">
+                        <span class="chip">Explain this</span>
+                        <span class="chip">Break this down</span>
+                        <span class="chip">Give me step by step</span>
+                    </div>
+
+                    <p class="text-sm text-muted">
+                        She knows your current Build, progress, Paths and Portfolio, so the answer fits what you are learning.
+                    </p>
+
+                    <div class="pt-2">
+                        <x-ui.button href="{{ auth()->check() ? route('explore') : route('register') }}" class="sm:w-auto">
+                            {{ auth()->check() ? 'Find a Build to ask '.$assistantName : 'Start learning with '.$assistantName }}
+                        </x-ui.button>
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="card relative z-10 ml-auto max-w-[380px] p-4">
+                        <div class="flex items-center gap-3 border-b border-line pb-3">
+                            <img src="{{ $assistantAvatar }}" alt="{{ $assistantName }}" class="size-11 rounded-full object-cover">
+                            <div>
+                                <p class="font-bold">{{ $assistantName }}</p>
+                                <p class="text-xs text-muted">Learning companion</p>
+                            </div>
+                            <span class="ml-auto inline-flex items-center gap-1 text-xs font-medium text-mint-ink">
+                                <span class="size-1.5 rounded-full bg-mint"></span>
+                                Online
+                            </span>
+                        </div>
+
+                        <div class="mt-3 rounded-control border border-line bg-chip px-3 py-2 text-xs text-muted">
+                            “The event listener is not firing when I click the button.”
+                        </div>
+
+                        <div class="mt-3 space-y-2">
+                            <p class="text-xs font-semibold uppercase tracking-wide text-subtle">Quick actions</p>
+                            <div class="flex flex-wrap gap-1.5">
+                                <span class="chip">Explain this</span>
+                                <span class="chip">Break this down</span>
+                                <span class="chip">Step by step</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 rounded-control bg-brand-50 px-3 py-2 text-sm text-brand-fg">
+                            “Your listener is attached before the button exists. Move the script below the button, or use event delegation.”
+                        </div>
+                    </div>
+
+                    <div class="pointer-events-none absolute -right-8 -top-8 size-48 rounded-full bg-brand-100/60 blur-2xl" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -bottom-10 -left-6 size-40 rounded-full bg-mint-soft/80 blur-2xl" aria-hidden="true"></div>
+                </div>
             </div>
         </div>
     </section>

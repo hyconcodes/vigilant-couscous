@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">Beth, the Praxmind learning companion</title>
+  <desc id="desc">A stylized 3D-style portrait of Beth with short curly hair, round glasses and a purple hoodie.</desc>
+
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#141733"/>
+      <stop offset="0.55" stop-color="#1d1b45"/>
+      <stop offset="1" stop-color="#101225"/>
+    </linearGradient>
+    <radialGradient id="purpleGlow" cx="0.2" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#6256f5" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#6256f5" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="cyanGlow" cx="0.9" cy="0.85" r="0.7">
+      <stop offset="0" stop-color="#22c7e8" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#22c7e8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="skin" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#f1c19b"/>
+      <stop offset="0.55" stop-color="#d99a72"/>
+      <stop offset="1" stop-color="#b97655"/>
+    </linearGradient>
+    <linearGradient id="skinShade" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5c2e1f" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#3a241f"/>
+      <stop offset="0.6" stop-color="#211311"/>
+      <stop offset="1" stop-color="#120a09"/>
+    </linearGradient>
+    <linearGradient id="hoodie" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#7a6cff"/>
+      <stop offset="0.55" stop-color="#5647e8"/>
+      <stop offset="1" stop-color="#3a2fb8"/>
+    </linearGradient>
+    <linearGradient id="hoodieLight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e7fbff" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#22c7e8" stop-opacity="0.06"/>
+    </linearGradient>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#05060f" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#purpleGlow)"/>
+  <rect width="512" height="512" rx="112" fill="url(#cyanGlow)"/>
+
+  <!-- shoulder / hoodie -->
+  <g filter="url(#shadow)">
+    <path d="M68 512c4-92 54-148 118-172h140c64 24 114 80 118 172z" fill="url(#hoodie)"/>
+    <path d="M68 512c4-92 54-148 118-172h140c64 24 114 80 118 172z" fill="url(#hoodieLight)"/>
+    <path d="M188 358c18 26 42 40 68 40s50-14 68-40l-22-16h-92z" fill="#2d248f" opacity="0.55"/>
+  </g>
+
+  <!-- neck -->
+  <path d="M216 300h80v86c0 18-18 30-40 30s-40-12-40-30z" fill="url(#skin)"/>
+  <path d="M216 300h80v86c0 18-18 30-40 30s-40-12-40-30z" fill="url(#skinShade)" opacity="0.65"/>
+
+  <!-- hair back -->
+  <g filter="url(#soft)" opacity="0.9">
+    <ellipse cx="256" cy="196" rx="128" ry="126" fill="#120a09"/>
+  </g>
+  <path d="M132 208c0-74 54-128 124-128s124 54 124 128c0 34-8 60-20 80-10-38-34-58-62-72-32 20-78 26-118 6-16 18-26 40-28 66-13-22-20-48-20-80z" fill="url(#hair)"/>
+
+  <!-- face -->
+  <g filter="url(#shadow)">
+    <ellipse cx="256" cy="238" rx="94" ry="108" fill="url(#skin)"/>
+    <ellipse cx="256" cy="238" rx="94" ry="108" fill="url(#skinShade)" opacity="0.55"/>
+  </g>
+
+  <!-- ears -->
+  <ellipse cx="160" cy="246" rx="18" ry="26" fill="#d99a72"/>
+  <ellipse cx="352" cy="246" rx="18" ry="26" fill="#c88461"/>
+
+  <!-- hair front curls -->
+  <g fill="url(#hair)">
+    <circle cx="176" cy="166" r="34"/>
+    <circle cx="218" cy="138" r="38"/>
+    <circle cx="268" cy="132" r="40"/>
+    <circle cx="316" cy="154" r="34"/>
+    <circle cx="348" cy="194" r="28"/>
+    <circle cx="158" cy="206" r="24"/>
+    <path d="M146 206c10 28 30 46 48 54-26-4-48-22-54-48z"/>
+    <path d="M356 202c-8 30-26 48-44 58 24-4 44-22 52-46z"/>
+  </g>
+  <g fill="#ffffff" opacity="0.16">
+    <ellipse cx="214" cy="146" rx="16" ry="9" transform="rotate(-18 214 146)"/>
+    <ellipse cx="290" cy="136" rx="18" ry="9" transform="rotate(8 290 136)"/>
+  </g>
+
+  <!-- brows -->
+  <path d="M196 210c12-8 28-8 40-2" stroke="#201110" stroke-width="8" stroke-linecap="round" fill="none"/>
+  <path d="M278 208c12-6 28-6 40 2" stroke="#201110" stroke-width="8" stroke-linecap="round" fill="none"/>
+
+  <!-- eyes -->
+  <ellipse cx="220" cy="238" rx="11" ry="12" fill="#1b100d"/>
+  <ellipse cx="292" cy="238" rx="11" ry="12" fill="#1b100d"/>
+  <circle cx="224" cy="234" r="3.4" fill="#ffffff" opacity="0.9"/>
+  <circle cx="296" cy="234" r="3.4" fill="#ffffff" opacity="0.9"/>
+
+  <!-- glasses -->
+  <g fill="none" stroke="#11152c" stroke-width="7">
+    <rect x="182" y="214" width="76" height="54" rx="26"/>
+    <rect x="254" y="214" width="76" height="54" rx="26"/>
+    <path d="M258 238h-22"/>
+    <path d="M182 232l-28-8"/>
+    <path d="M330 232l28-8"/>
+  </g>
+  <g fill="url(#lens)">
+    <rect x="185" y="217" width="70" height="48" rx="23"/>
+    <rect x="257" y="217" width="70" height="48" rx="23"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.28">
+    <path d="M200 228l14-5"/>
+    <path d="M272 228l14-5"/>
+  </g>
+
+  <!-- nose and smile -->
+  <path d="M256 246c-4 12-8 20-14 26 6 4 12 5 18 2" stroke="#a96248" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M228 296c16 16 40 16 56 0" stroke="#7e3b30" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <path d="M238 302c10 6 26 6 36 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.45"/>
+
+  <!-- cheek light -->
+  <ellipse cx="196" cy="274" rx="20" ry="10" fill="#ff9f88" opacity="0.18"/>
+  <ellipse cx="316" cy="274" rx="20" ry="10" fill="#ff9f88" opacity="0.14"/>
+
+  <!-- cyan rim light -->
+  <path d="M330 388c30 16 54 50 60 92" stroke="#22c7e8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M150 144c22-22 50-34 80-38" stroke="#aea8ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.35"/>
+</svg>

@@ -12,6 +12,8 @@ enum SettingKey: string
     case HoldDays = 'hold_days';
     case MinWithdrawalNgn = 'min_withdrawal_ngn';
     case MinWithdrawalUsd = 'min_withdrawal_usd';
+    case AssistantName = 'assistant_name';
+    case AssistantAvatarPath = 'assistant_avatar_path';
     case AiDailyBuildQuota = 'ai_daily_build_quota';
     case AiDailyAssistQuota = 'ai_daily_assist_quota';
 
@@ -26,6 +28,8 @@ enum SettingKey: string
             self::HoldDays => 'Hold period (days)',
             self::MinWithdrawalNgn => 'Minimum withdrawal (NGN)',
             self::MinWithdrawalUsd => 'Minimum withdrawal (USD)',
+            self::AssistantName => 'Learning companion name',
+            self::AssistantAvatarPath => 'Learning companion avatar',
             self::AiDailyBuildQuota => 'Daily learner AI Build quota',
             self::AiDailyAssistQuota => 'Daily publisher AI assist quota',
         };
@@ -42,6 +46,8 @@ enum SettingKey: string
             self::HoldDays => 0,
             self::MinWithdrawalNgn,
             self::MinWithdrawalUsd => null,
+            self::AssistantName => 'Beth',
+            self::AssistantAvatarPath => null,
             self::AiDailyBuildQuota => 3,
             self::AiDailyAssistQuota => 10,
         };

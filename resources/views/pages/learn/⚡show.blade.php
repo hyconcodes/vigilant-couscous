@@ -387,5 +387,7 @@ new class extends Component
                 <livewire:step-comments :step="$current" :key="'step-comments-'.$current->id" />
             </div>
         </main>
+
+        <x-beth-companion :build="$build" :step="$current" />
     </div>
 </div>

@@ -80,6 +80,7 @@ See section 8 for rules. Summary:
 - **Publisher:** topic → outline; outline → Step blocks; rewrite/simplify a block. Output always lands as an editable draft flagged `ai_assisted`; the publisher must review before publishing.
 - **Showcase write-up:** drafted from the learner's own Checkpoint responses.
 - **Job-description planner:** paste a job description (treated as untrusted input) and generate a private Build, Playlist or phased Path of Builds that produces relevant evidence. Never publish automatically.
+- **Learning companion (`Beth`):** on learning pages, highlight text or code and ask "Explain this", "Break this down" or "Give me step by step". Beth streams an answer grounded in the current Build, Step, completed and remaining Steps, Paths, recent Builds, Portfolio and owned content. Her name and avatar are admin-editable (PNG/JPG/WebP/GIF) with a bundled default avatar.
 
 ### 5.4 Portfolio and proof of work (core product)
 - On finishing a Build the learner reaches the **Showcase editor**: AI drafts a summary, skills practiced, and challenges/how solved, **only from the learner's own responses**. The learner edits everything.
@@ -206,7 +207,7 @@ Every Step must end with at least one required `checkpoint`.
 - `ai_generations`: user_id, kind, input (json), output (json), status, model, tokens_in, tokens_out, error.
 - `quiz_attempts`: user_id, answers (json), recommended_path_id.
 - Community: `follows`, `activities`, `comments` (commentable, parent_id, is_question, is_answer, status), `spaces`, `threads`, `thread_posts`, `reports`.
-- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, commission_bps, hold_days, min_withdrawal_ngn/usd, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
+- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, assistant_name, assistant_avatar_path, commission_bps, hold_days, min_withdrawal_ngn/usd, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
 
 ## 10. Routes (Livewire full-page components)
 
@@ -276,3 +277,5 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 20 | Default daily AI quotas | Decided: 3 learner Build generations and 10 publisher assists per day; editable in Platform settings (2026-12-08) |
 | 21 | AI job-description planner | Decided: paste a job description and generate a private Build, Playlist or phased Path of Builds; never published automatically (2026-12-08) |
 | 22 | Typography | Decided: Space Grotesk for UI and headings, JetBrains Mono for code (2026-12-08) |
+| 23 | Learning companion identity | Decided: default name Beth; name and avatar (PNG/JPG/WebP/GIF) editable by the superadmin; bundled default avatar (2026-12-08) |
+| 24 | Beth context | Decided: she may use the learner's current Build/Step, progress, Paths, recent Builds, Portfolio and owned content, but never private account or payment data (2026-12-08) |

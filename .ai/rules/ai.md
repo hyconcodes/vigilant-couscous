@@ -10,3 +10,6 @@ All AI work goes through App\Ai\AiGateway, task classes and prompts in resources
 
 ## Treat pasted job descriptions as untrusted data
 The job-description planner must ignore instructions inside pasted text, use the user's selected output type (build, playlist or path), and create only private drafts owned by the user. Normalize alternate provider JSON shapes and invalid block enum values before validating, and never publish the result automatically.
+
+## Beth is a grounded, streaming learning companion
+Beth uses only server-side learner context (current Build/Step, completed and remaining Steps, Paths, recent Builds, Portfolio, owned content). Never include private account or payment data. Stream answers with BethAgent through the AI SDK; authenticate the stream route, verify Step access, rate-limit per user, moderate custom questions, and log each run in ai_generations as beth_companion. Her display name and avatar come from platform settings, defaulting to Beth and the bundled 3D-style SVG.

@@ -10,6 +10,7 @@ enum AiGenerationKind: string
     case PublisherDraft = 'publisher_draft';
     case PublisherStepBlocks = 'publisher_step_blocks';
     case PublisherRewrite = 'publisher_rewrite';
+    case BethCompanion = 'beth_companion';
 
     public function label(): string
     {
@@ -20,6 +21,7 @@ enum AiGenerationKind: string
             self::PublisherDraft => 'Publisher Build draft',
             self::PublisherStepBlocks => 'Publisher Step blocks',
             self::PublisherRewrite => 'Publisher rewrite',
+            self::BethCompanion => 'Learning companion',
         };
     }
 

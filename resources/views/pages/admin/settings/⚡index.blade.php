@@ -20,6 +20,10 @@ new class extends Component
 
     public string $contactEmail = '';
 
+    public string $assistantName = 'Beth';
+
+    public $assistantAvatar = null;
+
     public string $commissionBps = '';
 
     public string $holdDays = '';
@@ -49,6 +53,8 @@ new class extends Component
             'platformName' => ['required', 'string', 'max:60'],
             'platformTagline' => ['required', 'string', 'max:120'],
             'contactEmail' => ['nullable', 'email', 'max:255'],
+            'assistantName' => ['required', 'string', 'max:40'],
+            'assistantAvatar' => ['nullable', 'image', 'max:4096'],
             'commissionBps' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'holdDays' => ['nullable', 'integer', 'min:0', 'max:90'],
             'minWithdrawalNgn' => ['nullable', 'string', 'max:20'],
@@ -70,6 +76,7 @@ new class extends Component
             SettingKey::PlatformName->value => $this->platformName,
             SettingKey::PlatformTagline->value => $this->platformTagline,
             SettingKey::ContactEmail->value => $this->contactEmail !== '' ? $this->contactEmail : null,
+            SettingKey::AssistantName->value => $this->assistantName,
             SettingKey::CommissionBps->value => $this->intOrNull($this->commissionBps),
             SettingKey::HoldDays->value => $this->intOrNull($this->holdDays),
             SettingKey::MinWithdrawalNgn->value => $ngn,
@@ -104,10 +111,63 @@ new class extends Component
             }
         }
 
+        if ($this->assistantAvatar) {
+            try {
+                $avatarPath = $this->assistantAvatar->store('assistant', 'r2');
+            } catch (\Throwable) {
+                $avatarPath = false;
+            }
+
+            if (! $avatarPath) {
+                $this->addError('assistantAvatar', 'Upload failed. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Assistant avatar upload failed.');
+
+                return;
+            }
+
+            $oldAvatar = app(PlatformSettings::class)->assistantAvatarPath();
+            $values[SettingKey::AssistantAvatarPath->value] = $avatarPath;
+
+            if ($oldAvatar) {
+                try {
+                    Storage::disk('r2')->delete($oldAvatar);
+                } catch (\Throwable) {
+                    // A leftover old avatar is harmless.
+                }
+            }
+        }
+
         app(UpdateSettings::class)->handle(auth()->user(), $values);
 
         $this->logo = null;
+        $this->assistantAvatar = null;
         $this->dispatch('toast', type: 'success', message: 'Settings saved.');
+        $this->loadSettings();
+    }
+
+    public function removeAssistantAvatar(): void
+    {
+        $this->authorize('update', Setting::class);
+
+        $oldPath = app(PlatformSettings::class)->assistantAvatarPath();
+
+        if ($oldPath) {
+            try {
+                Storage::disk('r2')->delete($oldPath);
+            } catch (\Throwable) {
+                $this->addError('assistantAvatar', 'Could not delete the old avatar. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Could not remove the assistant avatar.');
+
+                return;
+            }
+        }
+
+        app(UpdateSettings::class)->handle(auth()->user(), [
+            SettingKey::AssistantAvatarPath->value => null,
+        ]);
+
+        $this->assistantAvatar = null;
+        $this->dispatch('toast', type: 'success', message: 'Assistant avatar reset to the default.');
         $this->loadSettings();
     }
 
@@ -142,6 +202,7 @@ new class extends Component
         $this->platformName = (string) Setting::get(SettingKey::PlatformName);
         $this->platformTagline = (string) Setting::get(SettingKey::PlatformTagline);
         $this->contactEmail = (string) (Setting::get(SettingKey::ContactEmail) ?? '');
+        $this->assistantName = app(PlatformSettings::class)->assistantName();
         $this->commissionBps = $this->stringValue(Setting::get(SettingKey::CommissionBps) ?? SettingKey::CommissionBps->default());
         $this->holdDays = $this->stringValue(Setting::get(SettingKey::HoldDays) ?? SettingKey::HoldDays->default());
         $this->minWithdrawalNgn = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalNgn));
@@ -254,6 +315,51 @@ new class extends Component
                     wire:model="contactEmail"
                     help="Where the Contact form sends messages."
                 />
+            </div>
+        </section>
+
+        <section class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Learning companion</h2>
+            <p class="mt-1 text-sm text-muted">
+                The floating learning companion appears on every learning page. Rename her and change her picture here.
+            </p>
+
+            <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
+                @if ($assistantAvatar)
+                    <img src="{{ $assistantAvatar->temporaryUrl() }}" alt="New {{ $assistantName }} avatar preview" class="size-16 rounded-control object-cover">
+                @else
+                    <img src="{{ app(PlatformSettings::class)->assistantAvatarUrl() }}" alt="{{ $assistantName }}" class="size-16 rounded-control object-cover">
+                @endif
+
+                <div class="min-w-0 flex-1 space-y-3">
+                    <x-ui.field
+                        name="assistantName"
+                        label="Companion name"
+                        wire:model="assistantName"
+                        required
+                        help="Default: Beth. Used in the learning page and the public Ask section."
+                    />
+
+                    <div class="space-y-2">
+                        <label for="assistantAvatar" class="block text-sm font-medium text-fg">Avatar</label>
+                        <input
+                            id="assistantAvatar"
+                            type="file"
+                            wire:model="assistantAvatar"
+                            accept="image/jpeg,image/png,image/webp,image/gif"
+                            class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
+                        >
+                        <p class="text-xs text-muted">PNG, JPG, WebP or GIF, up to 4 MB. Stored on Cloudflare R2.</p>
+                        @error('assistantAvatar')
+                            <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+                        @enderror
+                        @if (app(PlatformSettings::class)->assistantAvatarPath())
+                            <button type="button" wire:click="removeAssistantAvatar" class="text-sm font-medium text-danger-ink hover:underline">
+                                Reset to default avatar
+                            </button>
+                        @endif
+                    </div>
+                </div>
             </div>
         </section>
 

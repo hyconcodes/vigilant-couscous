@@ -4,6 +4,7 @@ use App\Ai\AiQuota;
 use App\Enums\AiGenerationKind;
 use App\Enums\AiGenerationStatus;
 use App\Models\AiGeneration;
+use App\Support\PlatformSettings;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -50,6 +51,8 @@ new class extends Component
             'key_configured' => filled($config['key'] ?? null),
             'configured' => filled($config['key'] ?? null) && (filled(config('ai.model')) || filled(data_get($config, 'models.text.default'))),
             'queue' => (string) config('queue.default'),
+            'assistant_name' => app(PlatformSettings::class)->assistantName(),
+            'assistant_avatar' => app(PlatformSettings::class)->assistantAvatarUrl(),
             'learner_quota' => $quota->limit(AiGenerationKind::LearnerBuild),
             'assist_quota' => $quota->limit(AiGenerationKind::PublisherDraft),
             'config' => $this->redact($config),
@@ -128,6 +131,13 @@ new class extends Component
         </div>
 
         <dl class="mt-5 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-3">
+            <div>
+                <dt class="text-xs font-semibold uppercase tracking-wide text-subtle">Assistant</dt>
+                <dd class="mt-1 flex items-center gap-2 font-medium">
+                    <img src="{{ $this->provider['assistant_avatar'] }}" alt="" class="size-7 rounded-full object-cover">
+                    {{ $this->provider['assistant_name'] }}
+                </dd>
+            </div>
             <div>
                 <dt class="text-xs font-semibold uppercase tracking-wide text-subtle">Driver</dt>
                 <dd class="mt-1 font-medium">{{ $this->provider['driver'] }}</dd>

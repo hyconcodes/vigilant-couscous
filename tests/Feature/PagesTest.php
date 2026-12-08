@@ -10,10 +10,17 @@ use Livewire\Livewire;
 
 it('renders the landing page with the configured platform name', function () {
     Setting::set(SettingKey::PlatformName, 'Praxmind Test');
+    Setting::set(SettingKey::AssistantName, 'Ava');
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Praxmind Test');
+        ->assertSee('Praxmind Test')
+        ->assertSee('Ask Ava');
+});
+
+it('uses the default Beth identity when no custom assistant is set', function () {
+    expect(app(PlatformSettings::class)->assistantName())->toBe('Beth')
+        ->and(app(PlatformSettings::class)->assistantAvatarUrl())->toContain('images/beth-avatar.svg');
 });
 
 it('renders the about and contact pages', function () {
