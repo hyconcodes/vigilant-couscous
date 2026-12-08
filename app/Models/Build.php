@@ -69,6 +69,11 @@ class Build extends Model
         return $this->hasMany(CourseItem::class);
     }
 
+    public function showcases(): HasMany
+    {
+        return $this->hasMany(Showcase::class);
+    }
+
     public function enrollments(): MorphMany
     {
         return $this->morphMany(Enrollment::class, 'enrollable');
@@ -137,6 +142,14 @@ class Build extends Model
             ->pluck('step_id')
             ->map(fn ($id) => (int) $id)
             ->all();
+    }
+
+    public function isCompletedBy(User $user): bool
+    {
+        $steps = $this->steps()->get();
+
+        return $steps->isNotEmpty()
+            && count($this->completedStepIdsFor($user)) >= $steps->count();
     }
 
     public function nextIncompleteStepFor(User $user): ?Step

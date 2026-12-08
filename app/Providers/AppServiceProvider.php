@@ -25,5 +25,9 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('access-admin', fn (User $user): bool => $user->isSuperadmin());
         Gate::define('access-studio', fn (User $user): bool => $user->role->canPublish());
+
+        // S3/R2 temporary uploads do not support multiple files; keep Livewire's
+        // temporary files local and move the final file to R2 explicitly.
+        config(['livewire.temporary_file_upload.disk' => 'local']);
     }
 }

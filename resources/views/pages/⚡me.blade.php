@@ -35,6 +35,17 @@ new class extends Component
             ->filter(fn ($entitlement): bool => $entitlement->sellable !== null)
             ->values();
     }
+
+    #[Computed]
+    public function showcases()
+    {
+        return auth()->user()
+            ->showcases()
+            ->with('build.topic')
+            ->latest('updated_at')
+            ->take(6)
+            ->get();
+    }
 };
 ?>
 
@@ -155,6 +166,50 @@ new class extends Component
                 </div>
             </section>
         @endif
+
+        <section class="card p-5 md:col-span-2 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">Showcases</h2>
+                    <p class="text-sm text-muted">Your proof of work, published from completed Builds.</p>
+                </div>
+                <x-ui.button href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate variant="secondary" class="w-auto">
+                    View Portfolio
+                </x-ui.button>
+            </div>
+
+            @if ($this->showcases->isEmpty())
+                <p class="mt-3 rounded-control bg-chip px-4 py-3 text-sm text-muted">
+                    Finish a Build to publish your first Showcase. The editor opens automatically when you complete every Step.
+                </p>
+            @else
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                    @foreach ($this->showcases as $showcase)
+                        @php($build = $showcase->build)
+                        @php($url = $showcase->isPublished() && $build
+                            ? route('portfolio.showcase', ['user' => auth()->user()->username, 'showcase' => $showcase])
+                            : ($build ? route('showcases.edit', $build) : null))
+                        @if ($url)
+                            <a href="{{ $url }}" wire:navigate wire:key="showcase-{{ $showcase->id }}" class="flex items-center gap-3 rounded-control border border-line bg-canvas p-4 transition hover:shadow-lift">
+                                <div class="w-16 shrink-0">
+                                    <x-ui.cover :path="$build?->cover_path" :topic="$build?->topic" :alt="$showcase->title" />
+                                </div>
+                                <div class="min-w-0">
+                                    <div class="flex flex-wrap items-center gap-1">
+                                        <x-ui.badge :tone="$showcase->isPublished() ? 'free' : 'locked'">{{ $showcase->status->label() }}</x-ui.badge>
+                                        @if ($showcase->visibility)
+                                            <x-ui.badge :tone="$showcase->visibility->value === 'public' ? 'free' : 'locked'">{{ $showcase->visibility->label() }}</x-ui.badge>
+                                        @endif
+                                    </div>
+                                    <p class="mt-1 truncate font-semibold">{{ $showcase->title }}</p>
+                                    <p class="truncate text-xs text-muted">{{ $build?->title }}</p>
+                                </div>
+                            </a>
+                        @endif
+                    @endforeach
+                </div>
+            @endif
+        </section>
 
         <section class="card p-5 md:p-6">
             <h2 class="text-lg font-bold">Your account</h2>

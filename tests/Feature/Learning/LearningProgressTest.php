@@ -103,7 +103,7 @@ it('autosaves and completes from the player', function () {
 
     $component->call('markStepDone')
         ->assertHasNoErrors()
-        ->assertDispatched('toast');
+        ->assertRedirect(route('showcases.edit', $build));
 
     expect(StepProgress::query()->where('user_id', $user->id)->where('step_id', $step->id)->first()?->status)
         ->toBe(StepProgressStatus::Completed);

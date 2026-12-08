@@ -86,6 +86,11 @@ class User extends Authenticatable
         return $this->hasMany(QuizAttempt::class);
     }
 
+    public function showcases(): HasMany
+    {
+        return $this->hasMany(Showcase::class);
+    }
+
     public function orders(): HasMany
     {
         return $this->hasMany(Order::class);

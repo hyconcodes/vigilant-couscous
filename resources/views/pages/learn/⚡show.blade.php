@@ -151,10 +151,17 @@ new class extends Component
             return;
         }
 
+        if ($this->buildCompleted) {
+            session()->flash('status', 'Build finished. Add your Showcase.');
+            $this->redirect(route('showcases.edit', $this->build));
+
+            return;
+        }
+
         $this->dispatch(
             'toast',
             type: 'success',
-            message: $this->buildCompleted ? 'Build finished. Nice.' : 'Free preview finished.',
+            message: 'Free preview finished.',
         );
     }
 
@@ -215,7 +222,7 @@ new class extends Component
     $next = $index < $accessible->count() - 1 ? $accessible[$index + 1] : null;
     $currentCompleted = $this->isCompleted($current);
     $doneCount = count(array_intersect($this->completedStepIds, $accessible->pluck('id')->all()));
-    $previewOnly = $build->isPaid() && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin()));
+    $previewOnly = $build->isPaid() && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin() || auth()->user()->hasEntitlement($build)));
 @endphp
 
 <div class="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">

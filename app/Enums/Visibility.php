@@ -12,4 +12,12 @@ enum Visibility: string
     {
         return ucfirst($this->value);
     }
+
+    /**
+     * @return list<string>
+     */
+    public static function values(): array
+    {
+        return array_map(fn (self $visibility) => $visibility->value, self::cases());
+    }
 }

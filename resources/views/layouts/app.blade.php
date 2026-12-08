@@ -8,12 +8,25 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
-        <title>{{ $title ?? $platform->name() }}</title>
-        <meta name="description" content="{{ $description ?? $platform->tagline() }}">
+        <title>{{ $pageTitle ?? $title ?? $platform->name() }}</title>
+        <meta name="description" content="{{ $pageDescription ?? $description ?? $platform->tagline() }}">
+
+        <meta property="og:site_name" content="{{ $platform->name() }}">
+        <meta property="og:type" content="{{ $ogType ?? 'website' }}">
+        <meta property="og:title" content="{{ $ogTitle ?? $pageTitle ?? $title ?? $platform->name() }}">
+        <meta property="og:description" content="{{ $ogDescription ?? $pageDescription ?? $description ?? $platform->tagline() }}">
+        <meta property="og:url" content="{{ $ogUrl ?? url()->current() }}">
+        @if ($ogImage ?? null)
+            <meta property="og:image" content="{{ $ogImage }}">
+        @endif
+        <meta name="twitter:card" content="{{ ($ogImage ?? null) ? 'summary_large_image' : 'summary' }}">
+        <meta name="twitter:title" content="{{ $ogTitle ?? $pageTitle ?? $title ?? $platform->name() }}">
+        <meta name="twitter:description" content="{{ $ogDescription ?? $pageDescription ?? $description ?? $platform->tagline() }}">
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         @livewireStyles
+        @stack('head')
     </head>
     <body class="min-h-dvh bg-surface font-sans text-fg antialiased">
         <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-brand-600 focus:px-4 focus:py-2 focus:text-white">
@@ -31,6 +44,9 @@
                         </a>
                         <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             My learning
+                        </a>
+                        <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Portfolio
                         </a>
                         @if (auth()->user()->role->canPublish())
                             <a href="{{ route('studio.dashboard') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
@@ -74,6 +90,7 @@
                                 <p class="px-3 py-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
                                 <a href="{{ route('explore') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Explore</a>
                                 <a href="{{ route('me') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">My learning</a>
+                                <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Portfolio</a>
                                 @if (auth()->user()->role->canPublish())
                                     <a href="{{ route('studio.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Studio</a>
                                 @endif

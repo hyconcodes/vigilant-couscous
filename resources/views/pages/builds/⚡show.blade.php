@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Build;
+use App\Models\Showcase;
 use Livewire\Component;
 
 new class extends Component
@@ -17,6 +18,8 @@ new class extends Component
 
     public bool $owns = false;
 
+    public ?Showcase $showcase = null;
+
     public function mount(Build $build): void
     {
         abort_unless($build->isVisibleTo(auth()->user()), 404);
@@ -30,6 +33,10 @@ new class extends Component
             $this->nextStepPosition = $build->nextIncompleteStepFor($user)?->position;
             $this->completedSteps = count($build->completedStepIdsFor($user));
             $this->buildCompleted = $this->completedSteps >= $build->steps->count();
+            $this->showcase = Showcase::query()
+                ->where('user_id', $user->id)
+                ->where('build_id', $build->id)
+                ->first();
         }
     }
 };
@@ -74,6 +81,18 @@ new class extends Component
                             <x-ui.badge :tone="$buildCompleted ? 'free' : 'locked'">
                                 {{ $buildCompleted ? 'Completed' : 'Preview complete' }}
                             </x-ui.badge>
+                        @endif
+
+                        @if ($buildCompleted)
+                            @if ($showcase?->isPublished())
+                                <x-ui.button href="{{ route('portfolio.showcase', ['user' => auth()->user()->username, 'showcase' => $showcase]) }}" wire:navigate class="w-auto">
+                                    View Showcase
+                                </x-ui.button>
+                            @else
+                                <x-ui.button href="{{ route('showcases.edit', $build) }}" wire:navigate class="w-auto">
+                                    {{ $showcase ? 'Edit Showcase' : 'Create Showcase' }}
+                                </x-ui.button>
+                            @endif
                         @endif
                     @endif
                 @endauth

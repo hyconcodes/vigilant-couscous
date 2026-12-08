@@ -17,6 +17,8 @@ Route::livewire('/builds/{build:slug}', 'pages::builds.show')->name('builds.show
 Route::livewire('/courses/{course:slug}', 'pages::courses.show')->name('courses.show');
 Route::livewire('/playlists/{playlist:slug}', 'pages::playlists.show')->name('playlists.show');
 Route::livewire('/paths/{path:slug}', 'pages::paths.show')->name('paths.show');
+Route::livewire('/u/{user:username}', 'pages::portfolio.show')->name('portfolio.show');
+Route::livewire('/u/{user:username}/{showcase:slug}', 'pages::portfolio.showcase')->name('portfolio.showcase');
 Route::livewire('/learn/{build:slug}/{step?}', 'pages::learn.show')->name('learn.show');
 
 Route::post('/logout', function (Request $request) {
@@ -31,6 +33,7 @@ Route::post('/logout', function (Request $request) {
 Route::middleware('auth')->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
+    Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
     Route::livewire('/me', 'pages::me')->name('me');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');

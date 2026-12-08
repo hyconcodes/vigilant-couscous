@@ -9,4 +9,5 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Actions/Payments/** | .ai/rules/payments.md |
 | resources/** | .ai/rules/resources.md |
 | app/Services/Payments/** | .ai/rules/services-payments.md |
+| app/Actions/Showcases/** | .ai/rules/showcases.md |
 | resources/views/** | .ai/rules/views.md |
