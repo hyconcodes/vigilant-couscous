@@ -12,4 +12,5 @@ Before planning or editing, check every row for a glob matching the file's path 
 | resources/** | .ai/rules/resources.md |
 | app/Services/Payments/** | .ai/rules/services-payments.md |
 | app/Actions/Showcases/** | .ai/rules/showcases.md |
+| app/Actions/Studio/** | .ai/rules/studio.md |
 | resources/views/** | .ai/rules/views.md |

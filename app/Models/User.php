@@ -121,6 +121,11 @@ class User extends Authenticatable
         return $this->hasOne(PayoutAccount::class);
     }
 
+    public function publisherGuideAcknowledgement(): HasOne
+    {
+        return $this->hasOne(PublisherGuideAcknowledgement::class);
+    }
+
     public function hasEntitlement(Model $sellable): bool
     {
         if ($this->isSuperadmin()) {

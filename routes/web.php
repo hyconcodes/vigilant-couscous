@@ -53,6 +53,7 @@ Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio
     Route::livewire('/playlists/{playlist:id}/edit', 'pages::studio.playlists.edit')->name('playlists.edit');
     Route::livewire('/paths/create', 'pages::studio.paths.create')->name('paths.create');
     Route::livewire('/paths/{path:id}/edit', 'pages::studio.paths.edit')->name('paths.edit');
+    Route::livewire('/guide', 'pages::studio.guide')->name('guide');
     Route::livewire('/wallet', 'pages::studio.wallet')->name('wallet');
 });
 

@@ -4,15 +4,20 @@ use App\Models\Build;
 use App\Models\Course;
 use App\Models\Path;
 use App\Models\Playlist;
+use App\Models\PublisherGuideAcknowledgement;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component
 {
+    public ?PublisherGuideAcknowledgement $guideAcknowledgement = null;
+
     public function mount(): void
     {
         Gate::authorize('access-studio');
+
+        $this->guideAcknowledgement = auth()->user()->publisherGuideAcknowledgement()->first();
     }
 
     #[Computed]
@@ -70,7 +75,14 @@ new class extends Component
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
-            <span class="chip">Studio</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="chip">Studio</span>
+                @if ($guideAcknowledgement?->status === \App\Enums\PublisherGuideResponse::Agreed)
+                    <x-ui.badge tone="free">Publisher guide agreed</x-ui.badge>
+                @elseif ($guideAcknowledgement?->status === \App\Enums\PublisherGuideResponse::Declined)
+                    <x-ui.badge tone="locked">Publisher guide declined</x-ui.badge>
+                @endif
+            </div>
             <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Your content</h1>
             <p class="max-w-2xl text-muted">
                 Builds are hands-on projects made of Steps. Courses order Builds, Paths guide a learner end to end, and Playlists collect content.
@@ -90,11 +102,37 @@ new class extends Component
             <x-ui.button href="{{ route('studio.playlists.create') }}" wire:navigate variant="secondary" class="sm:w-auto">
                 New Playlist
             </x-ui.button>
+            <x-ui.button href="{{ route('studio.guide') }}" wire:navigate variant="secondary" class="sm:w-auto">
+                Publisher guide
+            </x-ui.button>
             <x-ui.button href="{{ route('studio.wallet') }}" wire:navigate variant="secondary" class="sm:w-auto">
                 Wallet
             </x-ui.button>
         </div>
     </div>
+
+    @if (! $guideAcknowledgement)
+        <section class="card mt-8 border border-brand-100 p-5 md:p-6">
+            <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+                <div class="max-w-2xl space-y-1">
+                    <span class="chip">Start here</span>
+                    <h2 class="text-xl font-bold">Read the Publisher guide</h2>
+                    <p class="text-sm text-muted">
+                        Understand Builds, Steps, Courses, Playlists and Paths, how to write a Course, and how Beth can help you.
+                        Agree or decline once; you can reopen it anytime.
+                    </p>
+                </div>
+                <x-ui.button href="{{ route('studio.guide') }}" wire:navigate class="w-full md:w-auto">
+                    Open the guide
+                </x-ui.button>
+            </div>
+        </section>
+    @elseif ($guideAcknowledgement->status === \App\Enums\PublisherGuideResponse::Declined)
+        <x-ui.alert tone="warning" class="mt-6">
+            You declined the Publisher guide. Studio is still open.
+            <a href="{{ route('studio.guide') }}" wire:navigate class="font-semibold underline underline-offset-2">Read it again</a>.
+        </x-ui.alert>
+    @endif
 
     <section class="mt-10">
         <div class="flex items-end justify-between gap-4">

@@ -101,6 +101,7 @@ See section 8 for rules. Summary:
 - Apply → superadmin approves → Studio unlocked. Mentors then publish freely; the superadmin can unpublish anything.
 - **Block builder:** drag to reorder blocks and steps, add-block menu, autosave drafts, preview as learner, publish checklist (title, summary, level, topic, at least 1 Step, price valid).
 - **Pricing:** free ($0) or paid with NGN and/or USD prices (section 6).
+- **Publisher guide:** first-time publishers get a Studio prompt to read a guide covering the platform overview, Build/Step/Course/Playlist/Path definitions, how to write a Course, quality rules, publishing/access, and how Beth assists. They can agree or decline (recorded with version/timestamp), change the answer, and reopen the guide from Studio anytime. Declining never blocks Studio.
 - Dashboard: sales, learners, earnings per currency, Q&A inbox.
 
 ### 5.7 Notifications (Web Push)
@@ -201,6 +202,7 @@ Every Step must end with at least one required `checkpoint`.
 - `entitlements`: user_id, sellable_type/id, source (`purchase|free_claim|admin_grant`), order_id, granted_at, revoked_at.
 - `wallets`: user_id, currency (unique pair). `wallet_ledger_entries`: wallet_id, type, amount_minor (signed), status, available_at, order_item_id, withdrawal_request_id, reference.
 - `withdrawal_requests`: user_id, currency, amount_minor, status, reviewed_by, payout_reference. `payout_accounts`: user_id, bank_code, account_number (encrypted), account_name.
+- `publisher_guide_acknowledgements`: user_id (unique), status (`agreed|declined`), version, acknowledged_at.
 - `enrollments`: user_id, enrollable_type/id, last_step_id, started_at, completed_at.
 - `step_progress`: user_id, step_id, status, responses (json keyed by block id), completed_at.
 - `showcases`: user_id, build_id, slug, title, summary_final, summary_ai, skills (json), challenges, evidence_links (json), visibility, status, ai_generation_id, published_at (unique user+build).
@@ -279,3 +281,4 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 22 | Typography | Decided: Space Grotesk for UI and headings, JetBrains Mono for code (2026-12-08) |
 | 23 | Learning companion identity | Decided: default name Beth; name and avatar (PNG/JPG/WebP/GIF) editable by the superadmin; bundled default avatar (2026-12-08) |
 | 24 | Beth context | Decided: she may use the learner's current Build/Step, progress, Paths, recent Builds, Portfolio and owned content, but never private account or payment data (2026-12-08) |
+| 25 | Publisher guide | Decided: first-time publishers see a Studio guide prompt with agree/decline stored per user; the guide can be reopened and the response changed anytime; declining does not block Studio (2026-12-08) |
