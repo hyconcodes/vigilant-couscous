@@ -69,7 +69,7 @@ new class extends Component
     </div>
 
     <div class="mt-3 max-w-3xl space-y-2">
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">{{ $space->name }}</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">{{ $space->name }}</h1>
         @if ($space->description)
             <p class="text-muted">{{ $space->description }}</p>
         @endif

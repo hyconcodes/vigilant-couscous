@@ -60,7 +60,7 @@ new class extends Component
 
 <div class="mx-auto flex max-w-md flex-col justify-center px-4 py-12 md:py-20">
     <div class="space-y-2">
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Create your account</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Create your account</h1>
         <p class="text-muted">Start with one Build. You can change your details later.</p>
     </div>
 

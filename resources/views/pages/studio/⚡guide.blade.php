@@ -47,7 +47,7 @@ new class extends Component
                     </x-ui.badge>
                 @endif
             </div>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">What makes up Praxmind</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">What makes up Praxcamp</h1>
             <p class="text-muted">
                 Read this before you publish. It explains the pieces, how to write a Course, and how Beth can help you.
                 You can reopen this page from Studio at any time.
@@ -62,10 +62,10 @@ new class extends Component
     <div class="mt-8 grid gap-8 lg:grid-cols-[1fr_280px] lg:items-start">
         <div class="space-y-6">
             <section id="platform" class="card scroll-mt-24 p-5 md:p-6">
-                <h2 class="text-xl font-bold">What Praxmind is</h2>
+                <h2 class="text-xl font-bold">What Praxcamp is</h2>
                 <div class="mt-3 space-y-3 text-sm leading-relaxed text-muted">
                     <p>
-                        Praxmind is project-based learning. Learners work through small, doable Steps, build something real,
+                        Praxcamp is project-based learning. Learners work through small, doable Steps, build something real,
                         record their Checkpoint answers, then publish a Showcase to their Portfolio.
                     </p>
                     <p>
@@ -161,7 +161,7 @@ new class extends Component
                     <x-ui.badge tone="ai">AI-assisted</x-ui.badge>
                 </div>
                 <p class="mt-2 text-sm text-muted">
-                    Beth is Praxmind’s learning companion. In Studio she works as an editorial assistant, not a publisher.
+                    Beth is Praxcamp’s learning companion. In Studio she works as an editorial assistant, not a publisher.
                 </p>
 
                 <div class="mt-4 grid gap-3 sm:grid-cols-2">
@@ -211,7 +211,7 @@ new class extends Component
             <section class="card p-5">
                 <h2 class="text-lg font-bold">On this page</h2>
                 <nav class="mt-3 flex flex-col gap-1 text-sm" aria-label="Publisher guide sections">
-                    <a href="#platform" class="rounded-control px-2 py-1.5 text-muted hover:bg-chip hover:text-fg">What Praxmind is</a>
+                    <a href="#platform" class="rounded-control px-2 py-1.5 text-muted hover:bg-chip hover:text-fg">What Praxcamp is</a>
                     <a href="#pieces" class="rounded-control px-2 py-1.5 text-muted hover:bg-chip hover:text-fg">The pieces</a>
                     <a href="#course" class="rounded-control px-2 py-1.5 text-muted hover:bg-chip hover:text-fg">How to write a Course</a>
                     <a href="#quality" class="rounded-control px-2 py-1.5 text-muted hover:bg-chip hover:text-fg">What good looks like</a>

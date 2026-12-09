@@ -232,7 +232,7 @@ new class extends Component
                 {{ $build->title }}
             </a>
             <span class="text-subtle">/</span>
-            <span class="text-sm text-muted">Step {{ $current->position }} of {{ $build->steps->count() }}</span>
+            <span class="text-sm text-muted tabular-nums">Step {{ $current->position }} of {{ $build->steps->count() }}</span>
             @if ($build->origin === \App\Enums\BuildOrigin::AiLearner)
                 <x-ui.badge tone="ai">AI-generated</x-ui.badge>
             @elseif ($build->ai_assisted)
@@ -257,7 +257,7 @@ new class extends Component
         <div class="progress flex-1" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressPercent }}">
             <span style="width: {{ $progressPercent }}%"></span>
         </div>
-        <span class="shrink-0 text-xs text-muted">{{ $doneCount }} of {{ $accessible->count() }} done</span>
+        <span class="shrink-0 text-xs text-muted tabular-nums">{{ $doneCount }} of {{ $accessible->count() }} done</span>
     </div>
 
     <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
@@ -301,7 +301,7 @@ new class extends Component
             <article class="card p-5 md:p-7">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="chip">Step {{ $current->position }}</span>
-                    <h1 class="text-2xl font-bold tracking-tight">{{ $current->title }}</h1>
+                    <h1 class="text-2xl font-bold tracking-[-0.01em]">{{ $current->title }}</h1>
                     <span class="text-sm text-muted">{{ $current->est_minutes }} min</span>
                     @if ($currentCompleted)
                         <x-ui.badge tone="free">Done</x-ui.badge>

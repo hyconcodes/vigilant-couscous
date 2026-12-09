@@ -25,7 +25,7 @@ new class extends Component
         $description = Str::limit(strip_tags((string) $showcase->summary_final), 160);
 
         View::share([
-            'pageTitle' => $showcase->title.' — '.$user->name,
+            'pageTitle' => $showcase->title.': Praxcamp',
             'pageDescription' => $description !== '' ? $description : 'A learner-documented Showcase by '.$user->name.'.',
             'ogTitle' => $showcase->title,
             'ogDescription' => $description,
@@ -65,7 +65,7 @@ new class extends Component
         @endif
     </div>
 
-    <h1 class="mt-3 text-[32px] font-bold leading-[1.12] tracking-tight md:text-[44px]">{{ $showcase->title }}</h1>
+    <h1 class="mt-3 text-[32px] font-bold leading-[1.12] tracking-[-0.01em] md:text-[44px]">{{ $showcase->title }}</h1>
 
     <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
         <span class="flex items-center gap-2">

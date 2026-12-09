@@ -53,7 +53,7 @@ new class extends Component
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">{{ auth()->user()->role->label() }}</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">
                 Hi, {{ auth()->user()->name }}.
             </h1>
             <p class="max-w-2xl text-muted">
@@ -114,7 +114,7 @@ new class extends Component
                                         {{ $build->isFree() ? 'All Steps done.' : 'Free preview finished.' }}
                                     @endif
                                 </p>
-                                <p class="mt-1 text-xs text-muted">
+                                <p class="mt-1 text-xs text-muted tabular-nums">
                                     {{ $completed }} of {{ $build->steps->count() }} Steps done
                                 </p>
                             </div>

@@ -1,18 +1,18 @@
-# Praxmind: Product Spec for the Coding Agent
+# Praxcamp: Product Spec for the Coding Agent
 
-Domain: praxmind.app. Owner: Hycon (Brimbytes). This file is the source of truth for **what** to build. The UI skill `praxmind-ui` covers **how it looks**. `AGENTS.md` (Laravel Boost) covers Laravel/Livewire coding conventions.
+Domain: praxcamp.app. Owner: Hycon (Brimbytes). This file is the source of truth for **what** to build. The UI skill `praxcamp-ui` covers **how it looks**. `AGENTS.md` (Laravel Boost) covers Laravel/Livewire coding conventions.
 
 How to use this file: read sections 1-4 before any task; read the section for the feature you are touching; when this file and your assumptions disagree, this file wins. If something is missing or marked **OPEN**, ask the owner instead of guessing, then record the answer in section 15.
 
 ---
 
-## 1. What Praxmind is
+## 1. What Praxcamp is
 
-A web app where **anyone can learn any technology topic from absolute zero, in baby steps**, by building real things. Topics span web dev, app dev, data, marketing, cybersecurity, software, hardware and AI. It is **not** an AI-only product.
+**Learn tech from zero.** Small steps, real projects, a portfolio you can share. Praxcamp is a web app where **anyone can learn any technology topic from absolute zero, in baby steps**, by building real things. Topics span web dev, app dev, data, marketing, cybersecurity, software, hardware and AI. It is **not** an AI-only product.
 
 Approved **mentors** and the **superadmin** publish Builds, Courses, Playlists and Paths. Each is **free** or **paid** (one-time purchase). Learners finish Builds, document their work, and publish **Showcases** to a **Portfolio**. The Portfolio and proof of work are the core product.
 
-Originality rule: Praxmind is inspired by project-based learning platforms but must not reuse any competitor's name, terms, copy, visuals, or project content. Never mention other platforms anywhere in the UI, code comments, seeds or docs. Use only the vocabulary in section 3.
+Originality rule: Praxcamp is inspired by project-based learning platforms but must not reuse any competitor's name, terms, copy, visuals, or project content. Never mention other platforms anywhere in the UI, code comments, seeds or docs. Use only the vocabulary in section 3. The name is a camp for learning, not a theme: do not add camp metaphors (campfire, summit, tents).
 
 ## 2. Principles
 
@@ -34,6 +34,7 @@ Originality rule: Praxmind is inspired by project-based learning platforms but m
 | **Course** | A mentor's ordered set of Builds with an intro; sellable |
 | **Playlist** | A curated, ordered list of Builds/Courses; sellable under the ownership rule in 6.2 |
 | **Path** | A goal-level roadmap ("Become a web developer") made of phases containing Courses/Builds/Playlists |
+| **Zero Path** | The starter Path for absolute beginners; the first recommendation for learners who say they have never coded |
 | **Showcase** | A learner's documented, finished Build page |
 | **Portfolio** | All of a learner's Showcases at `/u/{username}` |
 | **Mentor** | Approved publisher. **Superadmin** = platform owner, can also publish |
@@ -69,7 +70,7 @@ A mentor is a learner with extra rights; one account, role `learner|mentor|super
 - Resume: "Continue" always returns to the last unfinished Step.
 
 ### 5.2 Paths, Courses, Playlists
-- **Onboarding quiz** (5-7 short questions: goal, current level, topics of interest, weekly time, device/tools): recommends 1 main Path and 2 alternatives. Skippable; retakeable from settings.
+- **Onboarding quiz** (5-7 short questions: goal, current level, topics of interest, weekly time, device/tools): recommends 1 main Path and 2 alternatives. Skippable; retakeable from settings. A learner who answers **never coded** gets the **Zero Path** first, labelled **Start here**.
 - A Path has phases; each phase lists items with a short "why this next" line. Progress rolls up from Builds to Courses to Paths.
 - A Playlist is ordered, has a cover and description, and may be created by any approved mentor or the superadmin.
 - Discovery: Explore with search and filters (topic, level, free/paid, mentor, duration).
@@ -112,7 +113,16 @@ See section 8 for rules. Summary:
 - On iPhone, push works only for an installed (Add to Home Screen) web app, so Settings shows install instructions and an Install app action when the browser offers `beforeinstallprompt`.
 - Payloads are minimal and generic; no payment amounts, names of buyers, or private content in the push text. Users can toggle each event type under Settings > Notifications; preferences live in `profiles.notification_preferences` and default to on.
 - PWA shell: `/manifest.webmanifest` (standalone, shortcuts for Explore, Community, My learning), 192/512 PNG icons plus a maskable SVG, theme colours and an app install prompt. The app remains fully usable without installing.
-- **Appearance:** light, dark or system (default system). The choice is per user (`profiles.theme`) and syncs across devices; guests persist locally in the browser. All UI uses semantic tokens from the `praxmind-ui` skill; no raw colours or per-component `dark:` overrides.
+- **Appearance:** light, dark or system (default system). The choice is per user (`profiles.theme`) and syncs across devices; guests persist locally in the browser. All UI uses semantic tokens from the `praxcamp-ui` skill; no raw colours or per-component `dark:` overrides.
+
+### 5.8 SEO requirements (documented, not built yet)
+- Every public page has a unique `<title>` and meta description. Pattern: `<Page>: Praxcamp`; home is `Praxcamp: Learn Tech from Zero`.
+- Home meta description: "Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio."
+- Canonical URLs on every public page, using `APP_URL`; never hardcode a domain.
+- `sitemap.xml` and `robots.txt`; Open Graph and Twitter tags.
+- Schema.org `Course` data on Course and Build pages.
+- Public Showcases are indexable only when visibility is `public`; unlisted and private Showcases are `noindex`.
+- Implement with the milestone 4 discovery/SEO pass, not during the rename.
 
 ---
 
@@ -253,7 +263,7 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 - Plan first for tasks that touch money, auth, or the data model; show the plan, then implement.
 - Prefer small, reviewable changes. Never rewrite unrelated files.
 - Do not invent product decisions. Ask, then log the answer below.
-- For any UI, load the `praxmind-ui` skill first.
+- For any UI, load the `praxcamp-ui` skill first.
 - Do not edit the Laravel Boost managed block in `AGENTS.md`. Durable decisions and traps are recorded with Boost's `record-rule` tool (into `.ai/rules`), not by hand-editing rule files.
 
 ## 15. Decisions log and OPEN items
@@ -276,7 +286,7 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 14 | Platform name and logo come from admin settings; never hardcoded | Decided (2026-12-04) |
 | 15 | Milestone 1 includes real landing, About and Contact pages | Decided (2026-12-04) |
 | 16 | Bachs.io webhook signature algorithm | Provisional: **HMAC-SHA256 of the raw body**, isolated in one verifier; revisit if Bachs confirms a different algorithm (2026-12-05) |
-| 17 | Contact destination/support email | OPEN (provisional default `hello@praxmind.app`) |
+| 17 | Contact destination/support email | OPEN (provisional default `hello@praxcamp.app`) |
 | 18 | Username format, reserved names, email verification policy | OPEN (provisional defaults applied for milestone 1) |
 | 19 | AI provider and model choice | Decided: config-driven `AI_PROVIDER` / `AI_MODEL`; feature code never hardcodes a vendor or model (2026-12-08) |
 | 20 | Default daily AI quotas | Decided: 3 learner Build generations and 10 publisher assists per day; editable in Platform settings (2026-12-08) |
@@ -290,3 +300,5 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 28 | Push permission timing | Decided: pre-prompt card appears after the first completed Step or first comment/reply; the browser permission prompt only opens on Enable; dismissal is remembered locally (2026-12-09) |
 | 29 | Push event preferences | Decided: all eight event types default on; users can toggle each under Settings > Notifications; stored in `profiles.notification_preferences` (2026-12-09) |
 | 30 | PWA and VAPID | Decided: custom `public/sw.js` and `manifest.webmanifest`; VAPID keys are environment values, not database settings; push is optional and the app works without installation (2026-12-09) |
+| 31 | Product name and starter Path | Decided: renamed from Praxmind to **Praxcamp**; tagline **"Learn tech from zero."**; supporting line **"Small steps, real projects, a portfolio you can share."**; starter Path is **Zero Path**, first recommendation for learners who have never coded (2026-12-09) |
+| 32 | UI font | Decided: **Bricolage Grotesque**, self-hosted (opsz build); code font JetBrains Mono. Supersedes the 2026-12-08 typography row (2026-12-09) |

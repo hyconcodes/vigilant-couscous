@@ -46,7 +46,7 @@ class DatabaseSeeder extends Seeder
         User::query()->updateOrCreate(
             ['email' => $email],
             [
-                'name' => env('SUPERADMIN_NAME', 'Praxmind Owner'),
+                'name' => env('SUPERADMIN_NAME', 'Praxcamp Owner'),
                 'username' => env('SUPERADMIN_USERNAME', 'owner'),
                 'role' => Role::Superadmin,
                 'preferred_currency' => Currency::Ngn,

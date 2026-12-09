@@ -128,7 +128,7 @@ new class extends Component
     <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">Superadmin</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Reports</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Reports</h1>
             <p class="max-w-2xl text-muted">Review reported community content. Hide it or dismiss the report.</p>
         </div>
         <x-ui.button href="{{ route('admin.dashboard') }}" wire:navigate variant="secondary" class="w-auto">Back to Admin</x-ui.button>

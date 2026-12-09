@@ -83,7 +83,7 @@ new class extends Component
                     <x-ui.badge tone="locked">Publisher guide declined</x-ui.badge>
                 @endif
             </div>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Your content</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Your content</h1>
             <p class="max-w-2xl text-muted">
                 Builds are hands-on projects made of Steps. Courses order Builds, Paths guide a learner end to end, and Playlists collect content.
             </p>

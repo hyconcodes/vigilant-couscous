@@ -1,6 +1,6 @@
 <script>
 (function () {
-  var KEY = 'praxmind-theme', valid = ['light', 'dark', 'system'];
+  var KEY = 'praxcamp-theme', valid = ['light', 'dark', 'system'];
   var server = @json(auth()->user()?->profile?->theme);
   var mode = 'system';
   try {

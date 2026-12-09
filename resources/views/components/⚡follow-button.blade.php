@@ -46,7 +46,7 @@ new class extends Component
 ?>
 
 <div class="flex items-center gap-3">
-    <span class="text-sm text-muted">{{ $followers }} {{ \Illuminate\Support\Str::plural('follower', $followers) }} · {{ $followingCount }} following</span>
+    <span class="text-sm text-muted tabular-nums">{{ $followers }} {{ \Illuminate\Support\Str::plural('follower', $followers) }} · {{ $followingCount }} following</span>
 
     @auth
         @if (auth()->id() !== $user->id)

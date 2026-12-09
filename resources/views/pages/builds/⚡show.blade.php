@@ -57,7 +57,7 @@ new class extends Component
                 @endif
             </div>
 
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">{{ $build->title }}</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">{{ $build->title }}</h1>
             <p class="text-base leading-relaxed text-muted md:text-lg">{{ $build->summary }}</p>
 
             <div class="flex flex-wrap items-center gap-3 text-sm text-muted">
@@ -78,7 +78,7 @@ new class extends Component
                             <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $nextStepPosition]) }}" wire:navigate class="w-auto">
                                 Continue
                             </x-ui.button>
-                            <p class="text-sm text-muted">{{ $completedSteps }} of {{ $build->steps->count() }} Steps done</p>
+                            <p class="text-sm text-muted tabular-nums">{{ $completedSteps }} of {{ $build->steps->count() }} Steps done</p>
                         @else
                             <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate variant="secondary" class="w-auto">
                                 Review Build

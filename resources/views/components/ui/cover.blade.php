@@ -27,7 +27,7 @@
 @else
     <div {{ $attributes->class(['flex aspect-video w-full items-end rounded-card p-4', $gradient]) }}>
         <span class="rounded-pill bg-code/35 px-3 py-1 text-xs font-semibold text-code-fg backdrop-blur">
-            {{ $topic?->name ?? 'Praxmind' }}
+            {{ $topic?->name ?? 'Praxcamp' }}
         </span>
     </div>
 @endif

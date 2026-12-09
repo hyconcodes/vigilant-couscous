@@ -208,7 +208,7 @@ new class extends Component
 <div class="mx-auto max-w-[920px] px-4 py-10 md:px-6 md:py-16">
     <div class="space-y-2">
         <span class="chip">{{ auth()->user()->role->label() }}</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Settings</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Settings</h1>
         <p class="text-muted">Your profile, account details and password.</p>
         <a href="{{ route('quiz.show') }}" wire:navigate class="inline-flex text-sm font-medium text-brand-fg hover:underline">
             Retake the onboarding quiz

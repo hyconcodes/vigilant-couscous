@@ -38,10 +38,10 @@ enum SettingKey: string
     public function default(): mixed
     {
         return match ($this) {
-            self::PlatformName => 'Praxmind',
-            self::PlatformTagline => 'Learn tech by building real things.',
+            self::PlatformName => 'Praxcamp',
+            self::PlatformTagline => 'Learn tech from zero.',
             self::PlatformLogoPath => null,
-            self::ContactEmail => 'hello@praxmind.app',
+            self::ContactEmail => 'hello@praxcamp.app',
             self::CommissionBps => 1500,
             self::HoldDays => 0,
             self::MinWithdrawalNgn,

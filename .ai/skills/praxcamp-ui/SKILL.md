@@ -1,9 +1,9 @@
 ---
-name: praxmind-ui
-description: UI and design system for Praxmind, a Laravel + Livewire + Tailwind learning platform with mobile web app and desktop layouts and light/dark theming. Use whenever creating or editing ANY user-facing screen or component in this project - Blade views, Livewire components, Tailwind styles, the theme switcher, onboarding quiz, Explore, Path/Course/Playlist/Build pages, the step player and checkpoints, the Studio block builder, pricing and checkout, wallet and withdrawals, Showcase and Portfolio pages, community, notifications, admin screens, empty/loading/error states, or the PWA shell. Also use it to review UI for consistency in both themes. It provides semantic light/dark tokens, component specs, mobile and desktop screen layouts, and rules for Free/Paid, AI-assisted and learner-documented labels. Use it even when the request is just "build the page" or "style this".
+name: praxcamp-ui
+description: UI and design system for Praxcamp, a Laravel + Livewire + Tailwind learning platform with mobile web app and desktop layouts and light/dark theming. Use whenever creating or editing ANY user-facing screen or component in this project - Blade views, Livewire components, Tailwind styles, the theme switcher, onboarding quiz, Explore, Path/Course/Playlist/Build pages, the step player and checkpoints, the Studio block builder, pricing and checkout, wallet and withdrawals, Showcase and Portfolio pages, community, notifications, admin screens, empty/loading/error states, or the PWA shell. Also use it to review UI for consistency in both themes. It provides semantic light/dark tokens, component specs, mobile and desktop screen layouts, and rules for Free/Paid, AI-assisted and learner-documented labels. Use it even when the request is just "build the page" or "style this".
 ---
 
-# Praxmind UI
+# Praxcamp UI
 
 Design system for a calm, structured learning workbench: **two themes from one semantic token set**, **indigo** as the working colour, **mint** for progress and free, **coral** only where money moves, and a code panel that stays dark in both themes. Mobile-first PWA that scales up to a real desktop layout.
 
@@ -41,15 +41,15 @@ References (read only what you need):
   - `danger-ink` is error text; `danger` is a destructive fill with white text; `danger-bright` is dots/icons/borders only.
 - **Shapes:** controls 12px (`rounded-control`), cards 16px (`rounded-card`), sheets 24px (`rounded-sheet`), avatars circular, chips pill. Code blocks 12px.
 - **Depth:** cards use `shadow-soft`; floating surfaces use `shadow-lift`. Inputs use `border-edge`; `line` is only for decorative dividers, table rules and code-panel rings.
-- **The step rail:** a thin vertical rail with dots (done = mint filled with check, current = indigo ring, upcoming = hollow) is Praxmind's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
-- **Type:** Space Grotesk for UI and headings (weights 400/500/600/700), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px.
+- **The step rail:** a thin vertical rail with dots (done = mint filled with check, current = indigo ring, upcoming = hollow) is Praxcamp's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
+- **Type:** Bricolage Grotesque for UI and headings (self-hosted, weights 400/500/600 for UI text, 700-800 for display and titles; never 200-300 for text), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px. Use `tabular-nums` for every price, wallet amount, ledger column, counter, timer and "Step 3 of 8" style number. Use inline SVG icons, not arrow or check characters.
 - **Imagery:** covers are 16:9 with `rounded-card`; every cover has a gradient fallback tied to the topic. No grey boxes. User-uploaded images and cover gradients are not themed.
 - **One primary action:** a single full-width button on mobile (48px), auto-width on desktop (44px). Secondary actions are `btn-secondary` or text links.
 - **Decoration:** sparse. One soft brand wash on landing/onboarding hero (`.wash` has a dark variant). Emoji only in reactions and celebration moments, never as functional icons. Icons: inline SVG line icons, stroke 1.75, `currentColor`.
 
 ## Project rules (these override generic style advice)
 
-1. **Vocabulary.** UI copy uses only: Path, Course, Build, Step, Playlist, Showcase, Portfolio, Checkpoint, Studio, Mentor. Never "Learnlist", "Proof", "Secret Mission", or any competitor name.
+1. **Vocabulary.** UI copy uses only: Path, Course, Build, Step, Playlist, Showcase, Portfolio, Checkpoint, Studio, Mentor, and Zero Path (the starter Path for absolute beginners). Never "Learnlist", "Proof", "Secret Mission", camp metaphors, or any competitor name.
 2. **Free vs Paid is always visible.** Every Build/Course/Playlist/Path card and detail header shows a `x-access-badge`: **Free** (mint) or the price (`₦12,500`, `$15.00`). Never hide the price until checkout.
 3. **Coral means money moves.** One coral button per screen at most: Buy/Pay (checkout) or Request withdrawal. Everything else is indigo.
 4. **Currency never mixes.** Render money only through `<x-money :amount-minor :currency />` (formats from integer minor units). Show the learner's preferred currency first when both exist. Wallet shows NGN and USD as separate cards.
@@ -95,13 +95,15 @@ References (read only what you need):
 
 ## Voice
 
-Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 words, body 1-2 sentences, CTA verbs: Start, Continue, Mark done, Buy, Publish, Save. Celebrate small wins ("Step done. Nice."). Use realistic local content in seeds and mockups: names like Tobi, Amaka, Chidi, Zainab; topics like HTML basics, Excel for data, Network security 101; prices in ₦ and $. No lorem ipsum.
+Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 words, body 1-2 sentences, CTA verbs: Start, Continue, Mark done, Buy, Publish, Save. Celebrate small wins ("Step done. Nice."). Use realistic local content in seeds and mockups: names like Tobi, Amaka, Chidi, Zainab; topics like HTML basics, Excel for data, Network security 101; prices in ₦ and $. No lorem ipsum. No camp metaphors (campfire, summit, tents); the name is a camp for learning, not a theme.
+
+**Brand copy.** Tagline: **"Learn tech from zero."** Supporting line: **"Small steps, real projects, a portfolio you can share."** The landing hero uses the tagline as the headline and the supporting line directly below it, then one concrete sentence about what the learner will build. Home SEO title: `Praxcamp: Learn Tech from Zero`. Every other public page follows `<Page>: Praxcamp`. Home meta description: `Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.` Public pages need a unique title and description; this is a documented requirement, not permission to add new SEO features during a rename.
 
 ## Performance (many users are on mid-range phones and mobile data)
 
 - Lazy-load images (`loading="lazy"`, `decoding="async"`, explicit width/height to avoid layout shift). Serve covers at sensible sizes.
 - Skeletons instead of spinners; `wire:loading` on the control, not full-page blockers.
-- Self-host fonts through Vite once the app is installable; keep the fallback stack. Subset to Latin.
+- Fonts are self-hosted only: Bricolage Grotesque (latin, latin-ext, vietnamese opsz faces) with the `Bricolage Grotesque Fallback` face, plus JetBrains Mono for code. Preload only the latin file. No Google Fonts, Bunny CDN or other font CDN at runtime. The three faces are required because ₦ lives in latin-ext and Yoruba/Igbo letters live in vietnamese.
 - Prefer `wire:intersect` pagination over loading everything; keep Livewire payloads small (pass IDs/DTOs, not whole Eloquent graphs).
 - No video hosting; embed with a click-to-load facade, never autoplay.
 

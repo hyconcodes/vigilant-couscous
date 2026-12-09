@@ -56,7 +56,7 @@ new class extends Component
     <div class="grid gap-8 lg:grid-cols-[1fr_1.1fr] lg:gap-12">
         <div class="max-w-xl space-y-4">
             <span class="chip">Contact</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">
                 Tell us what you are trying to learn.
             </h1>
             <p class="text-base leading-relaxed text-muted">

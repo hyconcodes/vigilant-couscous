@@ -1,7 +1,7 @@
 <script>
 (function () {
-  var KEY = 'praxmind-theme', valid = ['light', 'dark', 'system'];
-  var server = @json(auth()->user()?->profile?->theme);
+  var KEY = 'praxcamp-theme', valid = ['light', 'dark', 'system'];
+  var server = null;
   var mode = 'system';
   try {
     var stored = localStorage.getItem(KEY);

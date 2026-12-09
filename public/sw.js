@@ -1,10 +1,41 @@
-/* Praxmind service worker: PWA install + Web Push. */
+/* Praxcamp service worker: PWA install + Web Push. */
 self.addEventListener('install', (event) => {
     self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
     event.waitUntil(self.clients.claim());
+});
+
+const FONT_CACHE = 'praxcamp-fonts-v1';
+
+self.addEventListener('fetch', (event) => {
+    if (event.request.destination !== 'font') {
+        return;
+    }
+
+    const url = new URL(event.request.url);
+
+    if (url.origin !== self.location.origin) {
+        return;
+    }
+
+    event.respondWith((async () => {
+        const cache = await caches.open(FONT_CACHE);
+        const cached = await cache.match(event.request);
+
+        if (cached) {
+            return cached;
+        }
+
+        const response = await fetch(event.request);
+
+        if (response.ok) {
+            cache.put(event.request, response.clone());
+        }
+
+        return response;
+    })());
 });
 
 self.addEventListener('push', (event) => {
@@ -16,12 +47,12 @@ self.addEventListener('push', (event) => {
         payload = { body: event.data ? event.data.text() : '' };
     }
 
-    const title = payload.title || 'Praxmind';
+    const title = payload.title || 'Praxcamp';
     const options = {
-        body: payload.body || 'Open Praxmind to see what is new.',
+        body: payload.body || 'Open Praxcamp to see what is new.',
         icon: '/icons/icon.svg',
         badge: '/icons/icon.svg',
-        tag: payload.tag || 'praxmind',
+        tag: payload.tag || 'praxcamp',
         data: {
             url: payload.url || '/',
         },

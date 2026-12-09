@@ -1,9 +1,10 @@
 /*
-  Praxmind design tokens (Tailwind v4).
-  Source: .ai/skills/praxmind-ui/assets/app-ui.css.
+  Praxcamp design tokens (Tailwind v4).
+  Source: .ai/skills/praxcamp-ui/assets/app-ui.css.
   Tokens are CSS variables on :root and .dark, mapped into Tailwind with @theme inline.
 */
 @import "tailwindcss";
+@import "./fonts.css";
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -155,7 +156,7 @@
   --color-danger: #c4282d;
   --color-danger-bright: #e5484d;
 
-  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Bricolage Grotesque", "Bricolage Grotesque Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --radius-control: 12px;
@@ -171,11 +172,20 @@
 @layer base {
   html {
     font-family: var(--font-sans);
+    font-optical-sizing: auto;
     color: var(--fg);
     background: var(--surface);
     -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
     scroll-padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font: inherit;
   }
 
   body {

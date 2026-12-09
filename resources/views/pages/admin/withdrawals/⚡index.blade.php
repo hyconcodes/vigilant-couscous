@@ -86,7 +86,7 @@ new class extends Component
     <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">Superadmin</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Withdrawals</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Withdrawals</h1>
             <p class="max-w-2xl text-muted">Approve requests, then mark them paid once the transfer is sent.</p>
         </div>
         <x-ui.button href="{{ route('admin.dashboard') }}" wire:navigate variant="secondary" class="w-auto">Back to Admin</x-ui.button>
@@ -103,7 +103,7 @@ new class extends Component
                     <article class="card p-5" wire:key="withdrawal-{{ $withdrawal->id }}">
                         <div class="flex flex-wrap items-start justify-between gap-3">
                             <div>
-                                <p class="font-bold">{{ $withdrawal->user->name }} · {{ $withdrawal->formattedAmount() }}</p>
+                                <p class="font-bold tabular-nums">{{ $withdrawal->user->name }} · {{ $withdrawal->formattedAmount() }}</p>
                                 <p class="text-sm text-muted">{{ $withdrawal->created_at?->format('j M Y, H:i') }} · {{ $withdrawal->currency->value }}</p>
                                 @if ($withdrawal->user->payoutAccount)
                                     <p class="mt-1 text-xs text-muted">
@@ -156,7 +156,7 @@ new class extends Component
                 @foreach ($this->history as $withdrawal)
                     <div class="flex flex-wrap items-center justify-between gap-3 p-4">
                         <div>
-                            <p class="font-semibold">{{ $withdrawal->user->name }} · {{ $withdrawal->formattedAmount() }}</p>
+                            <p class="font-semibold tabular-nums">{{ $withdrawal->user->name }} · {{ $withdrawal->formattedAmount() }}</p>
                             <p class="text-xs text-muted">
                                 {{ $withdrawal->status->label() }}
                                 @if ($withdrawal->reviewer) · reviewed by {{ $withdrawal->reviewer->name }} @endif

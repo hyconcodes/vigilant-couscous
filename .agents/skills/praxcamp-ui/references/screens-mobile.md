@@ -32,7 +32,7 @@ Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Ex
 
 ## 1. Landing and auth
 
-- **Landing (logged out):** `.wash` hero (about 55% height, with a dark variant that fades into `canvas`): logo, headline "Learn tech from zero. Build as you go." (display), one sentence ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail with 3 items (Pick a goal · Build in small steps · Share your Showcase), footer links.
+- **Landing (logged out):** `.wash` hero (about 55% height, with a dark variant that fades into `canvas`): logo, headline "Learn tech from zero." (display), supporting line ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. SEO title `Praxcamp: Learn Tech from Zero`; meta description names web, apps, data, marketing, cybersecurity and AI, then "Build real projects, follow mentors, share your portfolio." Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail with 3 items (Pick a goal · Build in small steps · Share your Showcase), footer links.
 - **Register:** name, email, username (live availability, helper "You can't change this later"), password. One primary `Create account`. No social login row at launch.
 - **Login:** email, password, `Log in`, link `Forgot password?`.
 - **Verify email / reset:** simple centered title + sentence + one CTA. Resend with countdown.
@@ -41,7 +41,7 @@ Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Ex
 
 Segmented progress at top (one segment per question), back icon left, `Skip` right. One question per screen; primary `Continue` pinned 16px above the safe area.
 Questions: goal ("What do you want to do?": get a job, build a project, change careers, just curious) · current level (never coded / dabbled / some experience) · topics of interest (multi-select chips, cap 3) · weekly time (1-2h, 3-5h, 6h+) · device/tools (phone only, laptop, both).
-Result screen: celebratory wash, "Your starting Path" card (Path card, large) with a one-line "why this" and a primary `Start this Path`; below, 2 alternative Path cards and a text link `Browse everything`. Empty/skip: land on Home with a "Pick your first Path" card.
+Result screen: celebratory wash, "Your starting Path" card (Path card, large) with a one-line "why this" and a primary `Start this Path`; below, 2 alternative Path cards and a text link `Browse everything`. When the learner answered **never coded**, the **Zero Path** is the first recommendation and carries an `x-ui.badge` **Start here** label (existing doc badge, no new colour). Empty/skip: land on Home with a "Pick your first Path" card.
 
 ## 3. Home
 
@@ -54,7 +54,7 @@ Sticky search field under the header, horizontal filter chips (Topic, Level, Fre
 
 ## 5. Path detail
 
-Cover/wash header with title, goal line, total Builds, estimated time, overall progress. Primary `Start Path` / `Continue`. Body: **phase rail** (each phase = rail node, title, "why this phase", then compact rows of its items with access badges). Paid Path shows the Price panel above the phases (see Course detail). Items by other mentors that are paid show their own price badge.
+Cover/wash header with title, goal line, total Builds, estimated time, overall progress. Primary `Start Path` / `Continue`. The Zero Path shows an `x-ui.badge` **Start here** label next to its title. Body: **phase rail** (each phase = rail node, title, "why this phase", then compact rows of its items with access badges). Paid Path shows the Price panel above the phases (see Course detail). Items by other mentors that are paid show their own price badge.
 
 ## 6. Course detail
 
@@ -136,7 +136,7 @@ Desktop-first (see desktop file). On phones show a simple list-and-detail versio
 ## 21. States and PWA shell
 
 - **Loading:** skeletons shaped like content; control-level `wire:loading`. **Empty:** `x-empty` with one action. **Error:** inline for forms; failed loads show a card "Couldn't load. Try again" with retry; payments name the reason. **Offline:** amber banner; cached shell opens; network actions are disabled with a label; paid Step content is never cached, so an offline Step shows only what is already on screen.
-- **Manifest:** `display: standalone`, `theme_color` #FFFFFF (manifests cannot adapt), `background_color` #F7F8FC, name "Praxmind", maskable icon.
+- **Manifest:** `display: standalone`, `theme_color` #FFFFFF (manifests cannot adapt), `background_color` #F7F8FC, name "Praxcamp", maskable icon.
 - **Head:** viewport with `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-capable`, apple touch icon. The theme-head partial sets `<meta name="theme-color">` to `#0E1020` in dark and `#FFFFFF` in light; both themes are supported.
 - **Install prompt:** dismissible card after the first completed Step (never on first load). On iPhone show "Share → Add to Home Screen" instructions, since iOS web push only works for installed web apps.
 - **Push pre-prompt sheet:** after the first completed Step or first comment ("Get notified when someone answers your question"), then the browser prompt. If denied, never re-ask automatically; settings shows how to enable.

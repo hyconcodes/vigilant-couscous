@@ -16,9 +16,9 @@ it('lets a superadmin update settings and logs the change', function () {
     $this->actingAs($admin);
 
     Livewire::test('pages::admin.settings.index')
-        ->set('platformName', 'Praxmind Labs')
+        ->set('platformName', 'Praxcamp Labs')
         ->set('platformTagline', 'Build it, then prove it.')
-        ->set('contactEmail', 'hello@praxmind.app')
+        ->set('contactEmail', 'hello@praxcamp.app')
         ->set('assistantName', 'Ava')
         ->set('commissionBps', '1500')
         ->set('holdDays', '7')
@@ -29,7 +29,7 @@ it('lets a superadmin update settings and logs the change', function () {
         ->call('save')
         ->assertHasNoErrors();
 
-    expect(Setting::get(SettingKey::PlatformName))->toBe('Praxmind Labs')
+    expect(Setting::get(SettingKey::PlatformName))->toBe('Praxcamp Labs')
         ->and(Setting::get(SettingKey::CommissionBps))->toBe(1500)
         ->and(Setting::get(SettingKey::HoldDays))->toBe(7)
         ->and(Setting::get(SettingKey::MinWithdrawalNgn))->toBe(500000)

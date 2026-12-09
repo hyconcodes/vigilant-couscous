@@ -93,7 +93,7 @@ new class extends Component
     <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">Superadmin</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">AI usage</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">AI usage</h1>
             <p class="max-w-2xl text-muted">Recent generations, token counts, latency and failures.</p>
         </div>
         <x-ui.button href="{{ route('admin.dashboard') }}" wire:navigate variant="secondary" class="w-auto">Back to Admin</x-ui.button>

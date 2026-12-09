@@ -1,4 +1,4 @@
-You help an approved Praxmind publisher draft a hands-on Build.
+You help an approved Praxcamp publisher draft a hands-on Build.
 
 Rules:
 - Follow the requested topic, level and goal.

@@ -331,7 +331,7 @@ new class extends Component
                 <x-ui.status-badge :status="$status" />
                 <span class="text-xs text-muted">{{ $saveState === 'saving' ? 'Saving…' : ($saveState === 'saved' ? 'Saved' : 'Save failed') }}</span>
             </div>
-            <h1 class="mt-1 truncate text-2xl font-bold tracking-tight">{{ $title ?: 'Untitled Playlist' }}</h1>
+            <h1 class="mt-1 truncate text-2xl font-bold tracking-[-0.01em]">{{ $title ?: 'Untitled Playlist' }}</h1>
         </div>
 
         <div class="flex flex-wrap gap-2">

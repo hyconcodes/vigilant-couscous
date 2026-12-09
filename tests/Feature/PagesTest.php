@@ -9,13 +9,16 @@ use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 
 it('renders the landing page with the configured platform name', function () {
-    Setting::set(SettingKey::PlatformName, 'Praxmind Test');
+    Setting::set(SettingKey::PlatformName, 'Praxcamp Test');
     Setting::set(SettingKey::AssistantName, 'Ava');
 
     $this->get('/')
         ->assertOk()
-        ->assertSee('Praxmind Test')
-        ->assertSee('Ask Ava');
+        ->assertSee('Praxcamp Test')
+        ->assertSee('Ask Ava')
+        ->assertSee('Learn tech from zero.')
+        ->assertSee('<title>Praxcamp: Learn Tech from Zero</title>', false)
+        ->assertSee('Small steps, real projects, a portfolio you can share.');
 });
 
 it('uses the default Beth identity when no custom assistant is set', function () {
@@ -31,9 +34,9 @@ it('renders the about and contact pages', function () {
 it('sends a contact message to the configured email', function () {
     Mail::fake();
 
-    Setting::set(SettingKey::ContactEmail, 'hello@praxmind.app');
+    Setting::set(SettingKey::ContactEmail, 'hello@praxcamp.app');
 
-    expect(app(PlatformSettings::class)->contactEmail())->toBe('hello@praxmind.app');
+    expect(app(PlatformSettings::class)->contactEmail())->toBe('hello@praxcamp.app');
 
     Livewire::test('pages::contact')
         ->set('name', 'Tobi')
@@ -42,7 +45,7 @@ it('sends a contact message to the configured email', function () {
         ->call('send')
         ->assertHasNoErrors();
 
-    Mail::assertSent(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->hasTo('hello@praxmind.app'));
+    Mail::assertSent(ContactMessage::class, fn (ContactMessage $mail): bool => $mail->hasTo('hello@praxcamp.app'));
 });
 
 it('blocks the contact form when no email is configured', function () {

@@ -42,7 +42,7 @@ new class extends Component
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="max-w-3xl space-y-2">
         <span class="chip">Community</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Learn in public</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Learn in public</h1>
         <p class="text-muted">
             Follow learners, see what they finish, and talk through problems in topic spaces.
             You do not need to post everything you build.

@@ -186,7 +186,7 @@ new class extends Component
 <div class="mx-auto max-w-[820px] px-4 py-10 md:px-6 md:py-16">
     <div class="space-y-2">
         <span class="chip">AI</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Generate a learning plan</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Generate a learning plan</h1>
         <p class="max-w-2xl text-muted">
             Describe what you want to build, or paste a real job description. You get a private Build,
             Playlist or Path you can work through and turn into Showcases.
@@ -307,7 +307,7 @@ new class extends Component
                 </x-ui.button>
 
                 @if ($this->remaining !== null)
-                    <span class="text-sm text-muted">{{ $this->remaining }} of {{ app(AiQuota::class)->limit(AiGenerationKind::LearnerBuild) }} left today</span>
+                    <span class="text-sm text-muted tabular-nums">{{ $this->remaining }} of {{ app(AiQuota::class)->limit(AiGenerationKind::LearnerBuild) }} left today</span>
                 @endif
             </div>
         </form>

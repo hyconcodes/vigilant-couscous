@@ -18,7 +18,7 @@
             </div>
 
             <a href="{{ route('home') }}" class="mt-6 inline-flex min-h-11 items-center rounded-control bg-brand-600 px-4 text-sm font-semibold text-white">
-                Go to Praxmind
+                Go to Praxcamp
             </a>
         </main>
     </body>

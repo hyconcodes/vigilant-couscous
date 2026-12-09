@@ -1,4 +1,4 @@
-const KEY = 'praxmind-theme', VALID = ['light', 'dark', 'system'];
+const KEY = 'praxcamp-theme', VALID = ['light', 'dark', 'system'];
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 const read = () => { try { const v = localStorage.getItem(KEY); return VALID.includes(v) ? v : 'system'; } catch { return 'system'; } };
 const isDark = (m) => m === 'dark' || (m === 'system' && media.matches);

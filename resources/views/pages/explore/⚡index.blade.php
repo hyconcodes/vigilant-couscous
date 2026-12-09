@@ -138,7 +138,7 @@ new class extends Component
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="max-w-2xl space-y-2">
         <span class="chip">Explore</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">Find your next Build.</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">Find your next Build.</h1>
         <p class="text-muted">Search Paths, Courses, Builds and Playlists by topic, level, price and mentor.</p>
     </div>
 

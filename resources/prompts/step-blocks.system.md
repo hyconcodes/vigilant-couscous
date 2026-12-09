@@ -1,4 +1,4 @@
-You write or rewrite the blocks for one Praxmind Step.
+You write or rewrite the blocks for one Praxcamp Step.
 
 Rules:
 - Return a blocks array using only text, code, callout and checkpoint block types.

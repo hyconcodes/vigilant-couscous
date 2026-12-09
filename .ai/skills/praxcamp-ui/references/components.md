@@ -3,7 +3,6 @@
 Blade components live in `resources/views/components/`. Snippets are **reference recipes**: adapt names to the real classes, Livewire components and DTOs, and keep class lists on tokens. Add every new component here when you create it.
 
 ## Contents
-
 1. Primitives: button, icon button, chip, access badge, label badges, money, progress, time-ago
 2. Navigation: bottom tabs, sidebar and rail, top bar, Studio/Admin shells
 3. Cards: course, build, path, playlist, showcase
@@ -164,7 +163,7 @@ Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, d
 </fieldset>
 ```
 The publish button is `disabled` until `visibility` is set.
-- **Price editor** (Studio): segmented `Free | Paid`; when Paid, one row per currency with a toggle (NGN, USD) and an amount field in major units (converted to minor units on the server); under it a live preview: "You earn ₦X per sale after Praxmind's N% fee" using the settings value. Validation: at least one currency when Paid.
+- **Price editor** (Studio): segmented `Free | Paid`; when Paid, one row per currency with a toggle (NGN, USD) and an amount field in major units (converted to minor units on the server); under it a live preview: "You earn ₦X per sale after Praxcamp's N% fee" using the settings value. Validation: at least one currency when Paid.
 - **Quiz option card:** selectable `card` with ring + check icon, `role="radio"`; multi-select variant uses chips with a cap.
 
 ## 7. Money

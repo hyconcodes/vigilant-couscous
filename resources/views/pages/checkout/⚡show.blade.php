@@ -65,7 +65,7 @@ new class extends Component
 <div class="mx-auto max-w-[900px] px-4 py-10 md:px-6 md:py-16">
     <div class="space-y-2">
         <span class="chip">Checkout</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">
             {{ $order->isPaid() ? 'Payment confirmed' : 'Complete your payment' }}
         </h1>
         <p class="text-muted">Order #{{ $order->id }} · {{ $order->formattedTotal() }}</p>

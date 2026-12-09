@@ -33,7 +33,7 @@ new class extends Component
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">Superadmin</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Admin</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Admin</h1>
             <p class="text-muted">Review applications, control platform settings and inspect admin actions.</p>
         </div>
     </div>

@@ -76,7 +76,7 @@ new class extends Component
 <div class="mx-auto max-w-[820px] px-4 py-10 md:px-6 md:py-16">
     <div class="space-y-2">
         <span class="chip">Mentor</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Apply to publish</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Apply to publish</h1>
         <p class="max-w-2xl text-muted">
             Approved Mentors can publish Builds, Courses, Playlists and Paths. Tell us what you teach and
             show a little of your work.

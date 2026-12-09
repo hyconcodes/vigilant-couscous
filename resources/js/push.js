@@ -189,7 +189,7 @@ document.addEventListener('click', (event) => {
 document.addEventListener('DOMContentLoaded', refreshPushStatus);
 document.addEventListener('livewire:navigated', refreshPushStatus);
 
-window.PraxmindPush = {
+window.PraxcampPush = {
     enable: enablePush,
     disable: disablePush,
     refresh: refreshPushStatus,
@@ -202,7 +202,7 @@ const maybeShowPushNudge = (event) => {
         return;
     }
 
-    if (localStorage.getItem('praxmind-push-nudge') === '1') {
+    if (localStorage.getItem('praxcamp-push-nudge') === '1') {
         return;
     }
 
@@ -257,14 +257,14 @@ document.addEventListener('click', (event) => {
     }
 
     if (target.closest('[data-push-nudge-dismiss]')) {
-        localStorage.setItem('praxmind-push-nudge', '1');
+        localStorage.setItem('praxcamp-push-nudge', '1');
         nudge.classList.add('hidden');
     }
 
     if (target.closest('[data-push-nudge-enable]')) {
-        localStorage.setItem('praxmind-push-nudge', '1');
+        localStorage.setItem('praxcamp-push-nudge', '1');
         nudge.classList.add('hidden');
-        window.PraxmindPush.enable(nudge);
+        window.PraxcampPush.enable(nudge);
     }
 });
 

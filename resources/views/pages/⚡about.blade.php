@@ -21,7 +21,7 @@ new class extends Component
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="max-w-3xl space-y-4">
         <span class="chip">About</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">
             {{ $platformName }} is a place to learn by making.
         </h1>
         <p class="text-base leading-relaxed text-muted md:text-lg">
@@ -65,7 +65,7 @@ new class extends Component
     </div>
 
     <section class="mt-10 max-w-3xl space-y-4">
-        <h2 class="text-2xl font-bold tracking-tight">How the pieces fit</h2>
+        <h2 class="text-2xl font-bold tracking-[-0.01em]">How the pieces fit</h2>
         <dl class="grid gap-3 sm:grid-cols-2">
             <div class="rounded-control border border-line bg-canvas p-4">
                 <dt class="font-semibold">Build</dt>

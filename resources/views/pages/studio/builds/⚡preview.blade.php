@@ -37,7 +37,7 @@ new class extends Component
     <header class="mt-6 grid gap-6 md:grid-cols-[1.2fr_1fr] md:items-center">
         <div class="space-y-3">
             <p class="text-xs font-semibold uppercase tracking-wide text-subtle">{{ $build->topic?->name }}</p>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">{{ $build->title }}</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">{{ $build->title }}</h1>
             <p class="text-muted">{{ $build->summary }}</p>
 
             <div class="flex flex-wrap items-center gap-2 text-sm text-muted">

@@ -157,7 +157,7 @@ new class extends Component
 <div class="mx-auto max-w-[760px] px-4 py-10 md:px-6 md:py-16">
     <div class="space-y-2">
         <span class="chip">Studio</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">New Build</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">New Build</h1>
         <p class="text-muted">Start with the basics. You can add Steps and blocks in the builder.</p>
     </div>
 
@@ -234,7 +234,7 @@ new class extends Component
                 </p>
             </div>
             @if ($this->aiRemaining !== null)
-                <span class="text-xs text-muted">{{ $this->aiRemaining }} of {{ app(AiQuota::class)->limit(AiGenerationKind::PublisherDraft) }} assists left today</span>
+                <span class="text-xs text-muted tabular-nums">{{ $this->aiRemaining }} of {{ app(AiQuota::class)->limit(AiGenerationKind::PublisherDraft) }} assists left today</span>
             @endif
         </div>
 

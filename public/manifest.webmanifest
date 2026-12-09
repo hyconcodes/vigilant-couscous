@@ -1,7 +1,7 @@
 {
-  "name": "Praxmind",
-  "short_name": "Praxmind",
-  "description": "Learn tech by building real things.",
+  "name": "Praxcamp",
+  "short_name": "Praxcamp",
+  "description": "Learn tech from zero. Small steps, real projects, a portfolio you can share.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

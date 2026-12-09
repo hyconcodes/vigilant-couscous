@@ -72,7 +72,7 @@ new class extends Component
     <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">Admin</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Mentor applications</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Mentor applications</h1>
             <p class="text-muted">Approving an application gives the learner publishing access.</p>
         </div>
 

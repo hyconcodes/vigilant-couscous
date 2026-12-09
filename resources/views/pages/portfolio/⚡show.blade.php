@@ -15,12 +15,12 @@ new class extends Component
         $this->user = $user->load('profile');
 
         $description = $this->user->profile?->headline
-            ?: 'Learner-documented Showcases by '.$this->user->name.' on Praxmind.';
+            ?: 'Learner-documented Showcases by '.$this->user->name.' on Praxcamp.';
 
         View::share([
-            'pageTitle' => $this->user->name.' (@'.$this->user->username.') — Praxmind',
+            'pageTitle' => $this->user->name.' (@'.$this->user->username.'): Praxcamp',
             'pageDescription' => Str::limit($description, 160),
-            'ogTitle' => $this->user->name.' on Praxmind',
+            'ogTitle' => $this->user->name.' on Praxcamp',
             'ogDescription' => Str::limit($description, 160),
         ]);
     }
@@ -57,7 +57,7 @@ new class extends Component
 
             <div class="space-y-1">
                 <span class="chip">Portfolio</span>
-                <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">{{ $user->name }}</h1>
+                <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">{{ $user->name }}</h1>
                 <p class="text-sm font-medium text-muted">&#64;{{ $user->username }}</p>
                 @if ($this->profile?->headline)
                     <p class="max-w-2xl text-base text-fg">{{ $this->profile->headline }}</p>
@@ -96,7 +96,7 @@ new class extends Component
         <div class="flex items-end justify-between gap-3">
             <div>
                 <h2 class="text-xl font-bold">Showcases</h2>
-                <p class="text-sm text-muted">
+                <p class="text-sm text-muted tabular-nums">
                     {{ $this->showcases->count() }} {{ Str::plural('Showcase', $this->showcases->count()) }}
                 </p>
             </div>

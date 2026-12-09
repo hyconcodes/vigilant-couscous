@@ -152,7 +152,7 @@ new class extends Component
         <div class="card mt-6 p-5 md:p-7">
             <div wire:key="quiz-step-{{ $step }}">
             @if ($step === 0)
-                <h1 class="text-2xl font-bold tracking-tight">What do you want to do?</h1>
+                <h1 class="text-2xl font-bold tracking-[-0.01em]">What do you want to do?</h1>
                 <p class="mt-1 text-sm text-muted">We will use this to point you at a starting Path.</p>
 
                 <div class="mt-5 grid gap-2">
@@ -165,7 +165,7 @@ new class extends Component
                 </div>
                 @error('goal') <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
             @elseif ($step === 1)
-                <h1 class="text-2xl font-bold tracking-tight">Where are you starting?</h1>
+                <h1 class="text-2xl font-bold tracking-[-0.01em]">Where are you starting?</h1>
                 <p class="mt-1 text-sm text-muted">Honesty helps. You can change this later.</p>
 
                 <div class="mt-5 grid gap-2">
@@ -178,7 +178,7 @@ new class extends Component
                 </div>
                 @error('level') <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
             @elseif ($step === 2)
-                <h1 class="text-2xl font-bold tracking-tight">What interests you?</h1>
+                <h1 class="text-2xl font-bold tracking-[-0.01em]">What interests you?</h1>
                 <p class="mt-1 text-sm text-muted">Pick up to three topics.</p>
 
                 <div class="mt-5 flex flex-wrap gap-2">
@@ -191,7 +191,7 @@ new class extends Component
                 </div>
                 @error('topics') <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
             @elseif ($step === 3)
-                <h1 class="text-2xl font-bold tracking-tight">How much time each week?</h1>
+                <h1 class="text-2xl font-bold tracking-[-0.01em]">How much time each week?</h1>
                 <p class="mt-1 text-sm text-muted">Small, steady sessions beat one long weekend.</p>
 
                 <div class="mt-5 grid gap-2">
@@ -204,8 +204,8 @@ new class extends Component
                 </div>
                 @error('weeklyTime') <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
             @else
-                <h1 class="text-2xl font-bold tracking-tight">What will you learn on?</h1>
-                <p class="mt-1 text-sm text-muted">Praxmind works on phones and laptops.</p>
+                <h1 class="text-2xl font-bold tracking-[-0.01em]">What will you learn on?</h1>
+                <p class="mt-1 text-sm text-muted">Praxcamp works on phones and laptops.</p>
 
                 <div class="mt-5 grid gap-2">
                     @foreach (['phone' => 'Mostly my phone', 'laptop' => 'Mostly a laptop', 'both' => 'Both'] as $value => $label)
@@ -239,7 +239,7 @@ new class extends Component
     @else
         <div class="space-y-2">
             <span class="chip">Your starting point</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Your Path is ready.</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Your Path is ready.</h1>
             <p class="max-w-2xl text-muted">Start with the main recommendation, or take a look at the alternatives.</p>
         </div>
 

@@ -83,7 +83,7 @@ new class extends Component
     @endif
 
     <article class="card mt-5 p-5 md:p-6">
-        <h1 class="text-[26px] font-bold leading-[1.2] tracking-tight">{{ $thread->title }}</h1>
+        <h1 class="text-[26px] font-bold leading-[1.2] tracking-[-0.01em]">{{ $thread->title }}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
             <span class="flex items-center gap-2">
                 <x-ui.avatar :user="$thread->user" size="size-7" />

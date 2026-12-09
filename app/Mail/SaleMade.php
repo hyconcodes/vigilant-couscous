@@ -25,7 +25,7 @@ class SaleMade extends Mailable
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), app(PlatformSettings::class)->name()),
-            subject: 'You made a sale on Praxmind',
+            subject: 'You made a sale on Praxcamp',
         );
     }
 

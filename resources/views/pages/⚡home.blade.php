@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\PlatformSettings;
+use Illuminate\Support\Facades\View;
 use Livewire\Component;
 
 new class extends Component
@@ -23,6 +24,13 @@ new class extends Component
         $this->logoUrl = $platform->logoUrl();
         $this->assistantName = $platform->assistantName();
         $this->assistantAvatar = $platform->assistantAvatarUrl();
+
+        View::share([
+            'pageTitle' => 'Praxcamp: Learn Tech from Zero',
+            'pageDescription' => 'Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
+            'ogTitle' => 'Praxcamp: Learn Tech from Zero',
+            'ogDescription' => 'Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
+        ]);
     }
 };
 ?>
@@ -33,13 +41,14 @@ new class extends Component
             <div class="space-y-6">
                 <span class="chip">Project-based learning</span>
 
-                <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">
-                    Learn tech by building real things.
+                <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">
+                    Learn tech from zero.
                 </h1>
 
                 <p class="max-w-xl text-base leading-relaxed text-muted md:text-lg">
-                    {{ $platformName }} breaks every topic into small, doable Steps. You build something real,
-                    record what you did, and publish it to a Portfolio you can share.
+                    Small steps, real projects, a portfolio you can share. {{ $platformName }} breaks every topic
+                    into small, doable Steps. You build something real, record what you did, and publish it as a
+                    Showcase.
                 </p>
 
                 <div class="flex flex-col gap-3 sm:flex-row">
@@ -93,7 +102,7 @@ new class extends Component
 
     <section id="how" class="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
         <div class="max-w-2xl space-y-3">
-            <h2 class="text-2xl font-bold tracking-tight md:text-3xl">One small step at a time</h2>
+            <h2 class="text-2xl font-bold tracking-[-0.01em] md:text-3xl">One small step at a time</h2>
             <p class="text-muted">
                 A Step takes about 5–10 minutes and ends with something you did or wrote. No giant lessons,
                 no passive video marathons.
@@ -129,7 +138,7 @@ new class extends Component
             <div class="grid gap-8 p-6 md:grid-cols-[1.1fr_1fr] md:items-center md:p-10">
                 <div class="space-y-4">
                     <span class="chip">Ask {{ $assistantName }}</span>
-                    <h2 class="text-2xl font-bold tracking-tight md:text-3xl">
+                    <h2 class="text-2xl font-bold tracking-[-0.01em] md:text-3xl">
                         Stuck mid-Step? Highlight it. Ask {{ $assistantName }}.
                     </h2>
                     <p class="max-w-xl text-muted">
@@ -195,7 +204,7 @@ new class extends Component
 
     <section class="border-y border-line bg-canvas">
         <div class="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
-            <h2 class="text-2xl font-bold tracking-tight md:text-3xl">Topics you can start from zero</h2>
+            <h2 class="text-2xl font-bold tracking-[-0.01em] md:text-3xl">Topics you can start from zero</h2>
             <ul class="mt-6 flex flex-wrap gap-2">
                 @foreach (['Web development', 'App development', 'Data', 'Marketing', 'Cybersecurity', 'Software', 'Hardware', 'AI'] as $topic)
                     <li class="chip">{{ $topic }}</li>
@@ -228,7 +237,7 @@ new class extends Component
     <section class="mx-auto max-w-[1200px] px-4 pb-16 md:px-6 md:pb-24">
         <div class="wash flex flex-col gap-4 rounded-card border border-line p-6 md:flex-row md:items-center md:justify-between md:p-10">
             <div>
-                <h2 class="text-2xl font-bold tracking-tight">Start with one Build.</h2>
+                <h2 class="text-2xl font-bold tracking-[-0.01em]">Start with one Build.</h2>
                 <p class="mt-1 text-muted">Choose a topic, finish the first Step, and see how far you get.</p>
             </div>
             <x-ui.button href="{{ auth()->check() ? route('me') : route('register') }}" class="md:w-auto">

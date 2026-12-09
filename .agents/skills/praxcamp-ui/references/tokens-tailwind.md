@@ -145,7 +145,36 @@ Copy `assets/app-ui.css`. It contains:
 - `bg-canvas/95`, `bg-scrim`, opacity modifiers and `shadow-soft` work because the mapped values are runtime CSS variables.
 - Add themed tokens in three steps: define `--name` in `:root`, override it in `.dark`, then map `--color-name: var(--name)` in `@theme inline`.
 
-Fonts: Space Grotesk (UI) and JetBrains Mono (code), self-hosted through Vite (`laravel-vite-plugin/fonts` Bunny provider). Keep the fallback stack.
+### Fonts
+
+UI and headings: **Bricolage Grotesque**, self-hosted. Code: **JetBrains Mono**. Final stack:
+
+```css
+--font-sans: "Bricolage Grotesque", "Bricolage Grotesque Fallback", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+--font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+```
+
+`resources/css/fonts.css` owns the `@font-face` blocks and is imported from `resources/css/app.css` immediately after `@import "tailwindcss";`. The font files live in `resources/fonts/bricolage-grotesque/` with the OFL license.
+
+- Three **opsz** faces are required: latin (`bricolage-grotesque-latin-opsz-normal.woff2`), latin-ext (₦ Naira sign U+20A6 lives only here) and vietnamese (Yoruba/Igbo ẹ ọ ị ụ and capitals live only here). Each `@font-face` uses `font-weight: 200 800`, `font-display: swap`, `format("woff2-variations")` and the exact `unicode-range` from the package's `opsz.css`.
+- Fallback face, computed from Bricolage metrics against Arial:
+
+```css
+@font-face {
+  font-family: "Bricolage Grotesque Fallback";
+  src: local("Arial");
+  size-adjust: 105.43%;
+  ascent-override: 88.21%;
+  descent-override: 25.61%;
+  line-gap-override: 0%;
+}
+```
+
+- `html { font-family: var(--font-sans); font-optical-sizing: auto; }`. The optical-size axis tightens large text automatically: start display letter-spacing at `0`, never below `-0.01em`.
+- Weights: 400/500/600 for UI text, 700-800 for display and titles. Never 200-300 for text.
+- All prices, wallet amounts, ledger columns, counters, timers and "Step 3 of 8" numbers use `tabular-nums` (`font-variant-numeric: tabular-nums`). Digits are proportional by default.
+- Missing glyphs: no precomposed ṣ (U+1E63), ṅ (U+1E45), arrows ← → or ✓. They fall back to the system font. Do not use them as UI icons; use inline SVG.
+- Preload only the latin file in the main layout with `Vite::asset(...)`. Never hardcode a hashed filename. No Google Fonts, Bunny CDN, `preconnect` or CDN stylesheet at runtime. Emails keep a web-safe stack.
 
 ## 4. Tailwind v3 note
 
@@ -206,7 +235,7 @@ Nothing below 12px. Use classes wrapped in components; arbitrary `text-[30px]` i
 
 Modes are `light`, `dark`, `system`; default is `system`. Dark mode is the class `dark` on `<html>` plus `color-scheme: dark`.
 
-- **Anti-flash:** include `resources/views/partials/theme-head.blade.php` as the **first** thing inside `<head>` of every layout, before styles or content. It reads the server value first, then `localStorage['praxmind-theme']`, applies the class and updates `<meta name="theme-color">` (`#0E1020` dark, `#FFFFFF` light).
+- **Anti-flash:** include `resources/views/partials/theme-head.blade.php` as the **first** thing inside `<head>` of every layout, before styles or content. It reads the server value first, then `localStorage['praxcamp-theme']`, applies the class and updates `<meta name="theme-color">` (`#0E1020` dark, `#FFFFFF` light).
 - **Alpine store:** `resources/js/theme.js` registers `Alpine.store('theme', { mode, dark, set(mode) })`. Livewire already bundles Alpine; never import Alpine again. `set()` updates the DOM, `color-scheme`, `theme-color`, `localStorage` and animates via `html.theme-transition`.
 - **Persistence:** guests use `localStorage` only. Logged-in users store `profiles.theme` (enum `ThemePreference`) through the `UpdateThemePreference` action from a Livewire method; the server value wins on page load and is mirrored into `localStorage`. Validate light/dark/system and reject anything else.
 - **Switcher:** `x-theme-switcher` is a segmented control (Light / Dark / System) with icons and text labels, `role="radiogroup"`, 44px options, current option visible, default System. It appears in Settings > Appearance and as a quick row in the avatar menu.

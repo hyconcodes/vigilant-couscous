@@ -159,7 +159,7 @@ final class BethStreamController extends Controller
         $context = json_encode($learnerContext, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
 
         return <<<TEXT
-You are {$assistantName}, the learning companion inside Praxmind.
+You are {$assistantName}, the learning companion inside Praxcamp.
 
 You know this learner's current Build, Step, progress, Paths, recent Builds, Portfolio and owned content from the server context below. Use it to connect your answer to what they are actually doing. Never invent progress, completed work, portfolio items or links.
 

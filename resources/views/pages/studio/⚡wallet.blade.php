@@ -150,7 +150,7 @@ new class extends Component
     <div class="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
         <div class="space-y-2">
             <span class="chip">Studio</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Wallet</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Wallet</h1>
             <p class="max-w-2xl text-muted">Sales credit your wallet minus commission. Withdrawals are reviewed by an admin.</p>
         </div>
         <x-ui.button href="{{ route('studio.dashboard') }}" wire:navigate variant="secondary" class="w-auto">Back to Studio</x-ui.button>
@@ -235,7 +235,7 @@ new class extends Component
                     <div class="rounded-control border border-line p-4">
                         <div class="flex items-center justify-between gap-2">
                             <span class="font-semibold">{{ $currency->value }}</span>
-                            <span class="text-sm text-muted">{{ $wallet->formattedAvailable() }} available</span>
+                            <span class="text-sm text-muted tabular-nums">{{ $wallet->formattedAvailable() }} available</span>
                         </div>
 
                         @if ($minimum === null)
@@ -275,7 +275,7 @@ new class extends Component
                 @foreach ($this->withdrawals as $withdrawal)
                     <div class="flex flex-wrap items-center justify-between gap-3 p-4">
                         <div>
-                            <p class="font-semibold">{{ $withdrawal->formattedAmount() }}</p>
+                            <p class="font-semibold tabular-nums">{{ $withdrawal->formattedAmount() }}</p>
                             <p class="text-xs text-muted">{{ $withdrawal->created_at?->format('j M Y, H:i') }}</p>
                             @if ($withdrawal->note)
                                 <p class="mt-1 text-xs text-muted">{{ $withdrawal->note }}</p>

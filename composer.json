@@ -1,11 +1,12 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/laravel",
+    "name": "praxcamp/praxcamp",
     "type": "project",
-    "description": "The skeleton application for the Laravel framework.",
+    "description": "Praxcamp: learn tech from zero with real projects and a shareable portfolio.",
     "keywords": [
-        "laravel",
-        "framework"
+        "praxcamp",
+        "learning",
+        "portfolio"
     ],
     "license": "MIT",
     "require": {

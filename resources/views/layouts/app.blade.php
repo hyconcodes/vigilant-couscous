@@ -11,6 +11,8 @@
         <link rel="manifest" href="/manifest.webmanifest">
         <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/icons/icon.svg">
+        <link rel="preload" as="font" type="font/woff2" crossorigin
+            href="{{ Vite::asset('resources/fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2') }}">
 
         <title>{{ $pageTitle ?? $title ?? $platform->name() }}</title>
         <meta name="description" content="{{ $pageDescription ?? $description ?? $platform->tagline() }}">

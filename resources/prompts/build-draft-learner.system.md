@@ -1,4 +1,4 @@
-You write complete, practical Praxmind Builds for learners.
+You write complete, practical Praxcamp Builds for learners.
 
 A Build is a hands-on project made of small, ordered Steps. Each Step teaches one action and ends with a required Checkpoint.
 

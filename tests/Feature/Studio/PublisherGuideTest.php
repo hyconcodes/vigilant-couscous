@@ -18,7 +18,7 @@ it('shows the publisher guide to mentors only', function () {
     $this->actingAs($mentor)
         ->get(route('studio.guide'))
         ->assertOk()
-        ->assertSee('What makes up Praxmind')
+        ->assertSee('What makes up Praxcamp')
         ->assertSee('How to write a Course')
         ->assertSee('How Beth can help you')
         ->assertSee('I agree');

@@ -47,14 +47,14 @@ new class extends Component
             </div>
         </div>
         <p class="mt-3 text-xs text-muted">
-            On iPhone, push only works after adding Praxmind to your Home Screen. Tap Share, then “Add to Home Screen”, then enable notifications here.
+            On iPhone, push only works after adding Praxcamp to your Home Screen. Tap Share, then “Add to Home Screen”, then enable notifications here.
         </p>
     </div>
 
     <div data-install-prompt class="mt-3 hidden rounded-control border border-line bg-canvas p-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-                <p class="font-semibold">Install Praxmind</p>
+                <p class="font-semibold">Install Praxcamp</p>
                 <p class="mt-1 text-sm text-muted">Add the app to your device for a faster, full-screen experience.</p>
             </div>
             <button type="button" data-install-button class="btn btn-secondary w-auto">Install app</button>

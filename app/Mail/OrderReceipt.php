@@ -21,7 +21,7 @@ class OrderReceipt extends Mailable
     {
         return new Envelope(
             from: new Address(config('mail.from.address'), app(PlatformSettings::class)->name()),
-            subject: 'Your Praxmind receipt #'.$this->order->id,
+            subject: 'Your Praxcamp receipt #'.$this->order->id,
         );
     }
 

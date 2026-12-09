@@ -26,7 +26,7 @@ new class extends Component
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="space-y-2">
         <span class="chip">Admin</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Audit log</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Audit log</h1>
         <p class="text-muted">Admin actions are recorded here. Entries are read-only.</p>
     </div>
 

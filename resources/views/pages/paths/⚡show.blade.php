@@ -39,7 +39,7 @@ new class extends Component
                 <x-ui.status-badge :status="$path->status" />
             </div>
 
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">{{ $path->title }}</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">{{ $path->title }}</h1>
             <p class="text-base leading-relaxed text-muted md:text-lg">{{ $path->summary }}</p>
 
             <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg">
@@ -61,7 +61,7 @@ new class extends Component
                         <div class="progress flex-1" role="progressbar" aria-label="Path progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progress['percent'] }}">
                             <span style="width: {{ $progress['percent'] }}%"></span>
                         </div>
-                        <span class="shrink-0 text-xs text-muted">{{ $progress['done'] }} of {{ $progress['total'] }} done</span>
+                        <span class="shrink-0 text-xs text-muted tabular-nums">{{ $progress['done'] }} of {{ $progress['total'] }} done</span>
                     </div>
                 </div>
             @endauth

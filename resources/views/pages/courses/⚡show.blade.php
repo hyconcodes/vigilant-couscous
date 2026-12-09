@@ -32,7 +32,7 @@ new class extends Component
                 <x-ui.status-badge :status="$course->status" />
             </div>
 
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight md:text-[40px]">{{ $course->title }}</h1>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">{{ $course->title }}</h1>
             <p class="text-base leading-relaxed text-muted md:text-lg">{{ $course->summary }}</p>
 
             <div class="flex flex-wrap items-center gap-3 text-sm text-muted">

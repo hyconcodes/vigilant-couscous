@@ -133,7 +133,7 @@ it('ships the PWA manifest and service worker', function () {
 
     $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
 
-    expect($manifest['name'])->toBe('Praxmind')
+    expect($manifest['name'])->toBe('Praxcamp')
         ->and($manifest['display'])->toBe('standalone')
         ->and($manifest['icons'])->not->toBeEmpty();
 });

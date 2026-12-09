@@ -365,7 +365,7 @@ new class extends Component
                 <span class="chip">Showcase</span>
                 <x-ui.badge :tone="$status === 'published' ? 'free' : 'locked'">{{ ucfirst($status) }}</x-ui.badge>
             </div>
-            <h1 class="mt-1 text-2xl font-bold tracking-tight">Your Showcase</h1>
+            <h1 class="mt-1 text-2xl font-bold tracking-[-0.01em]">Your Showcase</h1>
             <p class="mt-1 text-sm text-muted">Learner-documented. You write every word; evidence is yours.</p>
         </div>
 

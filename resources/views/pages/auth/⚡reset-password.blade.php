@@ -62,7 +62,7 @@ new class extends Component
 
 <div class="mx-auto flex max-w-md flex-col justify-center px-4 py-12 md:py-20">
     <div class="space-y-2">
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-tight">Choose a new password</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Choose a new password</h1>
         <p class="text-muted">Use at least 8 characters.</p>
     </div>
 
