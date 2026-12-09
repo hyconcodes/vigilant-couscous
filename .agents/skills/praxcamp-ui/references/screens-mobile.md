@@ -50,7 +50,7 @@ States: new user without enrollment shows the quiz result or a `Take the 1-minut
 
 ## 4. Explore
 
-Sticky search field under the header, horizontal filter chips (Topic, Level, Free/Paid, Duration) each opening a **Filters sheet**; result count; compact rows by default, 2-column cards from 600px; infinite scroll. Free/Paid segmented quick filter at the top of the chips. Empty: "Nothing matches. Try fewer filters." + `Clear filters`.
+Content first: page title, compact search, topic chips and level chips are visible immediately, then the featured hero (published Zero Path, else newest free Build) and topic sections with 3 cards each. Advanced filters (Type, Price, Duration, Mentor, Sort) live in a **Filters sheet**; they never block the initial content. `View all` on a section switches to a filtered Results grid. Search or any active filter shows Results instead of the hero/sections. Empty: "No results" + `Clear filters`; no published content: "Nothing is published yet". Cards use `x-ui.content-card`.
 
 ## 5. Path detail
 

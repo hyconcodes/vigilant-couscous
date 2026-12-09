@@ -17,7 +17,7 @@ Shell and global rules · 1-2 Landing, auth, quiz · 3 Home · 4 Explore · 5-8 
 - **Sidebar (learner):** logo · Home · Explore · My learning · Portfolio · Community · divider · `Generate a Build` · Notifications · Settings · user card at the bottom with role switch. **Studio sidebar:** Dashboard · Content · Earnings · Q&A · Settings. **Admin sidebar:** Applications · Content · Reports · Withdrawals · Users · Settings · AI usage.
 - **Top bar:** global search (`/` focuses it), bell, wallet pill (mentors), avatar menu (includes the quick Light / Dark / System theme row). Page title lives in the content area, not the top bar.
 - **Grids:** 2 columns at tablet, 3 at 1024, 4 at 1280 for cards; gap 20px. Use the vertical Course card, not the compact row (compact rows are for dense lists and the Studio).
-- **Sheets become modals** (480px, centered). Filters become an inline left filter panel on Explore (>= 1024).
+- **Sheets become modals** (480px, centered). Explore filters use the same modal, not a permanent left panel, so content stays first.
 - Buttons are auto width (44px tall) and right-aligned in forms and modals; the primary action is the right-most button.
 - Hover and focus states exist on every interactive element; hover never carries information that focus or tap doesn't.
 
@@ -33,7 +33,7 @@ Two columns at >= 1024: main (about 2/3) with Continue card (horizontal: cover l
 
 ## 4 Explore
 
-Left **filter panel** (240px): Topic list, Level, Free/Paid, Duration, Mentor search, `Clear`; results grid 3-up (4-up at >= 1280) with a sort select (Relevance, Newest, Popular). Search results highlight the match; active filters appear as removable chips above the grid.
+Content first: title and compact search share the header row, topic/level chips sit below, then the featured hero (published Zero Path, else newest free Build) and topic sections with 3 cards each. Advanced filters (Type, Price, Duration, Mentor, Sort) open in a centered **Filters modal**; never a blocking form above the content. `View all` switches to a filtered Results grid. Active filters are removable chips; search/filters replace the hero with Results. Cards use `x-ui.content-card`; 4-up Results grid at >= 1280.
 
 ## 5-8 Path, Course, Playlist, Build
 

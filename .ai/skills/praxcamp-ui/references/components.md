@@ -102,6 +102,9 @@ All cards: `.card`, whole card is one link (`wire:navigate`), min tap height 44p
 | **Path card** | title, goal line, mini step rail with up to 4 phases, total items, overall progress |
 | **Playlist card** | cover with a second offset layer behind it to hint a collection, item count, curator |
 | **Showcase card** | cover (screenshot or gradient), title, author avatar+name, date, `Learner-documented` badge, up to 3 skill chips |
+| **Explore content card** | `x-ui.content-card`: 16:9 cover, level badge top-left, access badge top-right, duration bottom-right, type/topic eyebrow, title, summary, mentor avatar+name. Use 3 per topic section. |
+
+`x-ui.cover` supports `fill` + `label` props for hero backgrounds: `fill` makes it an absolute full-bleed image/gradient, `label=false` hides the topic label. Hero overlays use `from-code` gradients and `text-code-fg`.
 
 Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4`. On phones, prefer the compact row inside long lists. Infinite scroll: `<div wire:intersect="loadMore" class="h-px"></div>` plus 3 skeleton cards while loading.
 

@@ -73,7 +73,7 @@ A mentor is a learner with extra rights; one account, role `learner|mentor|super
 - **Onboarding quiz** (5-7 short questions: goal, current level, topics of interest, weekly time, device/tools): recommends 1 main Path and 2 alternatives. Skippable; retakeable from settings. A learner who answers **never coded** gets the **Zero Path** first, labelled **Start here**.
 - A Path has phases; each phase lists items with a short "why this next" line. Progress rolls up from Builds to Courses to Paths.
 - A Playlist is ordered, has a cover and description, and may be created by any approved mentor or the superadmin.
-- Discovery: Explore with search and filters (topic, level, free/paid, mentor, duration).
+- Discovery: Explore is content-first. Search, topic/level chips, a featured hero (published Zero Path, else newest free Build) and topic sections show before any advanced filter. Type, price, duration, mentor and sort live in a Filters sheet.
 
 ### 5.3 AI generation (both learners and publishers)
 See section 8 for rules. Summary:

@@ -17,6 +17,67 @@ it('shows published discovery content and hides drafts', function () {
         ->assertDontSee($draft->title);
 });
 
+it('shows content immediately with topic sections instead of a blocking form', function () {
+    $topic = Topic::factory()->create(['name' => 'Web development']);
+    $build = Build::factory()->published()->create([
+        'title' => 'A Published Starter Build',
+        'topic_id' => $topic->id,
+    ]);
+
+    $this->get(route('explore'))
+        ->assertOk()
+        ->assertSee($build->title)
+        ->assertSee('Start with Web development')
+        ->assertSee('View all');
+});
+
+it('features the published Zero Path over a newer Build', function () {
+    $topic = Topic::factory()->create(['name' => 'Web development']);
+    $zero = Path::factory()->published()->create([
+        'slug' => Path::ZERO_SLUG,
+        'title' => 'Zero Path',
+        'topic_id' => $topic->id,
+    ]);
+    Build::factory()->published()->create([
+        'title' => 'Newer Free Build',
+        'topic_id' => $topic->id,
+    ]);
+
+    $this->get(route('explore'))
+        ->assertOk()
+        ->assertSeeInOrder(['Start here', $zero->title])
+        ->assertSee('Zero Path');
+});
+
+it('falls back to the newest free Build when there is no Zero Path', function () {
+    $topic = Topic::factory()->create(['name' => 'Web development']);
+    Build::factory()->paid()->published()->create([
+        'title' => 'Paid Build',
+        'topic_id' => $topic->id,
+        'published_at' => now()->subDay(),
+    ]);
+    $free = Build::factory()->published()->create([
+        'title' => 'Newest Free Build',
+        'topic_id' => $topic->id,
+    ]);
+
+    $this->get(route('explore'))
+        ->assertOk()
+        ->assertSeeInOrder(['Featured', $free->title]);
+});
+
+it('opens the advanced filters without hiding the content behind a block', function () {
+    Build::factory()->published()->create();
+
+    Livewire::test('pages::explore.index')
+        ->assertSet('showFilters', false)
+        ->call('toggleFilters')
+        ->assertSet('showFilters', true)
+        ->assertSee('Show results')
+        ->call('toggleFilters')
+        ->assertSet('showFilters', false);
+});
+
 it('filters explore results by type', function () {
     $build = Build::factory()->published()->create();
     $course = Course::factory()->published()->create();
