@@ -149,6 +149,14 @@ it('shows a published path and hides a draft', function () {
     $this->get(route('paths.show', $draft))->assertNotFound();
 });
 
+it('shows Start here only on the Zero Path', function () {
+    $zero = Path::factory()->published()->create(['slug' => Path::ZERO_SLUG]);
+    $normal = Path::factory()->published()->create();
+
+    $this->get(route('paths.show', $zero))->assertOk()->assertSee('Start here');
+    $this->get(route('paths.show', $normal))->assertOk()->assertDontSee('Start here');
+});
+
 it('reports path progress and the next item', function () {
     $path = Path::factory()->create();
     $phase = PathPhase::factory()->for($path)->create();

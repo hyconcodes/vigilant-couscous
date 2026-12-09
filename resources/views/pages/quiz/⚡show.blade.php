@@ -172,7 +172,7 @@ new class extends Component
                     @foreach (Level::cases() as $option)
                         <label @class(['flex cursor-pointer items-center gap-3 rounded-control border p-4', 'border-brand-fg bg-brand-50' => $level === $option->value, 'border-edge bg-canvas' => $level !== $option->value])>
                             <input type="radio" wire:model.live="level" value="{{ $option->value }}" class="size-4 text-brand-600 focus:ring-brand-600">
-                            <span class="font-medium">{{ $option->label() }}</span>
+                            <span class="font-medium">{{ $option->quizLabel() }}</span>
                         </label>
                     @endforeach
                 </div>
@@ -266,6 +266,9 @@ new class extends Component
                             <div class="space-y-3">
                                 <div class="flex flex-wrap items-center gap-2">
                                     <h2 class="text-lg font-bold">{{ $path->title }}</h2>
+                                    @if ($path->isZeroPath())
+                                        <x-ui.badge>Start here</x-ui.badge>
+                                    @endif
                                     <x-ui.access-badge :item="$path" />
                                 </div>
                                 <p class="text-sm text-muted">{{ $path->summary }}</p>

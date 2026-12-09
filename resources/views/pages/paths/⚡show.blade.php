@@ -48,7 +48,12 @@ new class extends Component
                 <x-ui.status-badge :status="$path->status" />
             </div>
 
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">{{ $path->title }}</h1>
+            <div class="flex flex-wrap items-center gap-2">
+                <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">{{ $path->title }}</h1>
+                @if ($path->isZeroPath())
+                    <x-ui.badge>Start here</x-ui.badge>
+                @endif
+            </div>
             <p class="text-base leading-relaxed text-muted md:text-lg">{{ $path->summary }}</p>
 
             <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg">

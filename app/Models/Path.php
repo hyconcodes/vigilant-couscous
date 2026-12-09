@@ -20,6 +20,8 @@ class Path extends Model
 {
     use HasFactory, HasPrices, SoftDeletes;
 
+    public const ZERO_SLUG = 'zero-path';
+
     /**
      * @return array<string, string>
      */
@@ -61,6 +63,11 @@ class Path extends Model
     public function isPublished(): bool
     {
         return $this->status === BuildStatus::Published;
+    }
+
+    public function isZeroPath(): bool
+    {
+        return $this->slug === self::ZERO_SLUG;
     }
 
     public function isOwnedBy(User $user): bool

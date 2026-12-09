@@ -17,13 +17,25 @@ final class RecommendPaths
         $topicIds = array_map('intval', (array) ($answers['topics'] ?? []));
         $level = Level::tryFrom((string) ($answers['level'] ?? '')) ?? Level::Beginner;
 
-        return Path::query()
+        $recommendations = Path::query()
             ->published()
             ->with('topic')
             ->get()
             ->sortByDesc(fn (Path $path): int => $this->score($path, $topicIds, $level, (string) ($answers['goal'] ?? '')))
-            ->take(3)
             ->values();
+
+        if ($level === Level::Beginner) {
+            $zeroPath = $recommendations->first(fn (Path $path): bool => $path->isZeroPath());
+
+            if ($zeroPath) {
+                $recommendations = $recommendations
+                    ->reject(fn (Path $path): bool => $path->getKey() === $zeroPath->getKey())
+                    ->prepend($zeroPath)
+                    ->values();
+            }
+        }
+
+        return $recommendations->take(3)->values();
     }
 
     /**

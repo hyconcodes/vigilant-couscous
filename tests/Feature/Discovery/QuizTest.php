@@ -43,6 +43,121 @@ it('ranks published paths by topic, level and goal', function () {
     expect($recommendations->pluck('id')->all())->toBe([$matched->id, $other->id]);
 });
 
+it('puts the published Zero Path first for never-coded learners', function () {
+    $frontend = Topic::factory()->create(['name' => 'Frontend']);
+    $backend = Topic::factory()->create(['name' => 'Backend']);
+
+    $matched = Path::factory()->published()->create([
+        'topic_id' => $frontend->id,
+        'level' => Level::Beginner,
+        'title' => 'Build a portfolio project',
+        'summary' => 'Ship work you can show.',
+        'goal' => 'Build and ship a portfolio project.',
+    ]);
+
+    $zero = Path::factory()->published()->create([
+        'slug' => Path::ZERO_SLUG,
+        'topic_id' => $backend->id,
+        'level' => Level::Beginner,
+        'title' => 'Zero Path',
+        'summary' => 'Start from the very beginning.',
+        'goal' => 'Learn the basics.',
+    ]);
+
+    $recommendations = app(RecommendPaths::class)->handle([
+        'goal' => 'build_project',
+        'level' => Level::Beginner->value,
+        'topics' => [$frontend->id],
+    ]);
+
+    expect($recommendations->first()->is($zero))->toBeTrue()
+        ->and($recommendations->pluck('id')->all())->toContain($matched->id);
+});
+
+it('does not force the Zero Path for experienced learners', function () {
+    $topic = Topic::factory()->create(['name' => 'Frontend']);
+
+    $advanced = Path::factory()->published()->create([
+        'topic_id' => $topic->id,
+        'level' => Level::Advanced,
+        'title' => 'Advanced frontend systems',
+        'summary' => 'Build production frontend systems.',
+        'goal' => 'Build and ship professional projects.',
+    ]);
+
+    Path::factory()->published()->create([
+        'slug' => Path::ZERO_SLUG,
+        'topic_id' => $topic->id,
+        'level' => Level::Beginner,
+        'title' => 'Zero Path',
+        'summary' => 'Start from the very beginning.',
+        'goal' => 'Learn the basics.',
+    ]);
+
+    $recommendations = app(RecommendPaths::class)->handle([
+        'goal' => 'build_project',
+        'level' => Level::Advanced->value,
+        'topics' => [$topic->id],
+    ]);
+
+    expect($recommendations->first()->is($advanced))->toBeTrue();
+});
+
+it('ignores an unpublished Zero Path', function () {
+    $topic = Topic::factory()->create(['name' => 'Frontend']);
+
+    $draft = Path::factory()->create([
+        'slug' => Path::ZERO_SLUG,
+        'topic_id' => $topic->id,
+        'level' => Level::Beginner,
+        'title' => 'Zero Path',
+    ]);
+
+    $published = Path::factory()->published()->create([
+        'topic_id' => $topic->id,
+        'level' => Level::Beginner,
+        'title' => 'Published beginner Path',
+    ]);
+
+    $recommendations = app(RecommendPaths::class)->handle([
+        'goal' => 'build_project',
+        'level' => Level::Beginner->value,
+        'topics' => [$topic->id],
+    ]);
+
+    expect($recommendations->pluck('id')->all())
+        ->toContain($published->id)
+        ->not->toContain($draft->id);
+});
+
+it('shows never-coded labels and the Zero Path badge', function () {
+    $user = User::factory()->create();
+    $topic = Topic::factory()->create();
+    $zero = Path::factory()->published()->create([
+        'slug' => Path::ZERO_SLUG,
+        'topic_id' => $topic->id,
+        'level' => Level::Beginner,
+        'title' => 'Zero Path',
+    ]);
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::quiz.show')
+        ->set('goal', 'build_project')
+        ->call('next')
+        ->assertSee('Never coded')
+        ->assertSee('Dabbled a little')
+        ->assertSee('Some experience')
+        ->set('level', Level::Beginner->value)
+        ->set('topics', [$topic->id])
+        ->set('weeklyTime', '3_5')
+        ->set('device', 'laptop')
+        ->call('submit')
+        ->assertHasNoErrors()
+        ->assertSet('recommendationIds.0', $zero->id)
+        ->assertSee('Start here');
+});
+
 it('saves a quiz attempt and shows the main recommendation', function () {
     $user = User::factory()->create();
     $topic = Topic::factory()->create();
