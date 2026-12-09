@@ -27,7 +27,7 @@ function completedBuildFor(User $user): Build
 }
 
 it('redirects to the Build player until every Step is complete', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
 
     $this->actingAs($user);
@@ -37,7 +37,7 @@ it('redirects to the Build player until every Step is complete', function () {
 });
 
 it('opens a draft Showcase for a completed Build', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = completedBuildFor($user);
 
     $this->actingAs($user);
@@ -50,7 +50,7 @@ it('opens a draft Showcase for a completed Build', function () {
 });
 
 it('saves a draft with skills and evidence links', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = completedBuildFor($user);
 
     $this->actingAs($user);
@@ -77,7 +77,7 @@ it('saves a draft with skills and evidence links', function () {
 });
 
 it('requires an explicit visibility choice before publishing', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = completedBuildFor($user);
 
     $this->actingAs($user);
@@ -92,7 +92,7 @@ it('requires an explicit visibility choice before publishing', function () {
 });
 
 it('publishes a Showcase and redirects to its public page', function () {
-    $user = User::factory()->create(['username' => 'ada_builds']);
+    $user = User::factory()->subscribed()->create(['username' => 'ada_builds']);
     $build = completedBuildFor($user);
 
     $this->actingAs($user);
@@ -116,7 +116,7 @@ it('publishes a Showcase and redirects to its public page', function () {
 });
 
 it('rejects an invalid evidence link', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = completedBuildFor($user);
 
     $this->actingAs($user);
@@ -130,7 +130,7 @@ it('rejects an invalid evidence link', function () {
 it('uploads Showcase screenshots to R2', function () {
     Storage::fake('r2');
 
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = completedBuildFor($user);
 
     $this->actingAs($user);
@@ -146,7 +146,7 @@ it('uploads Showcase screenshots to R2', function () {
 });
 
 it('opens the Showcase editor after the final Step is marked done', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
     $checkpoint = collect($step->blocks)->firstWhere('type', 'checkpoint');

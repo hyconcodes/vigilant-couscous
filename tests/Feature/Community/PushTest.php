@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 it('stores and removes a push subscription', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $this->actingAs($user);
 
     $this->postJson(route('push.subscribe'), [
@@ -58,8 +58,8 @@ it('saves notification preferences from settings', function () {
 it('notifies a user when someone follows them', function () {
     Notification::fake();
 
-    $follower = User::factory()->create();
-    $following = User::factory()->create();
+    $follower = User::factory()->subscribed()->create();
+    $following = User::factory()->subscribed()->create();
 
     app(ToggleFollow::class)->handle($follower, $following);
 
@@ -73,8 +73,8 @@ it('notifies a user when someone follows them', function () {
 it('notifies the parent author when someone replies to a Step comment', function () {
     Notification::fake();
 
-    $owner = User::factory()->create();
-    $replier = User::factory()->create();
+    $owner = User::factory()->subscribed()->create();
+    $replier = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
 
@@ -104,7 +104,7 @@ it('notifies buyer and publisher on a paid order and respects opt out', function
     Mail::fake();
 
     $mentor = User::factory()->mentor()->withProfile()->create();
-    $buyer = User::factory()->create();
+    $buyer = User::factory()->subscribed()->create();
     $build = Build::factory()->for($mentor, 'owner')->published()->paid(1250000)->create();
 
     $mentor->profile->forceFill([

@@ -18,8 +18,8 @@ use App\Support\Community\CommunityFeed;
 use Livewire\Livewire;
 
 it('follows and unfollows another user', function () {
-    $follower = User::factory()->create();
-    $following = User::factory()->create();
+    $follower = User::factory()->subscribed()->create();
+    $following = User::factory()->subscribed()->create();
 
     $toggle = app(ToggleFollow::class);
 
@@ -32,15 +32,15 @@ it('follows and unfollows another user', function () {
 });
 
 it('prevents following yourself', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
 
     expect(fn () => app(ToggleFollow::class)->handle($user, $user))
         ->toThrow(InvalidArgumentException::class);
 });
 
 it('shows a follow button and updates the count', function () {
-    $viewer = User::factory()->create();
-    $following = User::factory()->create();
+    $viewer = User::factory()->subscribed()->create();
+    $following = User::factory()->subscribed()->create();
     $this->actingAs($viewer);
 
     Livewire::test('follow-button', ['user' => $following])
@@ -53,9 +53,9 @@ it('shows a follow button and updates the count', function () {
 });
 
 it('builds a feed from followed users and hides private activity', function () {
-    $viewer = User::factory()->create();
-    $followed = User::factory()->create();
-    $other = User::factory()->create();
+    $viewer = User::factory()->subscribed()->create();
+    $followed = User::factory()->subscribed()->create();
+    $other = User::factory()->subscribed()->create();
 
     app(ToggleFollow::class)->handle($viewer, $followed);
 
@@ -86,7 +86,7 @@ it('builds a feed from followed users and hides private activity', function () {
 });
 
 it('records activity when a build is completed', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
     $checkpoint = collect($step->blocks)->firstWhere('type', 'checkpoint');
@@ -101,7 +101,7 @@ it('records activity when a build is completed', function () {
 });
 
 it('records activity when a showcase is published', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
 

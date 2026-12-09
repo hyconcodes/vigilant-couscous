@@ -364,10 +364,10 @@ new class extends Component
         </section>
 
         <section class="card p-5 md:p-6">
-            <h2 class="text-lg font-bold">Money</h2>
+            <h2 class="text-lg font-bold">Legacy money settings</h2>
             <p class="mt-1 text-sm text-muted">
-                Values are stored as integer minor units (kobo/cents). Enter major units here. Leave a field blank
-                while the value is still open.
+                These values only affect historic per-item orders, wallets and withdrawals. New revenue comes from
+                subscription plans.
             </p>
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">

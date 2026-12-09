@@ -92,19 +92,6 @@ new class extends Component
             </div>
         </div>
 
-        <fieldset>
-            <legend class="text-sm font-medium text-fg">Access</legend>
-            <div class="mt-2 grid gap-2 sm:grid-cols-2">
-                @foreach (AccessType::cases() as $option)
-                    <label @class(['flex cursor-pointer items-center gap-2 rounded-control border p-3', 'border-brand-fg bg-brand-50' => $access === $option->value, 'border-edge bg-canvas' => $access !== $option->value])>
-                        <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="size-4 text-brand-600 focus:ring-brand-600">
-                        <span class="text-sm font-semibold">{{ $option->label() }}</span>
-                    </label>
-                @endforeach
-            </div>
-            @error('access') <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
-        </fieldset>
-
         <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save" class="w-auto">
             Create and open editor
         </x-ui.button>

@@ -31,8 +31,8 @@ final class EnsureGatewayProduct
         }
 
         $productId = $this->gateway->createProduct(
-            (string) $sellable->getAttribute('title'),
-            (string) $sellable->getAttribute('summary'),
+            (string) ($sellable->getAttribute('title') ?? $sellable->getAttribute('name')),
+            (string) ($sellable->getAttribute('summary') ?? $sellable->getAttribute('description') ?? ''),
             $currency,
             $amountMinor,
             [

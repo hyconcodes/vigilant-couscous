@@ -33,6 +33,8 @@ new class extends Component
 
         abort_unless($visible, 404);
 
+        abort_unless(auth()->check() && auth()->user()->canAccessContent($build), 403);
+
         $this->build = $build->load(['steps', 'topic', 'owner']);
 
         $accessible = $this->accessibleSteps();
@@ -161,7 +163,7 @@ new class extends Component
         $this->dispatch(
             'toast',
             type: 'success',
-            message: 'Free preview finished.',
+            message: 'Step done.',
         );
     }
 
@@ -222,7 +224,6 @@ new class extends Component
     $next = $index < $accessible->count() - 1 ? $accessible[$index + 1] : null;
     $currentCompleted = $this->isCompleted($current);
     $doneCount = count(array_intersect($this->completedStepIds, $accessible->pluck('id')->all()));
-    $previewOnly = $build->isPaid() && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin() || auth()->user()->hasEntitlement($build)));
 @endphp
 
 <div class="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
@@ -241,10 +242,6 @@ new class extends Component
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            @if ($previewOnly)
-                <x-ui.badge tone="free">Free preview</x-ui.badge>
-            @endif
-
             @auth
                 <span class="text-xs text-muted" aria-live="polite">
                     {{ $saveStatus === 'saving' ? 'Saving…' : ($saveStatus === 'saved' ? 'Saved' : 'Not saved') }}

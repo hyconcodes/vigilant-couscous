@@ -108,6 +108,24 @@ class User extends Authenticatable
         return $this->hasMany(Entitlement::class);
     }
 
+    public function subscriptions(): HasMany
+    {
+        return $this->hasMany(Subscription::class);
+    }
+
+    public function activeSubscription(): ?Subscription
+    {
+        return $this->subscriptions()
+            ->active()
+            ->latest('ends_at')
+            ->first();
+    }
+
+    public function hasActiveSubscription(): bool
+    {
+        return $this->isSuperadmin() || $this->activeSubscription() !== null;
+    }
+
     public function wallets(): HasMany
     {
         return $this->hasMany(Wallet::class);
@@ -174,6 +192,23 @@ class User extends Authenticatable
             ->where('sellable_type', $sellable->getMorphClass())
             ->where('sellable_id', $sellable->getKey())
             ->exists();
+    }
+
+    public function canAccessContent(Model $sellable): bool
+    {
+        if ($this->isSuperadmin()) {
+            return true;
+        }
+
+        if (method_exists($sellable, 'isOwnedBy') && $sellable->isOwnedBy($this)) {
+            return true;
+        }
+
+        if ($this->hasEntitlement($sellable)) {
+            return true;
+        }
+
+        return $this->activeSubscription() !== null;
     }
 
     public function hasRole(Role|string $role): bool

@@ -14,15 +14,14 @@ use App\Models\Price;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 
-it('limits paid steps to free previews without an entitlement', function () {
+it('keeps grandfathered entitlement access without a subscription', function () {
     $build = Build::factory()->published()->paid()->withSteps(2)->create();
     $build->steps()->first()->forceFill(['is_free_preview' => true])->save();
     $build->load('steps');
 
     $user = User::factory()->create();
 
-    expect($build->accessibleStepsFor($user)->pluck('id')->all())
-        ->toBe([$build->steps->first()->id]);
+    expect($build->accessibleStepsFor($user)->pluck('id')->all())->toBe([]);
 
     Entitlement::factory()->for($user)->create([
         'sellable_type' => Build::class,

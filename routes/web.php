@@ -20,6 +20,7 @@ Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');
 Route::livewire('/contact', 'pages::contact')->name('contact');
 Route::livewire('/explore', 'pages::explore.index')->name('explore');
+Route::livewire('/pricing', 'pages::pricing.index')->name('pricing');
 Route::livewire('/community', 'pages::community.index')->name('community.index');
 Route::livewire('/community/{space:slug}', 'pages::community.space')->name('community.space');
 Route::livewire('/community/{space:slug}/{thread:slug}', 'pages::community.thread')->name('community.thread');
@@ -65,13 +66,14 @@ Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio
     Route::livewire('/paths/create', 'pages::studio.paths.create')->name('paths.create');
     Route::livewire('/paths/{path:id}/edit', 'pages::studio.paths.edit')->name('paths.edit');
     Route::livewire('/guide', 'pages::studio.guide')->name('guide');
-    Route::livewire('/wallet', 'pages::studio.wallet')->name('wallet');
+    Route::redirect('/wallet', '/studio')->name('wallet');
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
+    Route::livewire('/plans', 'pages::admin.plans.index')->name('plans.index');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
     Route::livewire('/withdrawals', 'pages::admin.withdrawals.index')->name('withdrawals.index');
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');

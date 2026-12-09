@@ -19,7 +19,7 @@ function checkpointFor(Step $step): array
 }
 
 it('starts an enrollment at the first step', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->withSteps(2)->create();
 
     $enrollment = app(StartBuild::class)->handle($user, $build, $build->steps->first());
@@ -30,7 +30,7 @@ it('starts an enrollment at the first step', function () {
 });
 
 it('saves checkpoint responses without completing the step', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->withSteps()->create();
     $step = $build->steps->first();
     $checkpoint = checkpointFor($step);
@@ -44,7 +44,7 @@ it('saves checkpoint responses without completing the step', function () {
 });
 
 it('completes a step when required checkpoints are answered', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->withSteps()->create();
     $step = $build->steps->first();
     $checkpoint = checkpointFor($step);
@@ -59,7 +59,7 @@ it('completes a step when required checkpoints are answered', function () {
 });
 
 it('rejects completion when a required checkpoint is empty', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->withSteps()->create();
     $step = $build->steps->first();
 
@@ -71,7 +71,7 @@ it('rejects completion when a required checkpoint is empty', function () {
 });
 
 it('completes the enrollment when every step is done', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->withSteps(2)->create();
 
     foreach ($build->steps as $step) {
@@ -86,7 +86,7 @@ it('completes the enrollment when every step is done', function () {
 });
 
 it('autosaves and completes from the player', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps->first();
     $checkpoint = checkpointFor($step);
@@ -110,7 +110,7 @@ it('autosaves and completes from the player', function () {
 });
 
 it('shows a checkpoint error from the player when the answer is missing', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps()->create();
 
     $this->actingAs($user);
@@ -120,15 +120,12 @@ it('shows a checkpoint error from the player when the answer is missing', functi
         ->assertHasErrors('checkpoints');
 });
 
-it('redirects a guest who tries to mark a step done', function () {
+it('blocks a guest from opening the player to mark a step done', function () {
     $build = Build::factory()->published()->withSteps()->create();
     $step = $build->steps->first();
     $checkpoint = checkpointFor($step);
 
-    Livewire::test('pages::learn.show', ['build' => $build])
-        ->set('checkpointResponses.'.$checkpoint['id'], 'Answer')
-        ->call('markStepDone')
-        ->assertRedirect(route('login'));
+    $this->get(route('learn.show', $build))->assertForbidden();
 
     expect(StepProgress::query()->count())->toBe(0);
 });

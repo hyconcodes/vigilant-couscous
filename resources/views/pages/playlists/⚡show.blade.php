@@ -9,14 +9,14 @@ new class extends Component
 {
     public Playlist $playlist;
 
-    public bool $owns = false;
+    public bool $hasAccess = false;
 
     public function mount(Playlist $playlist): void
     {
         abort_unless($playlist->isVisibleTo(auth()->user()), 404);
 
-        $this->playlist = $playlist->load(['items.itemable.topic', 'items.itemable.owner', 'topic', 'owner', 'prices']);
-        $this->owns = auth()->check() && (auth()->user()->hasEntitlement($playlist) || $playlist->isOwnedBy(auth()->user()));
+        $this->playlist = $playlist->load(['items.itemable.topic', 'items.itemable.owner', 'topic', 'owner']);
+        $this->hasAccess = auth()->check() && auth()->user()->canAccessContent($playlist);
 
         PageMeta::share(
             $playlist->title.': Praxcamp',
@@ -59,24 +59,13 @@ new class extends Component
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 @php($first = $playlist->items->first()?->itemable)
                 @php($firstUrl = ContentLink::url($first))
-                @if ($playlist->isFree())
-                    @if ($firstUrl)
-                        <x-ui.button href="{{ $firstUrl }}" wire:navigate class="w-auto">
-                            Start with {{ ContentLink::typeLabel($first) }}
-                        </x-ui.button>
-                    @endif
-                @elseif ($owns)
-                    @if ($firstUrl)
-                        <x-ui.button href="{{ $firstUrl }}" wire:navigate class="w-auto">
-                            Continue with {{ ContentLink::typeLabel($first) }}
-                        </x-ui.button>
-                    @endif
-                @else
-                    <livewire:buy-button
-                        :sellable="$playlist"
-                        :continue-url="$firstUrl ?? ''"
-                        continue-label="Start this Playlist"
-                    />
+                @if ($hasAccess && $firstUrl)
+                    <x-ui.button href="{{ $firstUrl }}" wire:navigate class="w-auto">
+                        Start with {{ ContentLink::typeLabel($first) }}
+                    </x-ui.button>
+                @elseif (! $hasAccess)
+                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">Subscribe to start</x-ui.button>
+                    <p class="text-sm text-muted">One subscription unlocks this Playlist and every other published item.</p>
                 @endif
 
                 @auth
@@ -88,13 +77,6 @@ new class extends Component
                 @endauth
             </div>
 
-            @if ($playlist->isPaid() && $playlist->prices->isNotEmpty())
-                <div class="flex flex-wrap gap-2 pt-2">
-                    @foreach ($playlist->prices as $price)
-                        <span class="chip"><x-money :amount-minor="$price->amount_minor" :currency="$price->currency" /></span>
-                    @endforeach
-                </div>
-            @endif
         </div>
 
         <x-ui.cover :path="$playlist->cover_path" :topic="$playlist->topic" :alt="$playlist->title" />

@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Enums\Currency;
 use App\Enums\Role;
 use App\Models\Profile;
+use App\Models\Subscription;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -74,6 +75,13 @@ class UserFactory extends Factory
     {
         return $this->afterCreating(function (User $user): void {
             Profile::factory()->for($user)->create();
+        });
+    }
+
+    public function subscribed(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            Subscription::factory()->for($user)->create();
         });
     }
 }

@@ -884,46 +884,6 @@ new class extends Component
                         </select>
                     </div>
 
-                    <div>
-                        <span class="block text-sm font-medium text-fg">Access</span>
-                        <div class="mt-2 grid gap-2 sm:grid-cols-2">
-                            @foreach (AccessType::cases() as $option)
-                                <label @class(['flex cursor-pointer items-center gap-2 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $access === $option->value, 'border-edge bg-canvas' => $access !== $option->value])>
-                                    <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="size-4 text-brand-fg focus:ring-brand-600">
-                                    <span class="text-sm font-semibold">{{ $option->label() }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
-
-                    @if ($access === 'paid')
-                        <div class="rounded-control border border-line p-3">
-                            <p class="text-sm font-semibold">Prices</p>
-                            <p class="mt-1 text-xs text-muted">Major units. Stored as integer minor units.</p>
-
-                            <div class="mt-3 grid gap-3 sm:grid-cols-2">
-                                @foreach (Currency::cases() as $currency)
-                                    <div>
-                                        <label for="price_{{ $currency->value }}" class="block text-sm font-medium text-fg">
-                                            {{ $currency->value }} ({{ $currency->symbol() }})
-                                        </label>
-                                        <input
-                                            id="price_{{ $currency->value }}"
-                                            type="text"
-                                            inputmode="decimal"
-                                            wire:model.live.debounce.800ms="prices.{{ $currency->value }}"
-                                            class="field mt-1.5"
-                                            placeholder="{{ $currency === Currency::Ngn ? '12500' : '15.00' }}"
-                                        >
-                                    </div>
-                                @endforeach
-                            </div>
-
-                            @if ($priceError !== '')
-                                <p class="mt-2 text-xs font-medium text-danger-ink">{{ $priceError }}</p>
-                            @endif
-                        </div>
-                    @endif
                 </div>
             </section>
 
@@ -998,7 +958,7 @@ new class extends Component
                     <li class="flex items-start gap-2"><span class="mt-1 size-1.5 rounded-full bg-brand-600"></span> Title, summary, level and topic</li>
                     <li class="flex items-start gap-2"><span class="mt-1 size-1.5 rounded-full bg-brand-600"></span> At least one Step</li>
                     <li class="flex items-start gap-2"><span class="mt-1 size-1.5 rounded-full bg-brand-600"></span> Every Step ends with a required Checkpoint</li>
-                    <li class="flex items-start gap-2"><span class="mt-1 size-1.5 rounded-full bg-brand-600"></span> Paid Builds have a price</li>
+
                 </ul>
             </section>
 

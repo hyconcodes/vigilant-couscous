@@ -25,18 +25,13 @@ final class Schema
                 'name' => app(PlatformSettings::class)->name(),
                 'url' => rtrim((string) config('app.url'), '/'),
             ],
-            'isAccessibleForFree' => $item->isFree(),
+            'isAccessibleForFree' => false,
+            'isPartOf' => [
+                '@type' => 'Product',
+                'name' => app(PlatformSettings::class)->name().' subscription',
+                'url' => route('pricing'),
+            ],
         ];
-
-        if ($item->isPaid() && ($price = $item->priceFor())) {
-            $schema['offers'] = [
-                '@type' => 'Offer',
-                'price' => number_format($price->amount_minor / 100, 2, '.', ''),
-                'priceCurrency' => $price->currency->value,
-                'availability' => 'https://schema.org/InStock',
-                'url' => $url,
-            ];
-        }
 
         if ($item->coverUrl()) {
             $schema['image'] = $item->coverUrl();

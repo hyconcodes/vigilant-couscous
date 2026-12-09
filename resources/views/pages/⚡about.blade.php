@@ -62,10 +62,10 @@ new class extends Component
         </section>
 
         <section class="card p-5 md:p-6">
-            <h2 class="text-lg font-bold">Free or paid, always clear</h2>
+            <h2 class="text-lg font-bold">One plan, everything included</h2>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-                Every Build, Course, Playlist and Path shows Free or its price before you open it. Paid items are
-                one-time purchases in NGN or USD. Your access is decided on the server.
+                Every published Build, Course, Playlist and Path is included with an active subscription.
+                Access is decided on the server and ends when your plan ends.
             </p>
         </section>
     </div>
@@ -95,7 +95,7 @@ new class extends Component
             </div>
             <div class="rounded-control border border-line bg-canvas p-4">
                 <dt class="font-semibold">Mentor</dt>
-                <dd class="mt-1 text-sm text-muted">An approved publisher of free or paid content.</dd>
+                <dd class="mt-1 text-sm text-muted">An approved publisher of learning content.</dd>
             </div>
         </dl>
     </section>

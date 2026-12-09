@@ -20,6 +20,7 @@ final class MarkOrderPaid
     public function __construct(
         private readonly GrantEntitlements $grantEntitlements,
         private readonly ReleaseWalletEarnings $releaseEarnings,
+        private readonly ActivateSubscription $activateSubscription,
         private readonly PaymentSettings $settings,
         private readonly PushNotifier $push,
     ) {}
@@ -30,7 +31,7 @@ final class MarkOrderPaid
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if ($locked->status === OrderStatus::Paid) {
-                return $locked->load('items');
+                return $locked->load(['plan', 'items']);
             }
 
             $locked->forceFill([
@@ -38,6 +39,27 @@ final class MarkOrderPaid
                 'paid_at' => $locked->paid_at ?? now(),
                 'failure_reason' => null,
             ])->save();
+
+            if ($locked->isPlanOrder()) {
+                $locked->load('plan', 'user');
+                $subscription = $this->activateSubscription->handle($locked);
+
+                try {
+                    Mail::to($locked->user->email)->queue(new OrderReceipt($locked));
+                } catch (\Throwable $exception) {
+                    report($exception);
+                }
+
+                $this->push->send(
+                    $locked->user,
+                    'purchase_receipt',
+                    'Subscription active',
+                    'Your Praxcamp access is active until '.$subscription->ends_at->format('j M Y').'.',
+                    route('me'),
+                );
+
+                return $locked->refresh()->load('plan', 'user');
+            }
 
             $locked->load('items.sellable', 'items.publisher', 'user');
             $this->grantEntitlements->handle($locked);

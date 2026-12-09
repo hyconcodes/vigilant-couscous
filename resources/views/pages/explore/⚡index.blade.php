@@ -23,8 +23,6 @@ new class extends Component
 
     public string $level = 'all';
 
-    public string $access = 'all';
-
     public string $type = 'all';
 
     public string $mentor = '';
@@ -39,7 +37,7 @@ new class extends Component
     {
         PageMeta::share(
             'Explore: Praxcamp',
-            'Explore Builds, Courses, Playlists and Paths on Praxcamp. Filter by topic, level, price and mentor.',
+            'Explore Builds, Courses, Playlists and Paths on Praxcamp. Filter by topic, level and mentor.',
         );
     }
 
@@ -105,10 +103,6 @@ new class extends Component
                 return false;
             }
 
-            if ($this->access !== 'all' && (($this->access === 'free') !== $item['is_free'])) {
-                return false;
-            }
-
             if ($this->type !== 'all' && $item['type'] !== $this->type) {
                 return false;
             }
@@ -169,7 +163,6 @@ new class extends Component
         return collect([
             $this->topic !== 'all',
             $this->level !== 'all',
-            $this->access !== 'all',
             $this->type !== 'all',
             trim($this->mentor) !== '',
             $this->duration !== 'all',
@@ -196,7 +189,7 @@ new class extends Component
 
     public function resetFilters(): void
     {
-        $this->reset('search', 'topic', 'level', 'access', 'type', 'mentor', 'duration', 'sort', 'showFilters');
+        $this->reset('search', 'topic', 'level', 'type', 'mentor', 'duration', 'sort', 'showFilters');
     }
 
     /**
@@ -216,8 +209,6 @@ new class extends Component
             'topic_model' => $item->topic,
             'level_value' => $item->level?->value,
             'level_label' => $item->level?->label(),
-            'is_free' => $item->isFree(),
-            'price' => $item->priceFor(auth()->user()?->preferred_currency),
             'owner_name' => $item->owner?->name ?? 'Praxcamp',
             'owner' => $item->owner,
             'cover_path' => $item->cover_path,
@@ -420,15 +411,6 @@ new class extends Component
                         <option value="course">Courses</option>
                         <option value="path">Paths</option>
                         <option value="playlist">Playlists</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="explore-access" class="block text-sm font-medium text-fg">Price</label>
-                    <select id="explore-access" wire:model.live="access" class="field mt-1.5">
-                        <option value="all">Free and paid</option>
-                        <option value="free">Free</option>
-                        <option value="paid">Paid</option>
                     </select>
                 </div>
 

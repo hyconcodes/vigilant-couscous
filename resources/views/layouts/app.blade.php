@@ -67,6 +67,9 @@
                         <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             My learning
                         </a>
+                        <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Pricing
+                        </a>
                         <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Portfolio
                         </a>
@@ -89,6 +92,9 @@
                         </a>
                         <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Community
+                        </a>
+                        <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Pricing
                         </a>
                         <a href="{{ route('about') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             About

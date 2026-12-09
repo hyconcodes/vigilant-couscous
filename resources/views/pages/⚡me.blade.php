@@ -9,6 +9,12 @@ use Livewire\Component;
 new class extends Component
 {
     #[Computed]
+    public function subscription()
+    {
+        return auth()->user()->activeSubscription();
+    }
+
+    #[Computed]
     public function enrollments()
     {
         return auth()->user()
@@ -64,6 +70,22 @@ new class extends Component
         <x-ui.avatar :user="auth()->user()" size="size-14" />
     </div>
 
+    <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
+        <div>
+            <p class="font-bold">{{ $this->subscription ? 'Subscription active' : 'No active subscription' }}</p>
+            <p class="mt-1 text-sm text-muted">
+                @if ($this->subscription)
+                    {{ $this->subscription->plan_name }} · ends {{ $this->subscription->ends_at->format('j M Y, H:i') }}
+                @else
+                    Subscribe to unlock every published Build, Course, Playlist and Path.
+                @endif
+            </p>
+        </div>
+        <x-ui.button href="{{ route('pricing') }}" wire:navigate variant="{{ $this->subscription ? 'secondary' : 'primary' }}" class="w-auto">
+            {{ $this->subscription ? 'Extend access' : 'See plans' }}
+        </x-ui.button>
+    </div>
+
     <div class="mt-8 grid gap-4 md:grid-cols-2">
         <section class="card p-5 md:col-span-2 md:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -104,14 +126,14 @@ new class extends Component
                                     @elseif ($nextStep)
                                         <x-ui.badge tone="locked">In progress</x-ui.badge>
                                     @else
-                                        <x-ui.badge tone="locked">Preview complete</x-ui.badge>
+                                        <x-ui.badge tone="locked">In progress</x-ui.badge>
                                     @endif
                                 </div>
                                 <p class="mt-1 text-sm text-muted">
                                     @if ($nextStep)
                                         Next: {{ $nextStep->title }}
                                     @else
-                                        {{ $build->isFree() ? 'All Steps done.' : 'Free preview finished.' }}
+                                        All Steps done.
                                     @endif
                                 </p>
                                 <p class="mt-1 text-xs text-muted tabular-nums">

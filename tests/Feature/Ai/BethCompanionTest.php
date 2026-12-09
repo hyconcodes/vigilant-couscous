@@ -20,7 +20,7 @@ beforeEach(function () {
 });
 
 it('builds a rich learning context for Beth', function () {
-    $user = User::factory()->create(['name' => 'Ada Okafor']);
+    $user = User::factory()->subscribed()->create(['name' => 'Ada Okafor']);
     $build = Build::factory()->published()->withSteps(2)->create([
         'title' => 'Build a To-do App',
         'summary' => 'Practice forms and state.',
@@ -70,7 +70,7 @@ it('builds a rich learning context for Beth', function () {
 it('streams Beth answers with the selection and learner context', function () {
     BethAgent::fake(['Start by checking the console for the real error.']);
 
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create(['title' => 'Build a Button']);
     $step = $build->steps()->firstOrFail();
 
@@ -133,7 +133,7 @@ it('blocks Beth on content the learner cannot access', function () {
 });
 
 it('returns a friendly error when Beth is out of scope', function () {
-    $user = User::factory()->create();
+    $user = User::factory()->subscribed()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
 

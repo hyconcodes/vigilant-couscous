@@ -70,7 +70,14 @@ new class extends Component
         <a href="{{ route('admin.settings') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
                 <h2 class="text-lg font-bold">Platform settings</h2>
-                <p class="mt-1 text-sm text-muted">Name, logo, contact email, commission, holds and quotas.</p>
+                <p class="mt-1 text-sm text-muted">Name, logo, contact email, legacy money values and quotas.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.plans.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Subscription plans</h2>
+                <p class="mt-1 text-sm text-muted">Set NGN/USD prices and daily through yearly access.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>

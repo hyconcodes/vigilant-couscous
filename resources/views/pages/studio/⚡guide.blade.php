@@ -128,11 +128,11 @@ new class extends Component
                     </li>
                     <li class="rail-item" data-state="todo">
                         <p class="font-semibold">Create the Course and order the Builds</p>
-                        <p class="mt-1 text-sm text-muted">Use published Builds you own. The bundle rule grants access only to included items from the same publisher.</p>
+                        <p class="mt-1 text-sm text-muted">Use published Builds you own. Every published item is included with an active Praxcamp subscription.</p>
                     </li>
                     <li class="rail-item" data-state="todo">
-                        <p class="font-semibold">Set topic, level, access and price</p>
-                        <p class="mt-1 text-sm text-muted">Free or paid. Paid Courses need an NGN and/or USD price before publishing.</p>
+                        <p class="font-semibold">Set topic and level</p>
+                        <p class="mt-1 text-sm text-muted">All published content is included with an active subscription.</p>
                     </li>
                     <li class="rail-item" data-state="todo">
                         <p class="font-semibold">Review, publish and maintain</p>
@@ -150,7 +150,7 @@ new class extends Component
                     <li>Accessible copy, headings and links.</li>
                     <li>Honest outcomes: no job or salary promises.</li>
                     <li>No harmful cyber, medical, legal or financial advice.</li>
-                    <li>Free and paid items always show their access clearly.</li>
+                    <li>Every item clearly shows that it is included with a subscription.</li>
                     <li>AI drafts are reviewed by a human before publishing.</li>
                 </ul>
             </section>
@@ -194,11 +194,11 @@ new class extends Component
                 <div class="mt-3 space-y-3 text-sm leading-relaxed text-muted">
                     <p>
                         Approved Mentors publish freely after review. The superadmin can unpublish anything.
-                        Every publish checklist checks title, summary, topic, level, at least one item, and prices for paid items.
+                        Every publish checklist checks title, summary, topic, level and at least one item.
                     </p>
                     <p>
-                        A paid container grants access to the container and its included items owned by the same publisher,
-                        as they exist at purchase time. Another publisher’s paid item stays separately priced.
+                        A learner with an active subscription can open every published Build, Course, Playlist and Path.
+                        There are no per-item purchases.
                     </p>
                     <p>
                         Learners keep access after you unpublish. Deleting content with orders is a soft delete.

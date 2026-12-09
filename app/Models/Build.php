@@ -122,12 +122,11 @@ class Build extends Model
      */
     public function accessibleStepsFor(?User $user): Collection
     {
-        $fullAccess = $this->isFree()
-            || ($user && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this)));
+        if (! $user || ! $user->canAccessContent($this)) {
+            return collect();
+        }
 
-        return $this->steps
-            ->when(! $fullAccess, fn (Collection $steps) => $steps->where('is_free_preview', true))
-            ->values();
+        return $this->steps->values();
     }
 
     /**

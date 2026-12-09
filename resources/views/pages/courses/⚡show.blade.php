@@ -9,7 +9,7 @@ new class extends Component
 {
     public Course $course;
 
-    public bool $owns = false;
+    public bool $hasAccess = false;
 
     public function mount(Course $course): void
     {
@@ -18,8 +18,8 @@ new class extends Component
 
         abort_unless($visible, 404);
 
-        $this->course = $course->load(['items.build.owner', 'items.build.topic', 'topic', 'owner', 'prices']);
-        $this->owns = auth()->check() && (auth()->user()->hasEntitlement($course) || $course->isOwnedBy(auth()->user()));
+        $this->course = $course->load(['items.build.owner', 'items.build.topic', 'topic', 'owner']);
+        $this->hasAccess = auth()->check() && auth()->user()->canAccessContent($course);
 
         PageMeta::share(
             $course->title.': Praxcamp',
@@ -56,34 +56,15 @@ new class extends Component
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 @php($first = $course->items->first()?->build)
 
-                @if ($course->isFree())
-                    @if ($first)
-                        <x-ui.button href="{{ route('builds.show', $first) }}" wire:navigate class="w-auto">
-                            Start with {{ $first->title }}
-                        </x-ui.button>
-                    @endif
-                @elseif ($owns)
-                    @if ($first)
-                        <x-ui.button href="{{ route('builds.show', $first) }}" wire:navigate class="w-auto">
-                            Start with {{ $first->title }}
-                        </x-ui.button>
-                    @endif
-                @else
-                    <livewire:buy-button
-                        :sellable="$course"
-                        :continue-url="$first ? route('builds.show', $first) : ''"
-                        continue-label="Start this Course"
-                    />
+                @if ($hasAccess && $first)
+                    <x-ui.button href="{{ route('builds.show', $first) }}" wire:navigate class="w-auto">
+                        Start with {{ $first->title }}
+                    </x-ui.button>
+                @elseif (! $hasAccess)
+                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">Subscribe to start</x-ui.button>
+                    <p class="text-sm text-muted">One subscription unlocks this Course and every other published item.</p>
                 @endif
             </div>
-
-            @if ($course->isPaid() && $course->prices->isNotEmpty())
-                <div class="flex flex-wrap gap-2 pt-2">
-                    @foreach ($course->prices as $price)
-                        <span class="chip"><x-money :amount-minor="$price->amount_minor" :currency="$price->currency" /></span>
-                    @endforeach
-                </div>
-            @endif
         </div>
 
         <x-ui.cover :path="$course->cover_path" :topic="$course->topic" :alt="$course->title" />

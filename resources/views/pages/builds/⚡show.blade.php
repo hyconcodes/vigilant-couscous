@@ -19,7 +19,7 @@ new class extends Component
 
     public bool $buildCompleted = false;
 
-    public bool $owns = false;
+    public bool $hasAccess = false;
 
     public ?Showcase $showcase = null;
 
@@ -27,7 +27,7 @@ new class extends Component
     {
         abort_unless($build->isVisibleTo(auth()->user()), 404);
 
-        $this->build = $build->load(['steps', 'topic', 'owner', 'prices']);
+        $this->build = $build->load(['steps', 'topic', 'owner']);
 
         $isIndexable = $build->isPublished() && $build->visibility === Visibility::Public;
 
@@ -42,7 +42,7 @@ new class extends Component
 
         if (auth()->check()) {
             $user = auth()->user();
-            $this->owns = $user->hasEntitlement($build) || $build->isOwnedBy($user);
+            $this->hasAccess = $user->canAccessContent($build);
             $this->enrolled = $build->enrollments()->where('user_id', $user->id)->exists();
             $this->nextStepPosition = $build->nextIncompleteStepFor($user)?->position;
             $this->completedSteps = count($build->completedStepIdsFor($user));
@@ -84,9 +84,7 @@ new class extends Component
             </div>
 
             <div class="flex flex-wrap items-center gap-3 pt-2">
-                @php($firstPreview = $build->steps->firstWhere('is_free_preview', true))
-
-                @auth
+                @if ($hasAccess)
                     @if ($enrolled)
                         @if ($nextStepPosition)
                             <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $nextStepPosition]) }}" wire:navigate class="w-auto">
@@ -98,7 +96,7 @@ new class extends Component
                                 Review Build
                             </x-ui.button>
                             <x-ui.badge :tone="$buildCompleted ? 'free' : 'locked'">
-                                {{ $buildCompleted ? 'Completed' : 'Preview complete' }}
+                                {{ $buildCompleted ? 'Completed' : 'In progress' }}
                             </x-ui.badge>
                         @endif
 
@@ -113,27 +111,16 @@ new class extends Component
                                 </x-ui.button>
                             @endif
                         @endif
-                    @endif
-                @endauth
-
-                @if (! $enrolled)
-                    @if ($build->isFree())
-                        <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
-                            Start learning
-                        </x-ui.button>
-                    @elseif ($owns)
-                        <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
-                            Start learning
-                        </x-ui.button>
                     @else
-                        @if ($firstPreview)
-                            <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $firstPreview->position]) }}" wire:navigate variant="secondary" class="w-auto">
-                                Preview the free Steps
-                            </x-ui.button>
-                        @endif
-
-                        <livewire:buy-button :sellable="$build" :continue-url="route('learn.show', $build)" />
+                        <x-ui.button href="{{ route('learn.show', $build) }}" wire:navigate class="w-auto">
+                            Start learning
+                        </x-ui.button>
                     @endif
+                @else
+                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">
+                        Subscribe to start
+                    </x-ui.button>
+                    <p class="text-sm text-muted">One subscription unlocks this Build and every other published item.</p>
                 @endif
 
                 @auth
@@ -147,15 +134,6 @@ new class extends Component
                 @endauth
             </div>
 
-            @if ($build->isPaid() && $build->prices->isNotEmpty())
-                <div class="flex flex-wrap gap-2 pt-2">
-                    @foreach ($build->prices as $price)
-                        <span class="chip">
-                            <x-money :amount-minor="$price->amount_minor" :currency="$price->currency" />
-                        </span>
-                    @endforeach
-                </div>
-            @endif
         </div>
 
         <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" />
@@ -168,13 +146,10 @@ new class extends Component
 
             <ol class="rail mt-5">
                 @foreach ($build->steps as $step)
-                    @php($locked = $build->isPaid() && ! $step->is_free_preview && ! $owns && ! (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin())))
+                    @php($locked = ! $hasAccess)
                     <li class="rail-item" data-state="{{ $loop->first ? 'current' : 'todo' }}">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-semibold">{{ $step->title }}</span>
-                            @if ($step->is_free_preview)
-                                <x-ui.badge tone="free">Free preview</x-ui.badge>
-                            @endif
                             @if ($locked)
                                 <x-ui.badge tone="locked">Locked</x-ui.badge>
                             @endif

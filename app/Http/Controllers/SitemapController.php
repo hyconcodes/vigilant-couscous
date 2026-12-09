@@ -30,6 +30,7 @@ final class SitemapController extends Controller
         $add(route('about'));
         $add(route('contact'));
         $add(route('explore'));
+        $add(route('pricing'));
         $add(route('community.index'));
 
         Space::query()

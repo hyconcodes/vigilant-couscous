@@ -59,7 +59,7 @@ new class extends Component
                 </div>
 
                 <p class="text-sm text-muted">
-                    Free and paid Builds from approved Mentors. Every Showcase is learner-documented.
+                    Every published Build, Course, Playlist and Path is included in one subscription.
                 </p>
             </div>
 
@@ -69,7 +69,7 @@ new class extends Component
                         <p class="text-xs font-semibold uppercase tracking-wide text-subtle">A Build, step by step</p>
                         <h2 class="mt-1 text-lg font-bold">Your first website</h2>
                     </div>
-                    <x-ui.badge tone="free">Free</x-ui.badge>
+                    <x-ui.badge tone="free">Included</x-ui.badge>
                 </div>
 
                 <ol class="rail mt-6">
@@ -210,7 +210,7 @@ new class extends Component
             </ul>
             <p class="mt-4 max-w-2xl text-sm text-muted">
                 Paths, Courses, Builds and Playlists are published by approved Mentors and the platform team.
-                Free items are marked Free; paid items always show their price before you open them.
+                One active plan unlocks everything we publish.
             </p>
         </div>
     </section>
@@ -226,8 +226,8 @@ new class extends Component
                 <p class="mt-2 text-sm text-muted">Mobile-first, low bandwidth, small payloads and no video hosting.</p>
             </div>
             <div class="card p-5">
-                <h3 class="text-lg font-semibold">Clear pricing</h3>
-                <p class="mt-2 text-sm text-muted">One-time purchases in NGN or USD. No subscriptions and no surprise charges.</p>
+                <h3 class="text-lg font-semibold">One simple plan</h3>
+                <p class="mt-2 text-sm text-muted">Daily through yearly access in NGN or USD. No per-course purchases.</p>
             </div>
         </div>
     </section>

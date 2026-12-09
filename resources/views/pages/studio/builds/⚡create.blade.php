@@ -198,26 +198,6 @@ new class extends Component
             </div>
         </div>
 
-        <fieldset>
-            <legend class="text-sm font-medium text-fg">Access</legend>
-            <div class="mt-2 grid gap-2 sm:grid-cols-2">
-                @foreach (AccessType::cases() as $option)
-                    <label @class(['flex cursor-pointer items-start gap-3 rounded-control border p-3', 'border-brand-600 bg-brand-50' => $access === $option->value, 'border-edge bg-canvas' => $access !== $option->value])>
-                        <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="mt-1 size-4 text-brand-fg focus:ring-brand-600">
-                        <span>
-                            <span class="block text-sm font-semibold">{{ $option->label() }}</span>
-                            <span class="block text-xs text-muted">
-                                {{ $option === AccessType::Free ? 'Anyone can start it.' : 'One-time purchase. Add prices in the builder.' }}
-                            </span>
-                        </span>
-                    </label>
-                @endforeach
-            </div>
-            @error('access')
-                <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
-            @enderror
-        </fieldset>
-
         <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save">
             <span wire:loading.remove wire:target="save">Create and open builder</span>
             <span wire:loading wire:target="save">Creating…</span>

@@ -383,17 +383,6 @@ new class extends Component
                         </div>
                     </div>
 
-                    <div>
-                        <span class="block text-sm font-medium text-fg">Access</span>
-                        <div class="mt-2 grid gap-2 sm:grid-cols-2">
-                            @foreach (AccessType::cases() as $option)
-                                <label @class(['flex cursor-pointer items-center gap-2 rounded-control border p-3', 'border-brand-fg bg-brand-50' => $access === $option->value, 'border-edge bg-canvas' => $access !== $option->value])>
-                                    <input type="radio" wire:model.live="access" value="{{ $option->value }}" class="size-4 text-brand-600 focus:ring-brand-600">
-                                    <span class="text-sm font-semibold">{{ $option->label() }}</span>
-                                </label>
-                            @endforeach
-                        </div>
-                    </div>
                 </div>
             </section>
 
@@ -455,28 +444,11 @@ new class extends Component
                 @error('cover') <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
             </section>
 
-            @if ($access === 'paid')
-                <section class="card p-5">
-                    <h2 class="text-lg font-bold">Prices</h2>
-                    <p class="mt-1 text-sm text-muted">Major units. Stored as integer minor units.</p>
-                    <div class="mt-3 grid gap-3">
-                        @foreach (Currency::cases() as $currency)
-                            <div>
-                                <label for="price_{{ $currency->value }}" class="block text-sm font-medium text-fg">{{ $currency->value }} ({{ $currency->symbol() }})</label>
-                                <input id="price_{{ $currency->value }}" type="text" inputmode="decimal" wire:model.live.debounce.800ms="prices.{{ $currency->value }}" class="field mt-1.5" placeholder="{{ $currency === Currency::Ngn ? '12500' : '15.00' }}">
-                            </div>
-                        @endforeach
-                    </div>
-                    @if ($priceError !== '') <p class="mt-2 text-xs font-medium text-danger-ink">{{ $priceError }}</p> @endif
-                </section>
-            @endif
-
             <section class="card p-5">
                 <h2 class="text-lg font-bold">Publish checklist</h2>
                 <ul class="mt-3 space-y-2 text-sm text-muted">
                     <li>Title and summary</li>
                     <li>At least one published Build or Course</li>
-                    <li>Paid Playlists have a price</li>
                 </ul>
             </section>
 

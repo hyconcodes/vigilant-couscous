@@ -10,7 +10,7 @@ new class extends Component
 {
     public Path $path;
 
-    public bool $owns = false;
+    public bool $hasAccess = false;
 
     /** @var array{total: int, done: int, percent: int, completed_ids: list<int>, next: \App\Models\PathItem|null} */
     public array $progress = ['total' => 0, 'done' => 0, 'percent' => 0, 'completed_ids' => [], 'next' => null];
@@ -19,8 +19,8 @@ new class extends Component
     {
         abort_unless($path->isVisibleTo(auth()->user()), 404);
 
-        $this->path = $path->load(['phases.items.itemable.topic', 'phases.items.itemable.owner', 'topic', 'owner', 'prices']);
-        $this->owns = auth()->check() && (auth()->user()->hasEntitlement($path) || $path->isOwnedBy(auth()->user()));
+        $this->path = $path->load(['phases.items.itemable.topic', 'phases.items.itemable.owner', 'topic', 'owner']);
+        $this->hasAccess = auth()->check() && auth()->user()->canAccessContent($path);
 
         PageMeta::share(
             $path->title.': Praxcamp',
@@ -85,7 +85,7 @@ new class extends Component
                 @php($nextItem = auth()->check() ? $progress['next'] : $firstItem)
                 @php($nextContent = $nextItem?->itemable)
                 @php($nextUrl = ContentLink::url($nextContent))
-                @if ($path->isFree())
+                @if ($hasAccess)
                     @if ($nextUrl)
                         <x-ui.button href="{{ $nextUrl }}" wire:navigate class="w-auto">
                             {{ $progress['done'] === 0 ? 'Start Path' : 'Continue' }}
@@ -93,18 +93,9 @@ new class extends Component
                     @else
                         <x-ui.badge tone="free">Path complete</x-ui.badge>
                     @endif
-                @elseif ($owns)
-                    @if ($nextUrl)
-                        <x-ui.button href="{{ $nextUrl }}" wire:navigate class="w-auto">
-                            {{ $progress['done'] === 0 ? 'Start Path' : 'Continue' }}
-                        </x-ui.button>
-                    @endif
                 @else
-                    <livewire:buy-button
-                        :sellable="$path"
-                        :continue-url="$nextUrl ?? ''"
-                        continue-label="Start this Path"
-                    />
+                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">Subscribe to start</x-ui.button>
+                    <p class="text-sm text-muted">One subscription unlocks this Path and every other published item.</p>
                 @endif
 
                 @auth
@@ -116,13 +107,7 @@ new class extends Component
                 @endauth
             </div>
 
-            @if ($path->isPaid() && $path->prices->isNotEmpty())
-                <div class="flex flex-wrap gap-2 pt-2">
-                    @foreach ($path->prices as $price)
-                        <span class="chip"><x-money :amount-minor="$price->amount_minor" :currency="$price->currency" /></span>
-                    @endforeach
-                </div>
-            @endif
+
         </div>
 
         <x-ui.cover :path="$path->cover_path" :topic="$path->topic" :alt="$path->title" />

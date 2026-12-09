@@ -16,7 +16,7 @@ new class extends Component
     {
         Gate::authorize('view', $order);
 
-        $this->order = $order->load(['items.sellable', 'items.publisher']);
+        $this->order = $order->load(['plan', 'subscription', 'items.sellable', 'items.publisher']);
     }
 
     public function checkStatus(BachsGateway $gateway, ConfirmCheckoutSession $confirm): void
@@ -42,13 +42,15 @@ new class extends Component
         try {
             $session = $gateway->retrieveCheckoutSession($this->order->gateway_reference);
             $status = $confirm->handle($this->order, $session);
-            $this->order = $this->order->refresh()->load(['items.sellable', 'items.publisher']);
+            $this->order = $this->order->refresh()->load(['plan', 'subscription', 'items.sellable', 'items.publisher']);
 
             $this->dispatch(
                 'toast',
                 type: $status === OrderStatus::Paid ? 'success' : 'info',
                 message: match ($status) {
-                    OrderStatus::Paid => 'Payment confirmed. Your content is unlocked.',
+                    OrderStatus::Paid => $this->order->isPlanOrder()
+                        ? 'Payment confirmed. Your subscription is active.'
+                        : 'Payment confirmed. Your content is unlocked.',
                     OrderStatus::Failed => 'The payment failed. You can start a new checkout.',
                     OrderStatus::Expired => 'This checkout expired. Start a new one.',
                     default => 'Still waiting for Bachs to confirm. Try again in a moment.',
@@ -79,19 +81,29 @@ new class extends Component
             <span class="text-sm text-muted">{{ $order->created_at?->format('j M Y, H:i') }}</span>
         </div>
 
-        <ul class="mt-5 divide-y divide-line">
-            @foreach ($order->items as $item)
-                <li class="flex items-start justify-between gap-4 py-3">
-                    <div class="min-w-0">
-                        <p class="font-semibold">{{ $item->sellable?->title ?? 'Item unavailable' }}</p>
-                        <p class="text-sm text-muted">{{ ContentLink::typeLabel($item->sellable) }} · {{ $item->publisher?->name }}</p>
-                    </div>
-                    <span class="shrink-0 text-sm font-semibold">
-                        <x-money :amount-minor="$item->unit_price_minor" :currency="$order->currency" />
-                    </span>
-                </li>
-            @endforeach
-        </ul>
+        @if ($order->plan)
+            <div class="mt-5 rounded-control border border-line bg-canvas p-4">
+                <p class="font-semibold">{{ $order->plan->name }}</p>
+                <p class="mt-1 text-sm text-muted">{{ $order->plan->durationLabel() }} of full Praxcamp access.</p>
+                @if ($order->subscription)
+                    <p class="mt-2 text-sm text-muted">Access ends {{ $order->subscription->ends_at->format('j M Y, H:i') }}.</p>
+                @endif
+            </div>
+        @else
+            <ul class="mt-5 divide-y divide-line">
+                @foreach ($order->items as $item)
+                    <li class="flex items-start justify-between gap-4 py-3">
+                        <div class="min-w-0">
+                            <p class="font-semibold">{{ $item->sellable?->title ?? 'Item unavailable' }}</p>
+                            <p class="text-sm text-muted">{{ ContentLink::typeLabel($item->sellable) }} · {{ $item->publisher?->name }}</p>
+                        </div>
+                        <span class="shrink-0 text-sm font-semibold">
+                            <x-money :amount-minor="$item->unit_price_minor" :currency="$order->currency" />
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
 
         <div class="mt-4 flex items-center justify-between border-t border-line pt-4 font-bold">
             <span>Total</span>
@@ -117,16 +129,20 @@ new class extends Component
             </div>
         @elseif ($order->isPaid())
             <div class="mt-6 space-y-4">
-                <p class="text-sm text-muted">Your purchase is unlocked. Start with any item below.</p>
+                <p class="text-sm text-muted">
+                    {{ $order->isPlanOrder() ? 'Your subscription is active. Every published Build, Course, Playlist and Path is unlocked.' : 'Your purchase is unlocked. Start with any item below.' }}
+                </p>
                 <div class="flex flex-wrap gap-2">
-                    @foreach ($order->items as $item)
-                        @php($url = ContentLink::url($item->sellable))
-                        @if ($url)
-                            <x-ui.button href="{{ $url }}" wire:navigate variant="secondary" class="w-auto">
-                                Open {{ $item->sellable->title }}
-                            </x-ui.button>
-                        @endif
-                    @endforeach
+                    @if (! $order->isPlanOrder())
+                        @foreach ($order->items as $item)
+                            @php($url = ContentLink::url($item->sellable))
+                            @if ($url)
+                                <x-ui.button href="{{ $url }}" wire:navigate variant="secondary" class="w-auto">
+                                    Open {{ $item->sellable->title }}
+                                </x-ui.button>
+                            @endif
+                        @endforeach
+                    @endif
                     <x-ui.button href="{{ route('me') }}" wire:navigate variant="secondary" class="w-auto">My learning</x-ui.button>
                 </div>
             </div>

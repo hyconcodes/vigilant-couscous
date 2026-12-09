@@ -16,7 +16,7 @@ function commentStep(): Step
 
 it('posts a question on a step', function () {
     $step = commentStep();
-    $learner = User::factory()->create();
+    $learner = User::factory()->subscribed()->create();
     $this->actingAs($learner);
 
     Livewire::test('step-comments', ['step' => $step])
@@ -35,7 +35,7 @@ it('posts a question on a step', function () {
 
 it('posts a reply under a question', function () {
     $step = commentStep();
-    $asker = User::factory()->create();
+    $asker = User::factory()->subscribed()->create();
     $mentor = $step->build->owner;
 
     $question = app(PostStepComment::class)->handle($asker, $step, 'How does this work?', true);
@@ -47,7 +47,7 @@ it('posts a reply under a question', function () {
 
 it('lets the asker mark a reply as the answer', function () {
     $step = commentStep();
-    $asker = User::factory()->create();
+    $asker = User::factory()->subscribed()->create();
 
     $question = app(PostStepComment::class)->handle($asker, $step, 'How does this work?', true);
     $reply = app(PostStepComment::class)->handle($step->build->owner, $step, 'Try this first.', false, $question);
@@ -64,18 +64,18 @@ it('lets the asker mark a reply as the answer', function () {
 
 it('lets the build owner mark an answer', function () {
     $step = commentStep();
-    $asker = User::factory()->create();
+    $asker = User::factory()->subscribed()->create();
 
     $question = app(PostStepComment::class)->handle($asker, $step, 'How does this work?', true);
-    $reply = app(PostStepComment::class)->handle(User::factory()->create(), $step, 'Try this first.', false, $question);
+    $reply = app(PostStepComment::class)->handle(User::factory()->subscribed()->create(), $step, 'Try this first.', false, $question);
 
     expect(Gate::forUser($step->build->owner)->allows('markAnswer', $reply))->toBeTrue();
 });
 
 it('forbids unrelated learners from marking an answer', function () {
     $step = commentStep();
-    $asker = User::factory()->create();
-    $other = User::factory()->create();
+    $asker = User::factory()->subscribed()->create();
+    $other = User::factory()->subscribed()->create();
 
     $question = app(PostStepComment::class)->handle($asker, $step, 'How does this work?', true);
     $reply = app(PostStepComment::class)->handle($step->build->owner, $step, 'Try this first.', false, $question);
@@ -99,13 +99,10 @@ it('blocks comments on a locked paid step', function () {
         ->toThrow(HttpException::class);
 });
 
-it('redirects a guest who tries to post a comment', function () {
+it('does not expose Step comments to a guest without a subscription', function () {
     $step = commentStep();
 
-    Livewire::test('step-comments', ['step' => $step])
-        ->set('body', 'Guest comment')
-        ->call('post')
-        ->assertRedirect(route('login'));
+    $this->get(route('learn.show', $step->build))->assertForbidden();
 
     expect(Comment::query()->count())->toBe(0);
 });
