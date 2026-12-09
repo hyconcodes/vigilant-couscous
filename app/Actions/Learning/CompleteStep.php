@@ -2,6 +2,8 @@
 
 namespace App\Actions\Learning;
 
+use App\Actions\Community\RecordActivity;
+use App\Enums\ActivityType;
 use App\Enums\StepProgressStatus;
 use App\Models\Build;
 use App\Models\Step;
@@ -12,7 +14,10 @@ use Illuminate\Validation\ValidationException;
 
 final class CompleteStep
 {
-    public function __construct(private readonly StartBuild $startBuild) {}
+    public function __construct(
+        private readonly StartBuild $startBuild,
+        private readonly RecordActivity $activity,
+    ) {}
 
     public function handle(User $user, Build $build, Step $step): StepProgress
     {
@@ -71,6 +76,7 @@ final class CompleteStep
             if ($build->steps->every(fn (Step $candidate): bool => in_array($candidate->id, $completedIds, true))) {
                 $enrollment->completed_at = now();
                 $enrollment->save();
+                $this->activity->handle($user, ActivityType::BuildCompleted, $build);
             }
 
             $enrollment->touch();

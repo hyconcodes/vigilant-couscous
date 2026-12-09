@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable(['user_id', 'build_id', 'slug', 'title', 'summary_final', 'summary_ai', 'skills', 'challenges', 'evidence_links', 'screenshots', 'visibility', 'status', 'ai_generation_id', 'published_at'])]
 class Showcase extends Model
@@ -43,6 +44,11 @@ class Showcase extends Model
     public function build(): BelongsTo
     {
         return $this->belongsTo(Build::class);
+    }
+
+    public function comments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable');
     }
 
     public function scopePublished(Builder $query): void

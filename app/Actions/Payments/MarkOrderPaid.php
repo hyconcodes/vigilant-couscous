@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Wallet;
 use App\Models\WalletLedgerEntry;
 use App\Services\Payments\PaymentSettings;
+use App\Support\Notifications\PushNotifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
@@ -20,6 +21,7 @@ final class MarkOrderPaid
         private readonly GrantEntitlements $grantEntitlements,
         private readonly ReleaseWalletEarnings $releaseEarnings,
         private readonly PaymentSettings $settings,
+        private readonly PushNotifier $push,
     ) {}
 
     public function handle(Order $order): Order
@@ -76,6 +78,26 @@ final class MarkOrderPaid
             } catch (\Throwable $exception) {
                 report($exception);
             }
+
+            $this->push->send(
+                $locked->user,
+                'purchase_receipt',
+                'Purchase confirmed',
+                'Your content is ready in My learning.',
+                route('me'),
+            );
+
+            $locked->items
+                ->pluck('publisher')
+                ->filter()
+                ->unique('id')
+                ->each(fn ($publisher) => $this->push->send(
+                    $publisher,
+                    'sale_made',
+                    'You made a sale',
+                    'A learner bought your content.',
+                    route('studio.wallet'),
+                ));
 
             return $locked->refresh()->load('items');
         });

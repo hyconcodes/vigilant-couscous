@@ -3,6 +3,7 @@
 namespace App\Policies;
 
 use App\Models\Comment;
+use App\Models\Showcase;
 use App\Models\Step;
 use App\Models\User;
 
@@ -24,14 +25,20 @@ class CommentPolicy
             return false;
         }
 
-        $step = $comment->commentable;
+        $commentable = $comment->commentable;
 
-        if (! $step instanceof Step) {
-            return false;
+        if ($commentable instanceof Step) {
+            return $user->isSuperadmin()
+                || $commentable->build->owner_id === $user->id
+                || $comment->parent->user_id === $user->id;
         }
 
-        return $user->isSuperadmin()
-            || $step->build->owner_id === $user->id
-            || $comment->parent->user_id === $user->id;
+        if ($commentable instanceof Showcase) {
+            return $user->isSuperadmin()
+                || $commentable->user_id === $user->id
+                || $comment->parent->user_id === $user->id;
+        }
+
+        return false;
     }
 }

@@ -335,6 +335,10 @@ new class extends Component
         </section>
     </form>
 
+    <div class="mt-6">
+        <livewire:push-settings />
+    </div>
+
     <section class="card mt-6 p-5 md:p-6">
         <h2 class="text-lg font-bold">Appearance</h2>
         <p class="mt-1 text-sm text-muted">Choose Light, Dark or System. System follows your device setting.</p>

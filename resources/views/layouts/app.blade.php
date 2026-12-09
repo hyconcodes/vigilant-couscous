@@ -8,6 +8,9 @@
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
+        <link rel="manifest" href="/manifest.webmanifest">
+        <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+        <link rel="apple-touch-icon" href="/icons/icon.svg">
 
         <title>{{ $pageTitle ?? $title ?? $platform->name() }}</title>
         <meta name="description" content="{{ $pageDescription ?? $description ?? $platform->tagline() }}">
@@ -46,6 +49,9 @@
                         <a href="{{ route('generate') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Generate
                         </a>
+                        <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Community
+                        </a>
                         <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             My learning
                         </a>
@@ -68,6 +74,9 @@
                     @else
                         <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Explore
+                        </a>
+                        <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                            Community
                         </a>
                         <a href="{{ route('about') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             About
@@ -94,6 +103,7 @@
                                 <p class="px-3 py-2 text-sm font-semibold">{{ auth()->user()->name }}</p>
                                 <a href="{{ route('explore') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Explore</a>
                                 <a href="{{ route('generate') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Generate with AI</a>
+                                <a href="{{ route('community.index') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Community</a>
                                 <a href="{{ route('me') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">My learning</a>
                                 <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Portfolio</a>
                                 @if (auth()->user()->role->canPublish())
@@ -132,6 +142,7 @@
                 <p>&copy; {{ date('Y') }} {{ $platform->name() }}. Learner-documented proof of work.</p>
                 <nav class="flex items-center gap-4" aria-label="Footer">
                     <a href="{{ route('explore') }}" wire:navigate class="hover:text-fg">Explore</a>
+                    <a href="{{ route('community.index') }}" wire:navigate class="hover:text-fg">Community</a>
                     <a href="{{ route('about') }}" wire:navigate class="hover:text-fg">About</a>
                     <a href="{{ route('contact') }}" wire:navigate class="hover:text-fg">Contact</a>
                     @auth
@@ -159,6 +170,15 @@
                                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke-linecap="round"/><path d="m20 20-3.5-3.5" stroke-linecap="round"/></svg>
                             </span>
                             Explore
+                        </a>
+                    </li>
+
+                    <li class="flex-1">
+                        <a href="{{ route('community.index') }}" wire:navigate wire:current="text-brand-fg" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                            <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M17 20v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M21 20v-1a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                            Community
                         </a>
                     </li>
 
@@ -197,6 +217,29 @@
         @endauth
 
         <x-ui.toast-container />
+
+        @auth
+            @if (config('webpush.vapid.public_key'))
+                <div
+                    data-push-nudge
+                    data-public-key="{{ config('webpush.vapid.public_key') }}"
+                    data-subscribe-url="{{ route('push.subscribe') }}"
+                    data-unsubscribe-url="{{ route('push.unsubscribe') }}"
+                    class="fixed bottom-24 right-4 z-40 hidden w-[calc(100%-2rem)] max-w-sm md:bottom-6 md:right-6"
+                >
+                    <div class="card border border-line p-4 shadow-lift">
+                        <p class="font-bold">Turn on notifications?</p>
+                        <p class="mt-1 text-sm text-muted">
+                            Get a small push when someone replies, answers your question, follows you, or your content sells.
+                        </p>
+                        <div class="mt-3 flex flex-wrap items-center gap-2">
+                            <button type="button" data-push-nudge-enable class="btn w-auto px-4">Enable</button>
+                            <button type="button" data-push-nudge-dismiss class="text-sm font-medium text-muted hover:text-fg">Not now</button>
+                        </div>
+                    </div>
+                </div>
+            @endif
+        @endauth
 
         @if (session('status'))
             <script>

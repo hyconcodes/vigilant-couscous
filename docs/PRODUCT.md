@@ -93,8 +93,9 @@ See section 8 for rules. Summary:
 ### 5.5 Community (launch scope)
 - **Profiles with follow and an activity feed** ("Ada finished a Build", "Tobi published a Showcase"). Activities respect Showcase visibility.
 - **Comments and Q&A** on every Step and Showcase.
-- **Topic spaces:** discussion threads grouped by topic (Web dev, Data, Cybersecurity...). Created by superadmin.
-- Moderation from day one: report button, soft delete, rate limits, superadmin review queue.
+- **Topic spaces:** discussion threads grouped by topic (Web dev, Data, Cybersecurity...). Created by superadmin, who can open or close a space; closed spaces stay readable but cannot receive new threads.
+- Comment rate limit: 5 posts per minute per user. Thread replies and Step/Showcase comments share the same behaviour.
+- Moderation from day one: report button on comments, threads and replies; reports carry a reason and optional details. Superadmin resolves from `/admin/reports` by hiding the content (`hidden` status, audit-logged) or dismissing the report. Hiding is reversible at the data level but is presented as a moderation decision, not a user delete.
 - Not in launch scope: mentor live sessions, direct messages.
 
 ### 5.6 Mentor Studio
@@ -104,11 +105,13 @@ See section 8 for rules. Summary:
 - **Publisher guide:** first-time publishers get a Studio prompt to read a guide covering the platform overview, Build/Step/Course/Playlist/Path definitions, how to write a Course, quality rules, publishing/access, and how Beth assists. They can agree or decline (recorded with version/timestamp), change the answer, and reopen the guide from Studio anytime. Declining never blocks Studio.
 - Dashboard: sales, learners, earnings per currency, Q&A inbox.
 
-### 5.7 Notifications (Web Push)
-- Use a Laravel web-push notification channel (e.g. `laravel-notification-channels/webpush`) with VAPID keys and a service worker. Send via queue.
-- Events: reply to your comment, answer to your question, new follower, sale made (mentor), purchase receipt, withdrawal status change, mentor application result, Showcase published.
-- Ask permission only **after a meaningful action** (first completed Step or first comment), with a pre-prompt sheet first. On iPhone, push works only for an installed (Add to Home Screen) web app, so show install instructions.
-- Payloads are minimal and generic; no payment amounts or private content in the push text. Users can toggle each event type.
+### 5.7 Notifications (Web Push) and PWA
+- Uses `laravel-notification-channels/webpush` with VAPID keys in env (`VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) and `/sw.js` as the service worker. Notifications are queued.
+- Events: reply to your comment, answer to your question, new follower, sale made (mentor), purchase receipt, withdrawal status change, mentor application result, Showcase published (only for publicly listed Showcases).
+- Ask permission only **after a meaningful action** (first completed Step, first comment or first reply) through a pre-prompt card; the browser prompt opens only when the user taps Enable. Dismissing the card is remembered in `localStorage`.
+- On iPhone, push works only for an installed (Add to Home Screen) web app, so Settings shows install instructions and an Install app action when the browser offers `beforeinstallprompt`.
+- Payloads are minimal and generic; no payment amounts, names of buyers, or private content in the push text. Users can toggle each event type under Settings > Notifications; preferences live in `profiles.notification_preferences` and default to on.
+- PWA shell: `/manifest.webmanifest` (standalone, shortcuts for Explore, Community, My learning), 192/512 PNG icons plus a maskable SVG, theme colours and an app install prompt. The app remains fully usable without installing.
 - **Appearance:** light, dark or system (default system). The choice is per user (`profiles.theme`) and syncs across devices; guests persist locally in the browser. All UI uses semantic tokens from the `praxmind-ui` skill; no raw colours or per-component `dark:` overrides.
 
 ---
@@ -119,7 +122,7 @@ See section 8 for rules. Summary:
 - Store all amounts as **integer minor units** (kobo, cents) with an explicit currency (`NGN`, `USD`). Never floats.
 - Display `₦12,500` and `$15.00`; never mix currencies in one number. Learner chooses a preferred currency; show that price first when both exist.
 - Each paid item has one `prices` row per currency it supports. Free = no price required (`access = free`).
-- **Commission:** flat percentage in basis points from `settings.commission_bps` (value is **OPEN**; suggested starting range 15-20%). Snapshot `commission_bps`, `commission_minor` and `publisher_earning_minor` on every `order_item`; later changes never alter old sales.
+- **Commission:** flat percentage in basis points from `settings.commission_bps`, fixed at **15% (1500 bps)** as of 2026-12-05. Snapshot `commission_bps`, `commission_minor` and `publisher_earning_minor` on every `order_item`; later changes never alter old sales.
 - Payments through **Bachs.io**. The API reference is at `docs/integrations/bachs-io/bachs_api_reference.md` (confirmed). **Do not invent endpoints or fields**; read those docs, and ask if USD, payouts or splits are not covered. The reference confirms sandbox, NGN+USD, payouts, and split support through transfers/platform fees/connected accounts.
 - Webhooks: verify signature, store every event (`payment_webhook_events`, unique provider event id), process **idempotently**, never trust the browser redirect as proof of payment. Re-verify with the gateway before granting access if the docs allow. The reference documents the `X-Bachs-Signature` header and per-endpoint signing secret but **not the signature algorithm**; confirm it before implementing verification.
 - Server computes price and total; the client sends only item ids and currency.
@@ -187,7 +190,7 @@ Every Step must end with at least one required `checkpoint`.
 ## 9. Data model (main tables; add `created_at/updated_at`, indexes and foreign keys)
 
 - `users`: name, username (unique), email, password, `role`, `preferred_currency`, country.
-- `profiles`: user_id, headline, bio, avatar_path, links (json), mentor_bio, theme (`light|dark|system`, default `system`).
+- `profiles`: user_id, headline, bio, avatar_path, links (json), notification_preferences (json), mentor_bio, theme (`light|dark|system`, default `system`).
 - `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
 - `topics`: name, slug, parent_id.
 - `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|paid`), status, visibility, ai_assisted, published_at.
@@ -243,7 +246,7 @@ Every Step must end with at least one required `checkpoint`.
 5. **Money:** prices, orders, Bachs.io checkout + webhooks, entitlements, wallet ledger, withdrawals, admin review.
 6. **Proof of work:** Showcase editor, visibility picker, Portfolio and public Showcase pages.
 7. **AI:** gateway, learner Build generation, Showcase write-up, publisher assist.
-8. **Community + push:** follows, feed, spaces, reports/moderation, Web Push, PWA install.
+8. **Community + push:** follows, feed, spaces, reports/moderation, Web Push, PWA install. **Done.**
 Each milestone is done when it works at 390px and desktop, has empty/loading/error states, has the tests listed in section 11, and this file is updated if a decision changed.
 
 ## 14. Working agreement for the agent
@@ -282,3 +285,8 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 23 | Learning companion identity | Decided: default name Beth; name and avatar (PNG/JPG/WebP/GIF) editable by the superadmin; bundled default avatar (2026-12-08) |
 | 24 | Beth context | Decided: she may use the learner's current Build/Step, progress, Paths, recent Builds, Portfolio and owned content, but never private account or payment data (2026-12-08) |
 | 25 | Publisher guide | Decided: first-time publishers see a Studio guide prompt with agree/decline stored per user; the guide can be reopened and the response changed anytime; declining does not block Studio (2026-12-08) |
+| 26 | Community moderation | Decided: reports are reviewed by the superadmin; hide sets the content status to `hidden` and dismiss leaves it published; both write an audit log entry (2026-12-09) |
+| 27 | Community rate limit | Decided: 5 comments/replies per minute per user across Step and Showcase Q&A (2026-12-09) |
+| 28 | Push permission timing | Decided: pre-prompt card appears after the first completed Step or first comment/reply; the browser permission prompt only opens on Enable; dismissal is remembered locally (2026-12-09) |
+| 29 | Push event preferences | Decided: all eight event types default on; users can toggle each under Settings > Notifications; stored in `profiles.notification_preferences` (2026-12-09) |
+| 30 | PWA and VAPID | Decided: custom `public/sw.js` and `manifest.webmanifest`; VAPID keys are environment values, not database settings; push is optional and the app works without installation (2026-12-09) |

@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Storage;
 
-#[Fillable(['user_id', 'headline', 'bio', 'avatar_path', 'links', 'mentor_bio', 'theme'])]
+#[Fillable(['user_id', 'headline', 'bio', 'avatar_path', 'links', 'notification_preferences', 'mentor_bio', 'theme'])]
 class Profile extends Model
 {
     use HasFactory;
@@ -21,6 +21,7 @@ class Profile extends Model
     {
         return [
             'links' => 'array',
+            'notification_preferences' => 'array',
             'theme' => ThemePreference::class,
         ];
     }

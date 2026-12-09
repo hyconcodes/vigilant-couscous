@@ -4,6 +4,7 @@ use App\Actions\Community\MarkCommentAsAnswer;
 use App\Actions\Community\PostStepComment;
 use App\Models\Comment;
 use App\Models\Step;
+use App\Support\Notifications\PushNotifier;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
@@ -44,9 +45,8 @@ new class extends Component
             ->get();
     }
 
-    public function post(): void
-    {
-        if (! auth()->check()) {
+    public function post(PushNotifier $push): void
+    {        if (! auth()->check()) {
             $this->redirect(route('login'), navigate: true);
 
             return;
@@ -93,6 +93,16 @@ new class extends Component
             $parent,
         );
 
+        if ($parent && $parent->user_id !== auth()->id()) {
+            $push->send(
+                $parent->user,
+                'comment_reply',
+                'New reply on your comment',
+                'Someone replied in a Step you follow.',
+                route('learn.show', ['build' => $this->step->build, 'step' => $this->step->position]),
+            );
+        }
+
         $this->reset('body', 'isQuestion', 'replyToId', 'replyToName');
         $this->dispatch('toast', type: 'success', message: $parent ? 'Reply posted.' : 'Comment posted.');
         unset($this->comments);
@@ -123,13 +133,23 @@ new class extends Component
         $this->reset('replyToId', 'replyToName');
     }
 
-    public function markAnswer(int $commentId): void
+    public function markAnswer(int $commentId, PushNotifier $push): void
     {
         $comment = Comment::query()->with(['commentable', 'parent'])->findOrFail($commentId);
 
         Gate::authorize('markAnswer', $comment);
 
         app(MarkCommentAsAnswer::class)->handle($comment);
+
+        if ($comment->parent && $comment->parent->user_id !== auth()->id()) {
+            $push->send(
+                $comment->parent->user,
+                'question_answer',
+                'Your question has an answer',
+                'Someone answered a question in a Step you follow.',
+                route('learn.show', ['build' => $this->step->build, 'step' => $this->step->position]),
+            );
+        }
 
         $this->dispatch('toast', type: 'success', message: 'Answer marked.');
         unset($this->comments);
@@ -211,6 +231,11 @@ new class extends Component
                         <time class="text-xs text-muted" datetime="{{ $comment->created_at->toIso8601String() }}">
                             {{ $comment->created_at->diffForHumans() }}
                         </time>
+                        @auth
+                            @if (auth()->id() !== $comment->user_id)
+                                <livewire:report-button :reportable="$comment" :key="'report-step-comment-'.$comment->id" />
+                            @endif
+                        @endauth
                     </div>
 
                     <p class="mt-2 whitespace-pre-line text-sm text-fg">{{ $comment->body }}</p>
@@ -237,6 +262,11 @@ new class extends Component
                                         <time class="text-xs text-muted" datetime="{{ $reply->created_at->toIso8601String() }}">
                                             {{ $reply->created_at->diffForHumans() }}
                                         </time>
+                                        @auth
+                                            @if (auth()->id() !== $reply->user_id)
+                                                <livewire:report-button :reportable="$reply" :key="'report-step-reply-'.$reply->id" />
+                                            @endif
+                                        @endauth
                                     </div>
 
                                     <p class="mt-1 whitespace-pre-line text-sm text-fg">{{ $reply->body }}</p>

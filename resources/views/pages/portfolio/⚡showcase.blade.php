@@ -139,6 +139,10 @@ new class extends Component
         </section>
     @endif
 
+    <section class="mt-10">
+        <livewire:showcase-comments :showcase="$showcase" :key="'showcase-comments-'.$showcase->id" />
+    </section>
+
     @if ($this->isOwner())
         <div class="mt-10 flex flex-wrap gap-2 border-t border-line pt-6">
             <x-ui.button href="{{ route('showcases.edit', $showcase->build) }}" wire:navigate variant="secondary" class="w-auto">

@@ -65,11 +65,15 @@ new class extends Component
             </div>
         </div>
 
-        @auth
-            @if (auth()->id() === $user->id)
-                <x-ui.button href="{{ route('me') }}" wire:navigate variant="secondary" class="w-auto">My learning</x-ui.button>
-            @endif
-        @endauth
+        <div class="flex flex-wrap items-center gap-3">
+            <livewire:follow-button :user="$user" :key="'follow-'.$user->id" />
+
+            @auth
+                @if (auth()->id() === $user->id)
+                    <x-ui.button href="{{ route('me') }}" wire:navigate variant="secondary" class="w-auto">My learning</x-ui.button>
+                @endif
+            @endauth
+        </div>
     </div>
 
     @if ($this->profile?->bio)

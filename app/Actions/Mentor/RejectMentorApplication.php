@@ -6,16 +6,20 @@ use App\Actions\Audit\RecordAuditEntry;
 use App\Enums\MentorApplicationStatus;
 use App\Models\MentorApplication;
 use App\Models\User;
+use App\Support\Notifications\PushNotifier;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 final class RejectMentorApplication
 {
-    public function __construct(private readonly RecordAuditEntry $audit) {}
+    public function __construct(
+        private readonly RecordAuditEntry $audit,
+        private readonly PushNotifier $push,
+    ) {}
 
     public function handle(MentorApplication $application, User $reviewer, ?string $note = null): MentorApplication
     {
-        return DB::transaction(function () use ($application, $reviewer, $note): MentorApplication {
+        $application = DB::transaction(function () use ($application, $reviewer, $note): MentorApplication {
             $application = MentorApplication::query()
                 ->lockForUpdate()
                 ->findOrFail($application->getKey());
@@ -40,5 +44,15 @@ final class RejectMentorApplication
 
             return $application->refresh();
         });
+
+        $this->push->send(
+            $application->user,
+            'mentor_application',
+            'Mentor application reviewed',
+            'Your mentor application was reviewed.',
+            route('mentor.apply'),
+        );
+
+        return $application;
     }
 }

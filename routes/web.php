@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethStreamController;
+use App\Http\Controllers\PushSubscriptionController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -14,6 +15,9 @@ Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');
 Route::livewire('/contact', 'pages::contact')->name('contact');
 Route::livewire('/explore', 'pages::explore.index')->name('explore');
+Route::livewire('/community', 'pages::community.index')->name('community.index');
+Route::livewire('/community/{space:slug}', 'pages::community.space')->name('community.space');
+Route::livewire('/community/{space:slug}/{thread:slug}', 'pages::community.thread')->name('community.thread');
 Route::livewire('/builds/{build:slug}', 'pages::builds.show')->name('builds.show');
 Route::livewire('/courses/{course:slug}', 'pages::courses.show')->name('courses.show');
 Route::livewire('/playlists/{playlist:slug}', 'pages::playlists.show')->name('playlists.show');
@@ -37,6 +41,8 @@ Route::middleware('auth')->group(function (): void {
     Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
     Route::livewire('/generate', 'pages::generate.show')->name('generate');
     Route::post('/beth/stream', BethStreamController::class)->name('beth.stream');
+    Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
+    Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
     Route::livewire('/me', 'pages::me')->name('me');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
@@ -63,6 +69,8 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
     Route::livewire('/withdrawals', 'pages::admin.withdrawals.index')->name('withdrawals.index');
+    Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');
+    Route::livewire('/spaces', 'pages::admin.spaces.index')->name('spaces.index');
     Route::livewire('/ai-usage', 'pages::admin.ai-usage.index')->name('ai-usage.index');
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
 });

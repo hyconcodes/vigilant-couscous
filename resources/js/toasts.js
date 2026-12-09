@@ -79,7 +79,12 @@ const deliver = (input) => {
   }
 };
 
-window.toast = (message, options = {}) => deliver({ ...options, message });
+window.toast = (message, options = {}) => {
+  const payload = { ...options, message };
+  window.dispatchEvent(new CustomEvent('toast-shown', { detail: normalize(payload) }));
+
+  return deliver(payload);
+};
 
 document.addEventListener('alpine:init', () => {
   window.Alpine.store('toasts', createToastStore());
