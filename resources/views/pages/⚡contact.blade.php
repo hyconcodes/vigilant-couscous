@@ -2,6 +2,7 @@
 
 use App\Mail\ContactMessage;
 use App\Support\PlatformSettings;
+use App\Support\Seo\PageMeta;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Component;
@@ -13,6 +14,14 @@ new class extends Component
     public string $email = '';
 
     public string $message = '';
+
+    public function mount(): void
+    {
+        PageMeta::share(
+            'Contact: Praxcamp',
+            'Contact the Praxcamp team for help with learning, publishing, payments or your account.',
+        );
+    }
 
     public function send(): void
     {

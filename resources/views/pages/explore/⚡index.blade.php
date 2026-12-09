@@ -8,6 +8,7 @@ use App\Models\Path;
 use App\Models\Playlist;
 use App\Models\Topic;
 use App\Support\Content\ContentLink;
+use App\Support\Seo\PageMeta;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
@@ -30,6 +31,14 @@ new class extends Component
     public string $duration = 'all';
 
     public string $sort = 'newest';
+
+    public function mount(): void
+    {
+        PageMeta::share(
+            'Explore: Praxcamp',
+            'Explore Builds, Courses, Playlists and Paths on Praxcamp. Filter by topic, level, price and mentor.',
+        );
+    }
 
     #[Computed]
     public function topics()

@@ -2,6 +2,7 @@
 
 use App\Models\Playlist;
 use App\Support\Content\ContentLink;
+use App\Support\Seo\PageMeta;
 use Livewire\Component;
 
 new class extends Component
@@ -16,6 +17,14 @@ new class extends Component
 
         $this->playlist = $playlist->load(['items.itemable.topic', 'items.itemable.owner', 'topic', 'owner', 'prices']);
         $this->owns = auth()->check() && (auth()->user()->hasEntitlement($playlist) || $playlist->isOwnedBy(auth()->user()));
+
+        PageMeta::share(
+            $playlist->title.': Praxcamp',
+            $playlist->summary,
+            $playlist->isPublished() ? 'index, follow' : 'noindex, nofollow',
+            $playlist->coverUrl(),
+            'article',
+        );
     }
 };
 ?>

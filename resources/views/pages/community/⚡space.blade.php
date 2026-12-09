@@ -3,6 +3,7 @@
 use App\Actions\Community\CreateThread;
 use App\Models\Space;
 use App\Models\Thread;
+use App\Support\Seo\PageMeta;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
@@ -21,6 +22,11 @@ new class extends Component
         abort_unless($space->is_active, 404);
 
         $this->space = $space->load(['topic', 'creator']);
+
+        PageMeta::share(
+            $space->name.': Praxcamp',
+            $space->description ?: 'Join the '.$space->name.' discussion space on Praxcamp.',
+        );
     }
 
     #[Computed]

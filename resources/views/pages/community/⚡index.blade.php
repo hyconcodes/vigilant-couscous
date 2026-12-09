@@ -3,11 +3,20 @@
 use App\Models\Space;
 use App\Models\Thread;
 use App\Support\Community\CommunityFeed;
+use App\Support\Seo\PageMeta;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component
 {
+    public function mount(): void
+    {
+        PageMeta::share(
+            'Community: Praxcamp',
+            'Ask questions, share progress and talk through problems with other Praxcamp learners.',
+        );
+    }
+
     #[Computed]
     public function feed()
     {

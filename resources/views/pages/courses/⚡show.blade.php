@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Course;
+use App\Support\Seo\PageMeta;
+use App\Support\Seo\Schema;
 use Livewire\Component;
 
 new class extends Component
@@ -18,6 +20,15 @@ new class extends Component
 
         $this->course = $course->load(['items.build.owner', 'items.build.topic', 'topic', 'owner', 'prices']);
         $this->owns = auth()->check() && (auth()->user()->hasEntitlement($course) || $course->isOwnedBy(auth()->user()));
+
+        PageMeta::share(
+            $course->title.': Praxcamp',
+            $course->summary,
+            $course->isPublished() ? 'index, follow' : 'noindex, nofollow',
+            $course->coverUrl(),
+            'article',
+            Schema::course($course, PageMeta::canonical()),
+        );
     }
 };
 ?>

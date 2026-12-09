@@ -115,14 +115,15 @@ See section 8 for rules. Summary:
 - PWA shell: `/manifest.webmanifest` (standalone, shortcuts for Explore, Community, My learning), 192/512 PNG icons plus a maskable SVG, theme colours and an app install prompt. The app remains fully usable without installing.
 - **Appearance:** light, dark or system (default system). The choice is per user (`profiles.theme`) and syncs across devices; guests persist locally in the browser. All UI uses semantic tokens from the `praxcamp-ui` skill; no raw colours or per-component `dark:` overrides.
 
-### 5.8 SEO requirements (documented, not built yet)
+### 5.8 SEO requirements (implemented 2026-12-09)
 - Every public page has a unique `<title>` and meta description. Pattern: `<Page>: Praxcamp`; home is `Praxcamp: Learn Tech from Zero`.
 - Home meta description: "Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio."
-- Canonical URLs on every public page, using `APP_URL`; never hardcode a domain.
-- `sitemap.xml` and `robots.txt`; Open Graph and Twitter tags.
-- Schema.org `Course` data on Course and Build pages.
+- Canonical URLs on every public page, generated from `APP_URL`; never hardcode a domain.
+- `sitemap.xml` and `robots.txt` are served by controllers. The sitemap lists public static pages, active spaces and threads, published public Builds, published Courses/Playlists/Paths, portfolios with public Showcases and public Showcases. `robots.txt` disallows private application paths and points at the sitemap.
+- Open Graph and Twitter tags on every page, with a default icon image and cover images where available.
+- Schema.org `Course` JSON-LD on Course and Build pages, including price offers for paid items. Public Showcases use `CreativeWork` JSON-LD.
 - Public Showcases are indexable only when visibility is `public`; unlisted and private Showcases are `noindex`.
-- Implement with the milestone 4 discovery/SEO pass, not during the rename.
+- Draft content viewed by its owner is `noindex`. Private pages (`/learn`, `/me`, `/settings`, `/studio`, `/admin`, `/checkout`, `/generate`, auth pages) default to `noindex, nofollow`.
 
 ---
 
@@ -257,6 +258,7 @@ Every Step must end with at least one required `checkpoint`.
 6. **Proof of work:** Showcase editor, visibility picker, Portfolio and public Showcase pages.
 7. **AI:** gateway, learner Build generation, Showcase write-up, publisher assist.
 8. **Community + push:** follows, feed, spaces, reports/moderation, Web Push, PWA install. **Done.**
+9. **SEO pass:** per-page titles/descriptions, canonicals, OG/Twitter tags, `sitemap.xml`, `robots.txt`, schema.org `Course` data and Showcase indexing rules. **Done.**
 Each milestone is done when it works at 390px and desktop, has empty/loading/error states, has the tests listed in section 11, and this file is updated if a decision changed.
 
 ## 14. Working agreement for the agent

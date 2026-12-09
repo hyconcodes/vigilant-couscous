@@ -1,7 +1,10 @@
 <?php
 
+use App\Enums\Visibility;
 use App\Models\Build;
 use App\Models\Showcase;
+use App\Support\Seo\PageMeta;
+use App\Support\Seo\Schema;
 use Livewire\Component;
 
 new class extends Component
@@ -25,6 +28,17 @@ new class extends Component
         abort_unless($build->isVisibleTo(auth()->user()), 404);
 
         $this->build = $build->load(['steps', 'topic', 'owner', 'prices']);
+
+        $isIndexable = $build->isPublished() && $build->visibility === Visibility::Public;
+
+        PageMeta::share(
+            $build->title.': Praxcamp',
+            $build->summary,
+            $isIndexable ? 'index, follow' : 'noindex, nofollow',
+            $build->coverUrl(),
+            'article',
+            Schema::course($build, PageMeta::canonical()),
+        );
 
         if (auth()->check()) {
             $user = auth()->user();

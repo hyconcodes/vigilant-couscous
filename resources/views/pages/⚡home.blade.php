@@ -1,7 +1,7 @@
 <?php
 
 use App\Support\PlatformSettings;
-use Illuminate\Support\Facades\View;
+use App\Support\Seo\PageMeta;
 use Livewire\Component;
 
 new class extends Component
@@ -25,12 +25,10 @@ new class extends Component
         $this->assistantName = $platform->assistantName();
         $this->assistantAvatar = $platform->assistantAvatarUrl();
 
-        View::share([
-            'pageTitle' => 'Praxcamp: Learn Tech from Zero',
-            'pageDescription' => 'Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
-            'ogTitle' => 'Praxcamp: Learn Tech from Zero',
-            'ogDescription' => 'Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
-        ]);
+        PageMeta::share(
+            'Praxcamp: Learn Tech from Zero',
+            'Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
+        );
     }
 };
 ?>

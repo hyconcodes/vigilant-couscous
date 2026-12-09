@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\PlatformSettings;
+use App\Support\Seo\PageMeta;
 use Livewire\Component;
 
 new class extends Component
@@ -14,6 +15,11 @@ new class extends Component
         $platform = app(PlatformSettings::class);
         $this->platformName = $platform->name();
         $this->tagline = $platform->tagline();
+
+        PageMeta::share(
+            'About: Praxcamp',
+            'Praxcamp helps beginners learn tech from zero through small Builds, real projects and a Portfolio they can share.',
+        );
     }
 };
 ?>

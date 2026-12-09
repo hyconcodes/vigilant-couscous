@@ -1,4 +1,9 @@
-@php($platform = app(\App\Support\PlatformSettings::class))
+@php
+    $platform = app(\App\Support\PlatformSettings::class);
+    $canonical = $canonicalUrl ?? \App\Support\Seo\PageMeta::canonical();
+    $robots = $robots ?? 'noindex, nofollow';
+    $ogImage = $ogImage ?? url('/icons/icon-512.png');
+@endphp
 
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -16,18 +21,23 @@
 
         <title>{{ $pageTitle ?? $title ?? $platform->name() }}</title>
         <meta name="description" content="{{ $pageDescription ?? $description ?? $platform->tagline() }}">
+        <link rel="canonical" href="{{ $canonical }}">
+        <meta name="robots" content="{{ $robots }}">
 
         <meta property="og:site_name" content="{{ $platform->name() }}">
         <meta property="og:type" content="{{ $ogType ?? 'website' }}">
         <meta property="og:title" content="{{ $ogTitle ?? $pageTitle ?? $title ?? $platform->name() }}">
         <meta property="og:description" content="{{ $ogDescription ?? $pageDescription ?? $description ?? $platform->tagline() }}">
-        <meta property="og:url" content="{{ $ogUrl ?? url()->current() }}">
-        @if ($ogImage ?? null)
-            <meta property="og:image" content="{{ $ogImage }}">
-        @endif
-        <meta name="twitter:card" content="{{ ($ogImage ?? null) ? 'summary_large_image' : 'summary' }}">
+        <meta property="og:url" content="{{ $ogUrl ?? $canonical }}">
+        <meta property="og:image" content="{{ $ogImage }}">
+        <meta name="twitter:card" content="summary_large_image">
         <meta name="twitter:title" content="{{ $ogTitle ?? $pageTitle ?? $title ?? $platform->name() }}">
         <meta name="twitter:description" content="{{ $ogDescription ?? $pageDescription ?? $description ?? $platform->tagline() }}">
+        <meta name="twitter:image" content="{{ $ogImage }}">
+
+        @if ($schemaJson ?? null)
+            <script type="application/ld+json">{!! $schemaJson !!}</script>
+        @endif
 
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 

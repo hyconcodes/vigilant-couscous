@@ -3,6 +3,7 @@
 use App\Models\Path;
 use App\Support\Content\ContentLink;
 use App\Support\Discovery\PathProgress;
+use App\Support\Seo\PageMeta;
 use Livewire\Component;
 
 new class extends Component
@@ -20,6 +21,14 @@ new class extends Component
 
         $this->path = $path->load(['phases.items.itemable.topic', 'phases.items.itemable.owner', 'topic', 'owner', 'prices']);
         $this->owns = auth()->check() && (auth()->user()->hasEntitlement($path) || $path->isOwnedBy(auth()->user()));
+
+        PageMeta::share(
+            $path->title.': Praxcamp',
+            $path->summary,
+            $path->isPublished() ? 'index, follow' : 'noindex, nofollow',
+            $path->coverUrl(),
+            'article',
+        );
 
         if (auth()->check()) {
             $this->progress = app(PathProgress::class)->for($this->path, auth()->user());

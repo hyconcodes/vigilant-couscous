@@ -3,6 +3,8 @@
 use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethStreamController;
 use App\Http\Controllers\PushSubscriptionController;
+use App\Http\Controllers\RobotsController;
+use App\Http\Controllers\SitemapController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -10,6 +12,9 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/auth.php';
 
 Route::post('/webhooks/bachs', BachsWebhookController::class)->name('webhooks.bachs');
+
+Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
+Route::get('/robots.txt', RobotsController::class)->name('robots');
 
 Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');

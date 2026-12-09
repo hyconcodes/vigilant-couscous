@@ -6,7 +6,9 @@ use App\Models\Space;
 use App\Models\Thread;
 use App\Models\ThreadPost;
 use App\Support\Content\MarkdownRenderer;
+use App\Support\Seo\PageMeta;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\RateLimiter;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -29,6 +31,12 @@ new class extends Component
 
         $this->space = $space->load('topic');
         $this->thread = $thread->load('user');
+
+        PageMeta::share(
+            $thread->title.': Praxcamp',
+            Str::limit(strip_tags($thread->body), 155) ?: 'A discussion in '.$space->name.' on Praxcamp.',
+            $thread->status === PostStatus::Published ? 'index, follow' : 'noindex, nofollow',
+        );
     }
 
     #[Computed]

@@ -1,7 +1,7 @@
 <?php
 
 use App\Models\User;
-use Illuminate\Support\Facades\View;
+use App\Support\Seo\PageMeta;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
@@ -17,12 +17,10 @@ new class extends Component
         $description = $this->user->profile?->headline
             ?: 'Learner-documented Showcases by '.$this->user->name.' on Praxcamp.';
 
-        View::share([
-            'pageTitle' => $this->user->name.' (@'.$this->user->username.'): Praxcamp',
-            'pageDescription' => Str::limit($description, 160),
-            'ogTitle' => $this->user->name.' on Praxcamp',
-            'ogDescription' => Str::limit($description, 160),
-        ]);
+        PageMeta::share(
+            $this->user->name.' (@'.$this->user->username.'): Praxcamp',
+            $description,
+        );
     }
 
     #[Computed]

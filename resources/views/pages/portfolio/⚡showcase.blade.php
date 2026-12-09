@@ -4,7 +4,8 @@ use App\Models\Showcase;
 use App\Models\User;
 use App\Support\Assets\AssetUrl;
 use App\Support\Content\MarkdownRenderer;
-use Illuminate\Support\Facades\View;
+use App\Support\Seo\PageMeta;
+use App\Support\Seo\Schema;
 use Illuminate\Support\Str;
 use Livewire\Component;
 
@@ -20,19 +21,18 @@ new class extends Component
         abort_unless($showcase->isVisibleTo(auth()->user()), 404);
 
         $this->user = $user->load('profile');
-        $this->showcase = $showcase->load('build.topic');
+        $this->showcase = $showcase->load(['build.topic', 'user']);
 
         $description = Str::limit(strip_tags((string) $showcase->summary_final), 160);
 
-        View::share([
-            'pageTitle' => $showcase->title.': Praxcamp',
-            'pageDescription' => $description !== '' ? $description : 'A learner-documented Showcase by '.$user->name.'.',
-            'ogTitle' => $showcase->title,
-            'ogDescription' => $description,
-            'ogType' => 'article',
-            'ogImage' => $this->coverImageUrl(),
-            'ogUrl' => route('portfolio.showcase', ['user' => $user->username, 'showcase' => $showcase]),
-        ]);
+        PageMeta::share(
+            $showcase->title.': Praxcamp',
+            $description !== '' ? $description : 'A learner-documented Showcase by '.$user->name.'.',
+            $showcase->isPubliclyListed() ? 'index, follow' : 'noindex, nofollow',
+            $this->coverImageUrl(),
+            'article',
+            Schema::showcase($showcase, PageMeta::canonical()),
+        );
     }
 
     public function isOwner(): bool
