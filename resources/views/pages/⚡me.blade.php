@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\AiGenerationKind;
+use App\Enums\AiGenerationStatus;
 use App\Enums\EntitlementSource;
+use App\Models\AiGeneration;
 use App\Models\Build;
 use App\Support\Content\ContentLink;
 use Livewire\Attributes\Computed;
@@ -12,6 +15,22 @@ new class extends Component
     public function subscription()
     {
         return auth()->user()->activeSubscription();
+    }
+
+    #[Computed]
+    public function generated()
+    {
+        return AiGeneration::query()
+            ->where('user_id', auth()->id())
+            ->whereIn('kind', [AiGenerationKind::LearnerBuild, AiGenerationKind::JobPlan])
+            ->where('status', AiGenerationStatus::Succeeded)
+            ->whereNotNull('subject_type')
+            ->with('subject')
+            ->latest()
+            ->take(8)
+            ->get()
+            ->filter(fn (AiGeneration $generation): bool => $generation->subject !== null)
+            ->values();
     }
 
     #[Computed]
@@ -85,6 +104,8 @@ new class extends Component
             {{ $this->subscription ? 'Extend access' : 'See plans' }}
         </x-ui.button>
     </div>
+
+    <x-ui.generated-content :items="$this->generated" />
 
     <div class="mt-8 grid gap-4 md:grid-cols-2">
         <section class="card p-5 md:col-span-2 md:p-6">

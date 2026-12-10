@@ -103,6 +103,7 @@ All cards: `.card`, whole card is one link (`wire:navigate`), min tap height 44p
 | **Playlist card** | cover with a second offset layer behind it to hint a collection, item count, curator |
 | **Showcase card** | cover (screenshot or gradient), title, author avatar+name, date, `Learner-documented` badge, up to 3 skill chips |
 | **Explore content card** | `x-ui.content-card`: 16:9 cover, level badge top-left, access badge top-right, duration bottom-right, type/topic eyebrow, title, summary, mentor avatar+name. Use 3 per topic section. |
+| **Generated content card** | `x-ui.generated-content`: compact 80px cover, type chip, draft/published status, title, summary, generated date. Use on My learning and Generate so learner-created drafts never disappear. |
 
 `x-ui.cover` supports `fill` + `label` props for hero backgrounds: `fill` makes it an absolute full-bleed image/gradient, `label=false` hides the topic label. Hero overlays use `from-code` gradients and `text-code-fg`.
 

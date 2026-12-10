@@ -52,6 +52,22 @@ new class extends Component
         return app(AiQuota::class)->remaining(auth()->user(), AiGenerationKind::LearnerBuild);
     }
 
+    #[Computed]
+    public function generated()
+    {
+        return AiGeneration::query()
+            ->where('user_id', auth()->id())
+            ->whereIn('kind', [AiGenerationKind::LearnerBuild, AiGenerationKind::JobPlan])
+            ->where('status', AiGenerationStatus::Succeeded)
+            ->whereNotNull('subject_type')
+            ->with('subject')
+            ->latest()
+            ->take(8)
+            ->get()
+            ->filter(fn (AiGeneration $generation): bool => $generation->subject !== null)
+            ->values();
+    }
+
     public function generate(QueueAiGeneration $queue): void
     {
         if ($this->mode === 'job') {
@@ -340,6 +356,8 @@ new class extends Component
             </section>
         </aside>
     </div>
+
+    <x-ui.generated-content :items="$this->generated" />
 
     @if ($generationId && ! in_array($generationStatus, ['succeeded', 'failed'], true))
         <div wire:poll.2s="checkGeneration" aria-hidden="true"></div>

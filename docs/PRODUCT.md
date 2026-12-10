@@ -83,6 +83,7 @@ See section 8 for rules. Summary:
 - **Showcase write-up:** drafted from the learner's own Checkpoint responses.
 - **Job-description planner:** paste a job description (treated as untrusted input) and generate a private Build, Playlist or phased Path of Builds that produces relevant evidence. Never publish automatically.
 - **Learning companion (`Beth`):** on learning pages, highlight text or code and ask "Explain this", "Break this down" or "Give me step by step". Beth streams an answer grounded in the current Build, Step, completed and remaining Steps, Paths, recent Builds, Portfolio and owned content. Her name and avatar are admin-editable (PNG/JPG/WebP/GIF) with a bundled default avatar.
+- **Generated content stays visible:** learner-generated Builds, Playlists and Paths are always listed on My learning and the Generate page, even while draft/private and after a subscription ends. Owners keep access to their own generated content.
 
 ### 5.4 Portfolio and proof of work (core product)
 - On finishing a Build the learner reaches the **Showcase editor**: AI drafts a summary, skills practiced, and challenges/how solved, **only from the learner's own responses**. The learner edits everything.
