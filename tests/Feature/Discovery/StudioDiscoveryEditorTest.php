@@ -99,7 +99,7 @@ it('publishes a complete path from the editor', function () {
         ->call('addBuild', 0)
         ->call('publish')
         ->assertHasNoErrors()
-        ->assertSet('status', 'published');
+        ->assertSet('status', 'pending_review');
 
-    expect($path->fresh()->status)->toBe(BuildStatus::Published);
+    expect($path->fresh()->status)->toBe(BuildStatus::PendingReview);
 });

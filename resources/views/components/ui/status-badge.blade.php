@@ -7,6 +7,8 @@
 
     $tone = match ($value) {
         \App\Enums\BuildStatus::Published => 'free',
+        \App\Enums\BuildStatus::PendingReview => 'paid',
+        \App\Enums\BuildStatus::Declined => 'error',
         \App\Enums\BuildStatus::Unpublished => 'ai',
         default => 'locked',
     };

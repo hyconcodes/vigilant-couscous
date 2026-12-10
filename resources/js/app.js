@@ -2,6 +2,7 @@ import './theme';
 import './toasts';
 import './beth';
 import './push';
+import './password-toggle';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

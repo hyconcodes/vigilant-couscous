@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable([
     'owner_id', 'title', 'slug', 'summary', 'intro', 'level', 'topic_id',
     'cover_path', 'access', 'status', 'published_at',
+    'review_note', 'submitted_at', 'reviewed_at', 'reviewed_by',
 ])]
 class Course extends Model
 {
@@ -33,6 +34,8 @@ class Course extends Model
             'access' => AccessType::class,
             'status' => BuildStatus::class,
             'published_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -44,6 +47,11 @@ class Course extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function topic(): BelongsTo

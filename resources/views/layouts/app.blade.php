@@ -58,9 +58,11 @@
                         <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Explore
                         </a>
-                        <a href="{{ route('generate') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
-                            Generate
-                        </a>
+                        @if (auth()->user()->role === \App\Enums\Role::Learner || auth()->user()->isSuperadmin())
+                            <a href="{{ route('generate') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                                Generate
+                            </a>
+                        @endif
                         <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Community
                         </a>

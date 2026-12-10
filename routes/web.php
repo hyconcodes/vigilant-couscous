@@ -74,6 +74,7 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
     Route::livewire('/plans', 'pages::admin.plans.index')->name('plans.index');
+    Route::livewire('/reviews', 'pages::admin.reviews.index')->name('reviews.index');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
     Route::livewire('/withdrawals', 'pages::admin.withdrawals.index')->name('withdrawals.index');
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');

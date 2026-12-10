@@ -23,6 +23,7 @@ use Illuminate\Support\Collection;
 #[Fillable([
     'owner_id', 'origin', 'title', 'slug', 'summary', 'level', 'topic_id',
     'cover_path', 'access', 'status', 'visibility', 'ai_assisted', 'published_at',
+    'review_note', 'submitted_at', 'reviewed_at', 'reviewed_by',
 ])]
 class Build extends Model
 {
@@ -41,6 +42,8 @@ class Build extends Model
             'visibility' => Visibility::class,
             'ai_assisted' => 'boolean',
             'published_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -52,6 +55,11 @@ class Build extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function topic(): BelongsTo

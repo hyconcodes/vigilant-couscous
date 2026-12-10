@@ -243,11 +243,13 @@ new class extends Component
         $this->playlist = $this->playlist->refresh()->load('items');
 
         try {
-            $this->playlist = app(PublishPlaylist::class)->handle($this->playlist);
+            $this->playlist = app(PublishPlaylist::class)->handle($this->playlist, auth()->user());
             $this->status = $this->playlist->status->value;
             $this->slugLocked = true;
             $this->checklist = [];
-            $this->dispatch('toast', type: 'success', message: 'Published. The Playlist is now public.');
+            $this->dispatch('toast', type: 'success', message: $this->status === 'pending_review'
+                ? 'Submitted for review. It becomes public after approval.'
+                : 'Published. The Playlist is now public.');
         } catch (ValidationException $exception) {
             $this->checklist = $exception->errors()['checklist'] ?? ['Fix the checklist before publishing.'];
         }
@@ -332,14 +334,22 @@ new class extends Component
                 <span class="text-xs text-muted">{{ $saveState === 'saving' ? 'Saving…' : ($saveState === 'saved' ? 'Saved' : 'Save failed') }}</span>
             </div>
             <h1 class="mt-1 truncate text-2xl font-bold tracking-[-0.01em]">{{ $title ?: 'Untitled Playlist' }}</h1>
+            @if ($playlist->review_note)
+                <p class="mt-2 rounded-control border border-line bg-canvas px-3 py-2 text-sm text-muted">
+                    <span class="font-semibold text-fg">Review note:</span> {{ $playlist->review_note }}
+                </p>
+            @endif
         </div>
 
         <div class="flex flex-wrap gap-2">
             @if ($status === 'published')
                 <x-ui.button href="{{ route('playlists.show', $playlist) }}" wire:navigate variant="secondary" class="w-auto">View public page</x-ui.button>
                 <x-ui.button type="button" wire:click="unpublish" variant="secondary" class="w-auto">Unpublish</x-ui.button>
+                @unless (auth()->user()->isSuperadmin())
+                    <x-ui.button type="button" wire:click="publish" variant="secondary" class="w-auto">Submit changes for review</x-ui.button>
+                @endunless
             @else
-                <x-ui.button type="button" wire:click="publish" class="w-auto">Publish</x-ui.button>
+                <x-ui.button type="button" wire:click="publish" class="w-auto">{{ auth()->user()->isSuperadmin() ? 'Publish' : 'Submit for review' }}</x-ui.button>
             @endif
         </div>
     </div>

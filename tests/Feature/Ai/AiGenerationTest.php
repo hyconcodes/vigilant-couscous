@@ -255,25 +255,23 @@ it('writes a grounded Showcase draft from the learner responses', function () {
     ShowcaseWriteupAgent::assertPrompted(fn ($prompt): bool => str_contains($prompt->prompt, 'I built the form and the list.'));
 });
 
-it('drives learner generation from the generate page', function () {
-    BuildDraftAgent::fake([AiFixtures::buildDraft()]);
-
+it('shows only job-description generation to learners', function () {
     $user = User::factory()->create();
-    $topic = Topic::factory()->create();
 
     $this->actingAs($user);
 
     Livewire::test('pages::generate.show')
-        ->set('goal', 'Build a small todo app')
-        ->set('topicId', $topic->id)
-        ->set('level', 'beginner')
-        ->set('timeAvailable', '3_5')
-        ->call('generate')
-        ->assertHasNoErrors()
-        ->call('checkGeneration')
-        ->assertRedirect(route('builds.show', Build::query()->firstOrFail()));
+        ->assertSee('Paste the job description')
+        ->assertDontSee('My own goal')
+        ->assertDontSee('What do you want to build or learn?');
+});
 
-    expect(Build::query()->firstOrFail()->origin)->toBe(BuildOrigin::AiLearner);
+it('blocks mentors from the learner generate page', function () {
+    $mentor = User::factory()->mentor()->create();
+
+    $this->actingAs($mentor)
+        ->get(route('generate'))
+        ->assertForbidden();
 });
 
 it('drives publisher draft generation from the Studio create page', function () {
@@ -390,7 +388,6 @@ it('drives a job-description Path from the generate page', function () {
     $this->actingAs($user);
 
     Livewire::test('pages::generate.show')
-        ->set('mode', 'job')
         ->set('jobDescription', 'Frontend developer: HTML, CSS, JavaScript.')
         ->set('planOutput', 'path')
         ->set('topicId', $topic->id)

@@ -16,7 +16,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
-#[Fillable(['name', 'username', 'email', 'password', 'role', 'preferred_currency', 'country'])]
+#[Fillable(['name', 'username', 'email', 'password', 'role', 'preferred_currency', 'country', 'banned_at', 'banned_reason', 'banned_by'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -35,6 +35,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'role' => Role::class,
             'preferred_currency' => Currency::class,
+            'banned_at' => 'datetime',
         ];
     }
 
@@ -216,6 +217,16 @@ class User extends Authenticatable
         $role = $role instanceof Role ? $role : Role::from($role);
 
         return $this->role === $role;
+    }
+
+    public function isBanned(): bool
+    {
+        return $this->banned_at !== null;
+    }
+
+    public function canPublish(): bool
+    {
+        return ! $this->isBanned() && $this->role->canPublish();
     }
 
     public function isMentor(): bool

@@ -15,7 +15,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['owner_id', 'title', 'slug', 'summary', 'description', 'topic_id', 'level', 'cover_path', 'access', 'status', 'published_at'])]
+#[Fillable(['owner_id', 'title', 'slug', 'summary', 'description', 'topic_id', 'level', 'cover_path', 'access', 'status', 'published_at', 'review_note', 'submitted_at', 'reviewed_at', 'reviewed_by'])]
 class Playlist extends Model
 {
     use HasFactory, HasPrices, SoftDeletes;
@@ -30,6 +30,8 @@ class Playlist extends Model
             'access' => AccessType::class,
             'status' => BuildStatus::class,
             'published_at' => 'datetime',
+            'submitted_at' => 'datetime',
+            'reviewed_at' => 'datetime',
         ];
     }
 
@@ -41,6 +43,11 @@ class Playlist extends Model
     public function owner(): BelongsTo
     {
         return $this->belongsTo(User::class, 'owner_id');
+    }
+
+    public function reviewedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function topic(): BelongsTo

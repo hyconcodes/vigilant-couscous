@@ -151,7 +151,8 @@ Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, d
 
 ## 6. Forms
 
-- **Field:** `.field` (`border-edge bg-canvas text-fg placeholder:text-muted`), visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`.
+- **Field:** `.field` (`border-edge bg-canvas text-fg placeholder:text-muted`), visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`. Password fields include an eye toggle (`data-password-toggle`) with Show/Hide labels and `aria-pressed`.
+- **Review statuses:** `pending_review` uses the paid/amber badge tone; `declined` uses danger. The admin review queue shows the note field, Approve and publish, Decline with note, and Ban mentor.
 - **Visibility picker** (`x-visibility-picker`, no default):
 
 ```blade

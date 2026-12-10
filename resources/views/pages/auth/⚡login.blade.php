@@ -32,6 +32,7 @@ new class extends Component
         if (! Auth::attempt([
             'email' => Str::lower($this->email),
             'password' => $this->password,
+            'banned_at' => null,
         ], $this->remember)) {
             RateLimiter::hit($key, 60);
 

@@ -40,7 +40,7 @@ it('adds a step and block from the builder', function () {
         ->and($lastBlocks->contains(fn (array $block): bool => $block['type'] === 'callout'))->toBeTrue();
 });
 
-it('publishes a complete build from the builder', function () {
+it('submits a complete build for review from the builder', function () {
     $build = Build::factory()->withSteps()->create(['summary' => 'Ready.']);
     $this->actingAs($build->owner);
 
@@ -48,7 +48,7 @@ it('publishes a complete build from the builder', function () {
         ->call('publish')
         ->assertHasNoErrors();
 
-    expect($build->fresh()->status)->toBe(BuildStatus::Published);
+    expect($build->fresh()->status)->toBe(BuildStatus::PendingReview);
 });
 
 it('blocks an incomplete build from the builder', function () {

@@ -52,7 +52,8 @@ Originality rule: Praxcamp is inspired by project-based learning platforms but m
 | Generate a private Build with AI | yes (quota) | yes | yes |
 | Create Showcase, follow, comment, post in spaces | yes | yes | yes |
 | Apply to become a mentor | yes | n/a | n/a |
-| Create/publish Builds, Courses, Playlists, Paths; use AI assist | no | yes (own) | yes (any) |
+| Create/submit Builds, Courses, Playlists, Paths; use AI assist | no | yes (own, review required) | yes (any, direct publish) |
+| Approve/decline content with a note; ban mentor accounts | no | no | yes |
 | Manage subscription plans and prices | no | no | yes |
 | Review legacy withdrawals and money records | no | no | yes |
 
@@ -78,7 +79,7 @@ A mentor is a learner with extra rights; one account, role `learner|mentor|super
 
 ### 5.3 AI generation (both learners and publishers)
 See section 8 for rules. Summary:
-- **Learner:** goal + topic + level + time available → a **private** Build draft (never listed, never sold).
+- **Learner:** paste a **job description** → a private Build, Playlist or Path draft that targets the evidence that role asks for. The learner “own goal” mode is hidden for now; mentors generate their own goals from Studio Create Build.
 - **Publisher:** topic → outline; outline → Step blocks; rewrite/simplify a block. Output always lands as an editable draft flagged `ai_assisted`; the publisher must review before publishing.
 - **Showcase write-up:** drafted from the learner's own Checkpoint responses.
 - **Job-description planner:** paste a job description (treated as untrusted input) and generate a private Build, Playlist or phased Path of Builds that produces relevant evidence. Never publish automatically.
@@ -103,6 +104,7 @@ See section 8 for rules. Summary:
 
 ### 5.6 Mentor Studio
 - Apply → superadmin approves → Studio unlocked. Mentors then publish freely; the superadmin can unpublish anything.
+- **Review before public:** mentor/publisher Builds, Courses, Playlists, Paths and AI-generated drafts go to `pending_review` when submitted. Superadmin content publishes directly. The review queue supports approve, decline with a note, and account ban. Existing published content stays public until its next republish.
 - **Block builder:** drag to reorder blocks and steps, add-block menu, autosave drafts, preview as learner, publish checklist (title, summary, level, topic, at least 1 Step).
 - **Pricing:** all published content is included in the subscription; mentors do not set per-item prices.
 - **Publisher guide:** first-time publishers get a Studio prompt to read a guide covering the platform overview, Build/Step/Course/Playlist/Path definitions, how to write a Course, quality rules, publishing/access, and how Beth assists. They can agree or decline (recorded with version/timestamp), change the answer, and reopen the guide from Studio anytime. Declining never blocks Studio.
@@ -206,11 +208,12 @@ Every Step must end with at least one required `checkpoint`.
 
 ## 9. Data model (main tables; add `created_at/updated_at`, indexes and foreign keys)
 
-- `users`: name, username (unique), email, password, `role`, `preferred_currency`, country.
+- `users`: name, username (unique), email, password, `role`, `preferred_currency`, country, `banned_at`, `banned_reason`, `banned_by`.
 - `profiles`: user_id, headline, bio, avatar_path, links (json), notification_preferences (json), mentor_bio, theme (`light|dark|system`, default `system`).
 - `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
 - `topics`: name, slug, parent_id.
-- `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|paid`), status, visibility, ai_assisted, published_at.
+- `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|paid`), status (`draft|pending_review|published|declined|unpublished`), visibility, ai_assisted, published_at.
+- Review fields on `builds`, `courses`, `playlists`, `paths`: `review_note`, `submitted_at`, `reviewed_at`, `reviewed_by`.
 - `steps`: build_id, position, title, est_minutes, is_free_preview, blocks (json).
 - `courses` / `course_items(course_id, build_id, position)`.
 - `playlists` / `playlist_items(playlist_id, itemable_type, itemable_id, position, note)`.
@@ -249,7 +252,7 @@ Every Step must end with at least one required `checkpoint`.
 - Rate-limit AI, comments, auth, push subscription and webhook endpoints.
 - Authorization on every read of step content (entitlement check), not only on the page.
 - Encrypt bank details; never log card/bank data, tokens or full payloads containing secrets.
-- Admin actions (unpublish, ban, plan changes, legacy money adjustments) write `audit_logs` and confirm in the UI.
+- Admin actions (approve/decline content, ban an account, unpublish, plan changes, legacy money adjustments) write `audit_logs` and confirm in the UI.
 - Show only minimal personal data on public pages (username, name, headline, Showcases).
 
 ## 13. Build order (milestones)
@@ -309,3 +312,4 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 31 | Product name and starter Path | Decided: renamed from Praxmind to **Praxcamp**; tagline **"Learn tech from zero."**; supporting line **"Small steps, real projects, a portfolio you can share."**; starter Path is **Zero Path**, first recommendation for learners who have never coded (2026-12-09) |
 | 32 | UI font | Decided: **Bricolage Grotesque**, self-hosted (opsz build); code font JetBrains Mono. Supersedes the 2026-12-08 typography row (2026-12-09) |
 | 33 | Monetization | Decided: prepaid subscription plans only. Daily ₦2,000/$2, weekly ₦8,000/$6, monthly ₦25,000/$15, 2m ₦45,000/$28, 3m ₦60,000/$39, 6m ₦110,000/$69, 8m ₦140,000/$89, 12m ₦180,000/$120. No auto-renew; buying again extends from expiry. Superadmin and own mentor content exempt. Old per-item purchases grandfathered; mentor wallets/withdrawals legacy only (2026-12-09) |
+| 34 | Content review and generator roles | Decided: learner /generate is job-description only; mentor own-goal AI stays in Studio Create Build. All publisher/mentor content, including AI-generated drafts, requires superadmin approval before public. Review supports approve, decline with a note, and account ban. Existing published content stays public until republished. Passwords use an eye toggle on all password fields (2026-12-10) |

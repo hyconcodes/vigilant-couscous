@@ -5,12 +5,18 @@ namespace App\Enums;
 enum BuildStatus: string
 {
     case Draft = 'draft';
+    case PendingReview = 'pending_review';
     case Published = 'published';
+    case Declined = 'declined';
     case Unpublished = 'unpublished';
 
     public function label(): string
     {
-        return ucfirst($this->value);
+        return match ($this) {
+            self::PendingReview => 'Pending review',
+            self::Declined => 'Declined',
+            default => ucfirst($this->value),
+        };
     }
 
     public function isPublished(): bool

@@ -1,8 +1,13 @@
 <?php
 
+use App\Enums\BuildStatus;
 use App\Enums\Role;
 use App\Models\AuditLog;
+use App\Models\Build;
+use App\Models\Course;
 use App\Models\MentorApplication;
+use App\Models\Path;
+use App\Models\Playlist;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
 use Livewire\Component;
@@ -17,6 +22,8 @@ new class extends Component
 
     public int $auditEntries = 0;
 
+    public int $pendingReviews = 0;
+
     public function mount(): void
     {
         Gate::authorize('access-admin');
@@ -25,6 +32,8 @@ new class extends Component
         $this->mentors = User::query()->where('role', Role::Mentor)->count();
         $this->learners = User::query()->where('role', Role::Learner)->count();
         $this->auditEntries = AuditLog::query()->count();
+        $this->pendingReviews = collect([Build::class, Course::class, Playlist::class, Path::class])
+            ->sum(fn (string $modelClass): int => $modelClass::query()->where('status', BuildStatus::PendingReview)->count());
     }
 };
 ?>
@@ -38,10 +47,15 @@ new class extends Component
         </div>
     </div>
 
-    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         <a href="{{ route('admin.applications.index') }}" wire:navigate class="card p-5 transition hover:shadow-lift">
             <p class="text-sm text-muted">Pending applications</p>
             <p class="mt-2 text-3xl font-bold tabular-nums">{{ $pendingApplications }}</p>
+            <p class="mt-2 text-sm font-medium text-brand-fg">Review queue</p>
+        </a>
+        <a href="{{ route('admin.reviews.index') }}" wire:navigate class="card p-5 transition hover:shadow-lift">
+            <p class="text-sm text-muted">Content reviews</p>
+            <p class="mt-2 text-3xl font-bold tabular-nums">{{ $pendingReviews }}</p>
             <p class="mt-2 text-sm font-medium text-brand-fg">Review queue</p>
         </a>
         <div class="card p-5">
@@ -78,6 +92,13 @@ new class extends Component
             <div>
                 <h2 class="text-lg font-bold">Subscription plans</h2>
                 <p class="mt-1 text-sm text-muted">Set NGN/USD prices and daily through yearly access.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.reviews.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Content review</h2>
+                <p class="mt-1 text-sm text-muted">Approve, decline with a note, or ban a mentor.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>
