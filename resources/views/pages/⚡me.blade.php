@@ -266,8 +266,15 @@ new class extends Component
                     <dd class="truncate font-medium">{{ auth()->user()->email }}</dd>
                 </div>
                 <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted">Currency</dt>
-                    <dd class="font-medium">{{ auth()->user()->preferred_currency->value }}</dd>
+                    <dt class="text-muted">Country</dt>
+                    <dd class="flex items-center gap-2 font-medium">
+                        @if (auth()->user()->country && isset(config('countries')[auth()->user()->country]))
+                            <img src="/flags/4x3/{{ strtolower(auth()->user()->country) }}.svg" alt="" class="h-4 w-6 rounded-sm object-cover">
+                            {{ config('countries')[auth()->user()->country] }}
+                        @else
+                            Not set
+                        @endif
+                    </dd>
                 </div>
             </dl>
             <div class="mt-4">

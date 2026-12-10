@@ -39,6 +39,10 @@ return [
         'base_url' => env('BACHS_BASE_URL', 'https://sandbox-api.bachs.io'),
         'api_key' => env('BACHS_API_KEY'),
         'webhook_secret' => env('BACHS_WEBHOOK_SECRET'),
+        'payment_methods' => array_values(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('BACHS_PAYMENT_METHODS', 'NGN_BANK_TRANSFER,USD_CARD,CRYPTO')),
+        ))),
     ],
 
 ];

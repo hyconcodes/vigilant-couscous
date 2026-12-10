@@ -104,6 +104,7 @@ All cards: `.card`, whole card is one link (`wire:navigate`), min tap height 44p
 | **Showcase card** | cover (screenshot or gradient), title, author avatar+name, date, `Learner-documented` badge, up to 3 skill chips |
 | **Explore content card** | `x-ui.content-card`: 16:9 cover, level badge top-left, access badge top-right, duration bottom-right, type/topic eyebrow, title, summary, mentor avatar+name. Use 3 per topic section. |
 | **Generated content card** | `x-ui.generated-content`: compact 80px cover, type chip, draft/published status, title, summary, generated date. Use on My learning and Generate so learner-created drafts never disappear. |
+| **Avatar with flag** | `x-ui.avatar` overlays the user's self-hosted SVG country flag at bottom-right. No country means no flag. Do not add flag logic per screen. |
 
 `x-ui.cover` supports `fill` + `label` props for hero backgrounds: `fill` makes it an absolute full-bleed image/gradient, `label=false` hides the topic label. Hero overlays use `from-code` gradients and `text-code-fg`.
 
@@ -152,6 +153,7 @@ Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, d
 ## 6. Forms
 
 - **Field:** `.field` (`border-edge bg-canvas text-fg placeholder:text-muted`), visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`. Password fields include an eye toggle (`data-password-toggle`) with Show/Hide labels and `aria-pressed`.
+- **Country selector:** Settings-only searchable picker using `/flags/4x3/{iso}.svg`, country name and ISO validation from `config/countries.php`. Required after registration. No currency selector.
 - **Review statuses:** `pending_review` uses the paid/amber badge tone; `declined` uses danger. The admin review queue shows the note field, Approve and publish, Decline with note, and Ban mentor.
 - **Visibility picker** (`x-visibility-picker`, no default):
 

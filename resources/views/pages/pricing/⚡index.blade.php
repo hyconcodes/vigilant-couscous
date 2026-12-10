@@ -9,14 +9,8 @@ use Livewire\Component;
 
 new class extends Component
 {
-    public string $currency = Currency::Ngn->value;
-
     public function mount(): void
     {
-        if (auth()->check() && auth()->user()->preferred_currency === Currency::Usd) {
-            $this->currency = Currency::Usd->value;
-        }
-
         PageMeta::share(
             'Pricing: Praxcamp',
             'One subscription unlocks every Praxcamp Build, Course, Playlist and Path. Choose daily, weekly, monthly or longer access.',
@@ -43,8 +37,17 @@ new class extends Component
             return;
         }
 
+        $user = auth()->user();
+
+        if (! $user->country) {
+            $this->dispatch('toast', type: 'warning', message: 'Set your country in Settings before subscribing.');
+            $this->redirect(route('settings'), navigate: true);
+
+            return;
+        }
+
         $plan = Plan::query()->active()->findOrFail($planId);
-        $currency = Currency::from($this->currency);
+        $currency = $user->country === 'NG' ? Currency::Ngn : Currency::Usd;
 
         try {
             $order = $checkout->handle(auth()->user(), $plan, $currency);
@@ -80,19 +83,9 @@ new class extends Component
         </div>
     @endif
 
-    <div class="mt-6 flex flex-wrap items-center gap-2">
-        <span class="text-sm font-medium text-muted">Show prices in</span>
-        @foreach (Currency::cases() as $option)
-            <button
-                type="button"
-                wire:click="$set('currency', '{{ $option->value }}')"
-                @class(['chip', 'chip-on' => $currency === $option->value])
-                aria-pressed="{{ $currency === $option->value ? 'true' : 'false' }}"
-            >
-                {{ $option->value }}
-            </button>
-        @endforeach
-    </div>
+    <p class="mt-6 text-sm text-muted">
+        Checkout uses NGN if your profile country is Nigeria, otherwise USD. Payment methods are shown by Bachs.
+    </p>
 
     @if ($this->plans->isEmpty())
         <div class="card mt-8 p-8 text-center">
@@ -102,7 +95,6 @@ new class extends Component
     @else
         <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             @foreach ($this->plans as $plan)
-                @php($price = $plan->priceFor($currency))
                 <article class="card flex flex-col p-5">
                     <div class="flex items-start justify-between gap-2">
                         <h2 class="text-lg font-bold">{{ $plan->name }}</h2>
@@ -110,7 +102,10 @@ new class extends Component
                     </div>
 
                     <p class="mt-5 text-3xl font-extrabold tracking-[-0.01em] tabular-nums">
-                        {{ $price ? \App\Support\MoneyFormatter::format($price, Currency::from($currency)) : 'Not available' }}
+                        {{ $plan->formattedPrice(Currency::Ngn) }}
+                    </p>
+                    <p class="text-sm font-semibold text-muted tabular-nums">
+                        {{ $plan->formattedPrice(Currency::Usd) }}
                     </p>
                     <p class="mt-1 text-sm text-muted">One-time payment · no automatic renewal.</p>
 

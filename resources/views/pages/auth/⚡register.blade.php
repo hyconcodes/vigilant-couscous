@@ -1,7 +1,6 @@
 <?php
 
 use App\Actions\Auth\RegisterUser;
-use App\Enums\Currency;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -19,10 +18,6 @@ new class extends Component
     public string $password = '';
 
     public string $password_confirmation = '';
-
-    public string $preferred_currency = 'NGN';
-
-    public string $country = '';
 
     public function register(): void
     {
@@ -42,11 +37,7 @@ new class extends Component
             ],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
-            'preferred_currency' => ['required', Rule::in(Currency::values())],
-            'country' => ['nullable', 'string', 'size:2', 'alpha'],
         ]);
-
-        $validated['country'] = $validated['country'] !== '' ? Str::upper($validated['country']) : null;
 
         $user = app(RegisterUser::class)->handle($validated);
 
@@ -109,33 +100,6 @@ new class extends Component
             autocomplete="new-password"
             required
         />
-
-        <div class="grid gap-4 sm:grid-cols-2">
-            <div>
-                <label for="preferred_currency" class="block text-sm font-medium text-fg">Preferred currency</label>
-                <select
-                    id="preferred_currency"
-                    name="preferred_currency"
-                    wire:model="preferred_currency"
-                    class="field mt-1.5"
-                >
-                    @foreach (Currency::cases() as $currency)
-                        <option value="{{ $currency->value }}">{{ $currency->value }} · {{ $currency->label() }}</option>
-                    @endforeach
-                </select>
-                @error('preferred_currency')
-                    <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
-                @enderror
-            </div>
-
-            <x-ui.field
-                name="country"
-                label="Country"
-                wire:model="country"
-                autocomplete="country"
-                help="Two-letter code, e.g. NG."
-            />
-        </div>
 
         <x-ui.button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="register">
             <span wire:loading.remove wire:target="register">Create account</span>

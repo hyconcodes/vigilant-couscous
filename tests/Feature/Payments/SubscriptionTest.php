@@ -133,6 +133,41 @@ it('shows pricing plans and subscription CTAs', function () {
         ->assertSee('Start learning');
 });
 
+it('chooses checkout currency from country and requires a country', function () {
+    $gateway = new FakeBachsGateway;
+    $this->app->instance(BachsGateway::class, $gateway);
+
+    $plan = Plan::factory()->create([
+        'price_ngn_minor' => 2500000,
+        'price_usd_minor' => 1500,
+    ]);
+
+    $nigerian = User::factory()->create(['country' => 'NG']);
+    $this->actingAs($nigerian);
+
+    Livewire::test('pages::pricing.index')
+        ->call('subscribe', $plan->id)
+        ->assertRedirect();
+
+    expect(Order::query()->latest('id')->firstOrFail()->currency)->toBe(Currency::Ngn);
+
+    $american = User::factory()->create(['country' => 'US']);
+    $this->actingAs($american);
+
+    Livewire::test('pages::pricing.index')
+        ->call('subscribe', $plan->id)
+        ->assertRedirect();
+
+    expect(Order::query()->latest('id')->firstOrFail()->currency)->toBe(Currency::Usd);
+
+    $unknown = User::factory()->create(['country' => null]);
+    $this->actingAs($unknown);
+
+    Livewire::test('pages::pricing.index')
+        ->call('subscribe', $plan->id)
+        ->assertRedirect(route('settings'));
+});
+
 it('lets an admin create and pause a plan', function () {
     $admin = User::factory()->superadmin()->create();
 

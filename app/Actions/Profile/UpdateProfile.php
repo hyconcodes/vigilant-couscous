@@ -2,7 +2,6 @@
 
 namespace App\Actions\Profile;
 
-use App\Enums\Currency;
 use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +10,7 @@ use Illuminate\Support\Str;
 final class UpdateProfile
 {
     /**
-     * @param  array{name: string, username: string, email: string, preferred_currency: string, country?: string|null, headline?: string|null, bio?: string|null, links?: array<int, array{label: string, url: string}>|null, mentor_bio?: string|null}  $data
+     * @param  array{name: string, username: string, email: string, country: string, headline?: string|null, bio?: string|null, links?: array<int, array{label: string, url: string}>|null, mentor_bio?: string|null}  $data
      */
     public function handle(User $user, array $data): Profile
     {
@@ -22,10 +21,7 @@ final class UpdateProfile
                 'name' => $data['name'],
                 'username' => Str::lower($data['username']),
                 'email' => Str::lower($data['email']),
-                'preferred_currency' => Currency::from($data['preferred_currency']),
-                'country' => isset($data['country']) && $data['country'] !== ''
-                    ? Str::upper($data['country'])
-                    : null,
+                'country' => Str::upper($data['country']),
             ]);
 
             if ($emailChanged) {

@@ -1,7 +1,6 @@
 <?php
 
 use App\Actions\Profile\UpdateProfile;
-use App\Enums\Currency;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -17,8 +16,6 @@ new class extends Component
     public string $username = '';
 
     public string $email = '';
-
-    public string $preferredCurrency = 'NGN';
 
     public string $country = '';
 
@@ -47,7 +44,6 @@ new class extends Component
         $this->name = $user->name;
         $this->username = $user->username ?? '';
         $this->email = $user->email;
-        $this->preferredCurrency = $user->preferred_currency->value;
         $this->country = $user->country ?? '';
         $this->headline = $profile?->headline ?? '';
         $this->bio = $profile?->bio ?? '';
@@ -100,8 +96,7 @@ new class extends Component
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
-            'preferredCurrency' => ['required', Rule::in(Currency::values())],
-            'country' => ['nullable', 'string', 'size:2', 'alpha'],
+            'country' => ['required', 'string', 'size:2', Rule::in(array_keys(config('countries')))],
             'headline' => ['nullable', 'string', 'max:120'],
             'bio' => ['nullable', 'string', 'max:2000'],
             'mentorBio' => ['nullable', 'string', 'max:2000'],
@@ -124,7 +119,6 @@ new class extends Component
             'name' => $validated['name'],
             'username' => $validated['username'],
             'email' => $validated['email'],
-            'preferred_currency' => $validated['preferredCurrency'],
             'country' => $validated['country'],
             'headline' => $validated['headline'] ?? null,
             'bio' => $validated['bio'] ?? null,
@@ -262,19 +256,47 @@ new class extends Component
                 />
                 <x-ui.field name="email" label="Email" type="email" wire:model="email" autocomplete="email" required />
 
-                <div>
-                    <label for="preferredCurrency" class="block text-sm font-medium text-fg">Preferred currency</label>
-                    <select id="preferredCurrency" name="preferredCurrency" wire:model="preferredCurrency" class="field mt-1.5">
-                        @foreach (Currency::cases() as $currency)
-                            <option value="{{ $currency->value }}">{{ $currency->value }} · {{ $currency->label() }}</option>
-                        @endforeach
-                    </select>
-                    @error('preferredCurrency')
-                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
-                    @enderror
-                </div>
+                <div class="relative" x-data="{ open: false, query: '' }">
+                    <label class="block text-sm font-medium text-fg">Country <span class="text-danger-ink" aria-hidden="true">*</span></label>
+                    <button
+                        type="button"
+                        class="field mt-1.5 flex items-center gap-3 text-left"
+                        @click="open = !open"
+                        :aria-expanded="open"
+                    >
+                        @if ($country && isset(config('countries')[$country]))
+                            <img src="/flags/4x3/{{ strtolower($country) }}.svg" alt="" class="h-4 w-6 rounded-sm object-cover">
+                            <span>{{ config('countries')[$country] }}</span>
+                        @else
+                            <span class="text-muted">Select your country</span>
+                        @endif
+                        <svg class="ml-auto size-4 shrink-0 text-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                            <path d="m6 9 6 6 6-6"></path>
+                        </svg>
+                    </button>
 
-                <x-ui.field name="country" label="Country" wire:model="country" autocomplete="country" help="Two-letter code, e.g. NG." />
+                    <div x-cloak x-show="open" @click.outside="open = false" class="absolute z-30 mt-2 w-full rounded-control border border-line bg-raised p-2 shadow-lift">
+                        <label for="country-search" class="sr-only">Search countries</label>
+                        <input id="country-search" type="search" x-model="query" class="field h-10" placeholder="Search countries">
+                        <div class="mt-2 max-h-64 overflow-y-auto">
+                            @foreach (config('countries') as $code => $name)
+                                <button
+                                    type="button"
+                                    wire:click="$set('country', '{{ $code }}')"
+                                    @click="open = false; query = ''"
+                                    x-show='query === "" || @js(strtolower($name)).includes(query.toLowerCase())'
+                                    class="flex w-full items-center gap-3 rounded-control px-2 py-2 text-left text-sm hover:bg-chip"
+                                >
+                                    <img src="/flags/4x3/{{ strtolower($code) }}.svg" alt="" class="h-4 w-6 shrink-0 rounded-sm object-cover">
+                                    <span>{{ $name }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    @error('country') <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
+                    <p class="mt-1.5 text-xs text-muted">Used for your flag and to choose NGN or USD at checkout.</p>
+                </div>
 
                 <x-ui.field name="headline" label="Headline" wire:model="headline" help="One short line about what you are learning or building." />
             </div>

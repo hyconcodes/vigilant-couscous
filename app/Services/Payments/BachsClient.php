@@ -30,7 +30,7 @@ final class BachsClient implements BachsGateway
                 'name' => $order->user->name,
             ],
             'product_cart' => array_map(fn (string $productId): array => ['product_id' => $productId], $productIds),
-            'payment_method_types' => [$this->paymentMethod($order->currency)],
+            'payment_method_types' => $this->paymentMethods($order->currency),
         ]);
 
         if ($response->failed()) {
@@ -139,6 +139,20 @@ final class BachsClient implements BachsGateway
             ->acceptJson()
             ->asJson()
             ->timeout(20);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function paymentMethods(Currency $currency): array
+    {
+        $configured = config('services.bachs.payment_methods', []);
+
+        if (is_array($configured) && $configured !== []) {
+            return array_values($configured);
+        }
+
+        return [$this->paymentMethod($currency)];
     }
 
     private function paymentMethod(Currency $currency): string

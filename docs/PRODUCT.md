@@ -139,8 +139,9 @@ See section 8 for rules. Summary:
 - Buying again while active starts the new term at the current expiry, so access is continuous.
 - Superadmin always has access. A mentor always has access to their own content. Historic per-item entitlements are grandfathered.
 - Store amounts as **integer minor units** (kobo/cents) with an explicit currency (`NGN`, `USD`). Never floats.
+- Learners do not choose a currency. Pricing shows both; checkout uses NGN when the profile country is Nigeria and USD otherwise. Users without a country set one in Settings first.
 - The approved NGN/USD price table lives in `plans`; admins can edit names, durations, prices, sort order and active state.
-- Payments through **Bachs.io**. Each plan/currency is a one-time Bachs product. The API reference is at `docs/integrations/bachs-io/bachs_api_reference.md`.
+- Payments through **Bachs.io**. Each plan/currency is a one-time Bachs product. Bachs shows the enabled payment methods (card, bank transfer, crypto) on its hosted checkout. The API reference is at `docs/integrations/bachs-io/bachs_api_reference.md`.
 - Webhooks: verify signature, store every event (`payment_webhook_events`, unique provider event id), process idempotently, and never trust the browser redirect as proof of payment.
 - Server computes the plan price; the client sends only the plan and currency.
 
@@ -208,7 +209,7 @@ Every Step must end with at least one required `checkpoint`.
 
 ## 9. Data model (main tables; add `created_at/updated_at`, indexes and foreign keys)
 
-- `users`: name, username (unique), email, password, `role`, `preferred_currency`, country, `banned_at`, `banned_reason`, `banned_by`.
+- `users`: name, username (unique), email, password, `role`, country (ISO alpha-2, set in Settings; drives the avatar flag and checkout currency), `banned_at`, `banned_reason`, `banned_by`. `preferred_currency` remains as a legacy column but is not user-selectable.
 - `profiles`: user_id, headline, bio, avatar_path, links (json), notification_preferences (json), mentor_bio, theme (`light|dark|system`, default `system`).
 - `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
 - `topics`: name, slug, parent_id.
@@ -313,3 +314,4 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 32 | UI font | Decided: **Bricolage Grotesque**, self-hosted (opsz build); code font JetBrains Mono. Supersedes the 2026-12-08 typography row (2026-12-09) |
 | 33 | Monetization | Decided: prepaid subscription plans only. Daily ₦2,000/$2, weekly ₦8,000/$6, monthly ₦25,000/$15, 2m ₦45,000/$28, 3m ₦60,000/$39, 6m ₦110,000/$69, 8m ₦140,000/$89, 12m ₦180,000/$120. No auto-renew; buying again extends from expiry. Superadmin and own mentor content exempt. Old per-item purchases grandfathered; mentor wallets/withdrawals legacy only (2026-12-09) |
 | 34 | Content review and generator roles | Decided: learner /generate is job-description only; mentor own-goal AI stays in Studio Create Build. All publisher/mentor content, including AI-generated drafts, requires superadmin approval before public. Review supports approve, decline with a note, and account ban. Existing published content stays public until republished. Passwords use an eye toggle on all password fields (2026-12-10) |
+| 35 | Country, flags and currency | Decided: registration asks for no country or currency. Country is set in Settings with a self-hosted SVG flag selector and is shown as a small flag on every avatar. Currency selection is removed from users; checkout uses NGN for Nigeria and USD otherwise, and Bachs displays enabled payment methods (2026-12-10) |

@@ -16,8 +16,7 @@ it('lets a user update their own profile', function () {
         ->set('name', 'New Name')
         ->set('username', 'new_name')
         ->set('email', $user->email)
-        ->set('preferredCurrency', 'USD')
-        ->set('country', 'gh')
+        ->set('country', 'GH')
         ->set('headline', 'Builder')
         ->set('bio', 'I build small things.')
         ->set('links', [['label' => 'GitHub', 'url' => 'https://github.com/example']])
@@ -29,13 +28,24 @@ it('lets a user update their own profile', function () {
 
     expect($user->name)->toBe('New Name')
         ->and($user->username)->toBe('new_name')
-        ->and($user->country)->toBe('GH')
-        ->and($user->preferred_currency->value)->toBe('USD');
+        ->and($user->country)->toBe('GH');
 
     $this->assertDatabaseHas('profiles', [
         'user_id' => $user->id,
         'headline' => 'Builder',
     ]);
+});
+
+it('shows the country flag with an avatar and nothing when country is missing', function () {
+    $withCountry = User::factory()->create(['country' => 'NG']);
+    $withoutCountry = User::factory()->create(['country' => null]);
+
+    $this->blade('<x-ui.avatar :user="$user" />', ['user' => $withCountry])
+        ->assertSee('/flags/4x3/ng.svg', false)
+        ->assertSee('Nigeria flag');
+
+    $this->blade('<x-ui.avatar :user="$user" />', ['user' => $withoutCountry])
+        ->assertDontSee('/flags/4x3/', false);
 });
 
 it('forbids updating another profile', function () {
@@ -56,7 +66,6 @@ it('rejects a username already in use', function () {
         ->set('username', 'taken_name')
         ->set('email', $user->email)
         ->set('name', $user->name)
-        ->set('preferredCurrency', 'NGN')
         ->call('saveProfile')
         ->assertHasErrors('username');
 });

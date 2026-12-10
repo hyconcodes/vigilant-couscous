@@ -2,7 +2,6 @@
 
 namespace App\Actions\Auth;
 
-use App\Enums\Currency;
 use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -11,7 +10,7 @@ use Illuminate\Support\Str;
 final class RegisterUser
 {
     /**
-     * @param  array{name: string, username: string, email: string, password: string, preferred_currency?: string, country?: string|null}  $data
+     * @param  array{name: string, username: string, email: string, password: string}  $data
      */
     public function handle(array $data): User
     {
@@ -22,10 +21,6 @@ final class RegisterUser
                 'email' => Str::lower($data['email']),
                 'password' => $data['password'],
                 'role' => Role::Learner,
-                'preferred_currency' => Currency::from($data['preferred_currency'] ?? Currency::Ngn->value),
-                'country' => isset($data['country']) && $data['country'] !== ''
-                    ? Str::upper($data['country'])
-                    : null,
             ]);
 
             $user->profile()->create();
