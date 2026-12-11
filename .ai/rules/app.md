@@ -5,11 +5,11 @@ paths:
 
 # App
 
-## Money in integer minor units
-Store every amount as an integer in minor units (kobo, cents) with an explicit currency (NGN, USD). Never use floats. Convert to decimal major units only at the Bachs.io API boundary, and never mix currencies in one value.
+## Money in integer kobo
+Store every amount as an integer in minor units (kobo, cents) with an explicit currency. Never use floats. Convert to decimal major units only at the Bachs.io API boundary, and never mix currencies in one value.
 
-## Check entitlements on the server
-Before sending any paid Step content, the server must resolve the user's entitlement (purchase, free claim, or admin grant). Never rely on hidden Blade controls or client state. Use Policies for every model.
+## Check free access or an active pass on the server
+Before sending any Step content, the server must check free access or an active pass (or admin grant/staff exception). Learners' own Showcases, Portfolio and saved responses are never locked. Never rely on hidden Blade controls or client state. Use Policies for every model.
 
 ## Verify and deduplicate payment webhooks
 Verify the gateway signature, store every webhook event with a unique provider event id, and process idempotently inside a transaction. The browser redirect is never proof of payment; re-verify with Bachs.io when possible.

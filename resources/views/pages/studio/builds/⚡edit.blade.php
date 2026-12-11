@@ -5,22 +5,18 @@ use App\Actions\Content\DeleteBuild;
 use App\Actions\Content\PublishBuild;
 use App\Actions\Content\SaveBuildDraft;
 use App\Actions\Content\UnpublishBuild;
-use App\Actions\Content\UpdatePrices;
 use App\Ai\AiQuota;
 use App\Enums\AiGenerationKind;
 use App\Enums\AiGenerationStatus;
-use App\Enums\AccessType;
 use App\Enums\BlockType;
 use App\Enums\CalloutTone;
 use App\Enums\CheckpointKind;
-use App\Enums\Currency;
 use App\Enums\Level;
 use App\Models\AiGeneration;
 use App\Models\Build;
 use App\Models\Step;
 use App\Models\Topic;
 use App\Support\Content\BlockSchema;
-use App\Support\MoneyFormatter;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -45,7 +41,7 @@ new class extends Component
 
     public int $topicId = 0;
 
-    public string $access = 'free';
+    public string $access = 'pass';
 
     public string $visibility = 'public';
 
@@ -62,15 +58,10 @@ new class extends Component
 
     public int $selectedStepIndex = 0;
 
-    /** @var array<string, string> */
-    public array $prices = ['NGN' => '', 'USD' => ''];
-
     /** @var array<string, mixed> */
     public array $blockUploads = [];
 
     public string $saveState = 'saved';
-
-    public string $priceError = '';
 
     /** @var array<int, string> */
     public array $checklist = [];
@@ -99,10 +90,6 @@ new class extends Component
         $this->slugLocked = $build->isPublished();
         $this->coverPath = $build->cover_path;
         $this->steps = $this->builderSteps($build);
-        $this->prices = [
-            Currency::Ngn->value => $this->priceValue(Currency::Ngn),
-            Currency::Usd->value => $this->priceValue(Currency::Usd),
-        ];
 
         if ($this->steps === []) {
             $this->addStep(false);
@@ -131,7 +118,7 @@ new class extends Component
 
         $fields = ['title', 'slug', 'summary', 'level', 'topicId', 'access', 'visibility'];
 
-        if (in_array($name, $fields, true) || str_starts_with($name, 'steps.') || str_starts_with($name, 'prices.')) {
+        if (in_array($name, $fields, true) || str_starts_with($name, 'steps.')) {
             $this->saveDraft();
         }
     }
@@ -292,7 +279,6 @@ new class extends Component
 
             $this->slug = $build->slug;
             $this->status = $build->status->value;
-            $this->persistPrices();
             $this->saveState = 'saved';
         } catch (\Throwable $exception) {
             $this->saveState = 'error';
@@ -475,37 +461,6 @@ new class extends Component
             'is_free_preview' => $step->is_free_preview,
             'blocks' => is_array($step->blocks) ? $step->blocks : [],
         ])->all();
-    }
-
-    private function priceValue(Currency $currency): string
-    {
-        $price = $this->build->priceFor($currency);
-
-        return $price ? MoneyFormatter::toMajor($price->amount_minor, $currency) : '';
-    }
-
-    private function persistPrices(): void
-    {
-        $this->priceError = '';
-
-        try {
-            if ($this->access === AccessType::Paid->value) {
-                $values = [];
-
-                foreach (Currency::cases() as $currency) {
-                    $input = trim((string) ($this->prices[$currency->value] ?? ''));
-                    $values[$currency->value] = $input === ''
-                        ? null
-                        : MoneyFormatter::toMinor($input, $currency);
-                }
-
-                app(UpdatePrices::class)->handle($this->build, $values);
-            } else {
-                app(UpdatePrices::class)->handle($this->build, []);
-            }
-        } catch (\InvalidArgumentException $exception) {
-            $this->priceError = $exception->getMessage();
-        }
     }
 
     private function storeBlockUpload(string $blockId): void
@@ -895,6 +850,17 @@ new class extends Component
                             <option value="private">Private</option>
                         </select>
                     </div>
+
+                    @if (auth()->user()->isSuperadmin())
+                        <div>
+                            <label for="access" class="block text-sm font-medium text-fg">Access</label>
+                            <select id="access" wire:model.live="access" class="field mt-1.5">
+                                <option value="pass">Pass</option>
+                                <option value="free">Free</option>
+                            </select>
+                            <p class="mt-1.5 text-xs text-muted">Only a superadmin can make a Build free.</p>
+                        </div>
+                    @endif
 
                 </div>
             </section>

@@ -84,14 +84,14 @@ new class extends Component
         <a href="{{ route('admin.settings') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
                 <h2 class="text-lg font-bold">Platform settings</h2>
-                <p class="mt-1 text-sm text-muted">Name, logo, contact email, legacy money values and quotas.</p>
+                <p class="mt-1 text-sm text-muted">Name, logo, contact email, free previews and quotas.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>
         <a href="{{ route('admin.plans.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
-                <h2 class="text-lg font-bold">Subscription plans</h2>
-                <p class="mt-1 text-sm text-muted">Set NGN/USD prices and daily through yearly access.</p>
+                <h2 class="text-lg font-bold">Passes</h2>
+                <p class="mt-1 text-sm text-muted">Edit Day Pass and Week Pass duration and NGN price.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>
@@ -99,13 +99,6 @@ new class extends Component
             <div>
                 <h2 class="text-lg font-bold">Content review</h2>
                 <p class="mt-1 text-sm text-muted">Approve, decline with a note, or ban a mentor.</p>
-            </div>
-            <span aria-hidden="true">→</span>
-        </a>
-        <a href="{{ route('admin.withdrawals.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
-            <div>
-                <h2 class="text-lg font-bold">Withdrawals</h2>
-                <p class="mt-1 text-sm text-muted">Approve requests and mark bank transfers paid.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>

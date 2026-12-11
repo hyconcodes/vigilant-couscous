@@ -51,7 +51,7 @@ it('features the published Zero Path over a newer Build', function () {
 
 it('falls back to the newest free Build when there is no Zero Path', function () {
     $topic = Topic::factory()->create(['name' => 'Web development']);
-    Build::factory()->paid()->published()->create([
+    Build::factory()->published()->create([
         'title' => 'Paid Build',
         'topic_id' => $topic->id,
         'published_at' => now()->subDay(),

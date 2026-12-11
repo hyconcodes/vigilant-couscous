@@ -295,7 +295,7 @@ new class extends Component
                     </div>
 
                     @error('country') <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror
-                    <p class="mt-1.5 text-xs text-muted">Used for your flag and to choose NGN or USD at checkout.</p>
+                    <p class="mt-1.5 text-xs text-muted">Used for your flag and to show you in your country.</p>
                 </div>
 
                 <x-ui.field name="headline" label="Headline" wire:model="headline" help="One short line about what you are learning or building." />
@@ -360,6 +360,16 @@ new class extends Component
     <div class="mt-6">
         <livewire:push-settings />
     </div>
+
+    <section class="card mt-6 p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="text-lg font-bold">Billing</h2>
+                <p class="mt-1 text-sm text-muted">Your current pass, queued pass and receipts.</p>
+            </div>
+            <x-ui.button href="{{ route('account.billing') }}" wire:navigate variant="secondary" class="w-auto">Open billing</x-ui.button>
+        </div>
+    </section>
 
     <section class="card mt-6 p-5 md:p-6">
         <h2 class="text-lg font-bold">Appearance</h2>

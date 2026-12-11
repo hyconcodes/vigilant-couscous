@@ -14,12 +14,13 @@ new class extends Component
     public function mount(Course $course): void
     {
         $visible = $course->isPublished()
-            || (auth()->check() && (auth()->id() === $course->owner_id || auth()->user()->isSuperadmin() || auth()->user()->hasEntitlement($course)));
+            || (auth()->check() && (auth()->id() === $course->owner_id || auth()->user()->isSuperadmin() || auth()->user()->canAccessContent($course)));
 
         abort_unless($visible, 404);
 
         $this->course = $course->load(['items.build.owner', 'items.build.topic', 'topic', 'owner']);
-        $this->hasAccess = auth()->check() && auth()->user()->canAccessContent($course);
+        $this->hasAccess = $course->access === \App\Enums\AccessType::Free
+            || (auth()->check() && auth()->user()->canAccessContent($course));
 
         PageMeta::share(
             $course->title.': Praxcamp',
@@ -61,8 +62,8 @@ new class extends Component
                         Start with {{ $first->title }}
                     </x-ui.button>
                 @elseif (! $hasAccess)
-                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">Subscribe to start</x-ui.button>
-                    <p class="text-sm text-muted">One subscription unlocks this Course and every other published item.</p>
+                    <x-ui.button href="#paywall" class="w-auto">Unlock with a pass</x-ui.button>
+                    <p class="text-sm text-muted">A pass unlocks this Course and every other published item.</p>
                 @endif
             </div>
         </div>
@@ -103,4 +104,10 @@ new class extends Component
             @endforeach
         </div>
     </section>
+
+    @unless ($hasAccess)
+        <div id="paywall" class="mt-6 scroll-mt-20">
+            <x-ui.paywall-sheet />
+        </div>
+    @endunless
 </div>

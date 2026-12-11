@@ -7,7 +7,6 @@ use App\Enums\AiGenerationStatus;
 use App\Enums\StepProgressStatus;
 use App\Models\AiGeneration;
 use App\Models\Build;
-use App\Models\Entitlement;
 use App\Models\Path;
 use App\Models\PathItem;
 use App\Models\PathPhase;
@@ -20,7 +19,7 @@ beforeEach(function () {
 });
 
 it('builds a rich learning context for Beth', function () {
-    $user = User::factory()->subscribed()->create(['name' => 'Ada Okafor']);
+    $user = User::factory()->create(['name' => 'Ada Okafor']);
     $build = Build::factory()->published()->withSteps(2)->create([
         'title' => 'Build a To-do App',
         'summary' => 'Practice forms and state.',
@@ -51,11 +50,6 @@ it('builds a rich learning context for Beth', function () {
         'skills' => ['HTML', 'JavaScript'],
     ]);
 
-    Entitlement::factory()->for($user)->create([
-        'sellable_type' => Build::class,
-        'sellable_id' => $build->id,
-    ]);
-
     $context = app(BethContext::class)->for($user, $build->refresh(), $second);
 
     expect($context['learner']['name'])->toBe('Ada Okafor')
@@ -63,14 +57,13 @@ it('builds a rich learning context for Beth', function () {
         ->and($context['current_build']['steps_left'])->toContain($second->title)
         ->and($context['current_step']['title'])->toBe($second->title)
         ->and($context['paths'][0]['title'])->toBe('Frontend Path')
-        ->and($context['portfolio']['count'])->toBe(1)
-        ->and($context['owned_content'][0]['title'])->toBe($build->title);
+        ->and($context['portfolio']['count'])->toBe(1);
 });
 
 it('streams Beth answers with the selection and learner context', function () {
     BethAgent::fake(['Start by checking the console for the real error.']);
 
-    $user = User::factory()->subscribed()->create();
+    $user = User::factory()->create();
     $build = Build::factory()->published()->withSteps(1)->create(['title' => 'Build a Button']);
     $step = $build->steps()->firstOrFail();
 
@@ -119,7 +112,7 @@ it('requires authentication for Beth', function () {
 
 it('blocks Beth on content the learner cannot access', function () {
     $user = User::factory()->create();
-    $build = Build::factory()->published()->paid()->withSteps(1)->create();
+    $build = Build::factory()->published()->passOnly()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
 
     $this->actingAs($user)
@@ -133,7 +126,7 @@ it('blocks Beth on content the learner cannot access', function () {
 });
 
 it('returns a friendly error when Beth is out of scope', function () {
-    $user = User::factory()->subscribed()->create();
+    $user = User::factory()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
 

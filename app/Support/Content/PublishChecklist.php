@@ -2,7 +2,6 @@
 
 namespace App\Support\Content;
 
-use App\Enums\AccessType;
 use App\Enums\BuildStatus;
 use App\Models\Build;
 use App\Models\Course;
@@ -55,10 +54,6 @@ final class PublishChecklist
             }
         }
 
-        if ($build->access === AccessType::Paid && ! $build->prices()->exists()) {
-            $errors[] = 'Add at least one price (NGN or USD).';
-        }
-
         return $errors;
     }
 
@@ -93,10 +88,6 @@ final class PublishChecklist
             }
         }
 
-        if ($course->access === AccessType::Paid && ! $course->prices()->exists()) {
-            $errors[] = 'Add at least one price (NGN or USD).';
-        }
-
         return $errors;
     }
 
@@ -125,10 +116,6 @@ final class PublishChecklist
             if ($item->itemable?->status !== BuildStatus::Published) {
                 $errors[] = 'Playlist item "'.($item->itemable?->title ?? 'Unknown').'" is not published.';
             }
-        }
-
-        if ($playlist->access === AccessType::Paid && ! $playlist->prices()->exists()) {
-            $errors[] = 'Add at least one price (NGN or USD).';
         }
 
         return $errors;
@@ -183,10 +170,6 @@ final class PublishChecklist
 
         if ($itemCount === 0) {
             $errors[] = 'Add at least one Build, Course or Playlist.';
-        }
-
-        if ($path->access === AccessType::Paid && ! $path->prices()->exists()) {
-            $errors[] = 'Add at least one price (NGN or USD).';
         }
 
         return $errors;

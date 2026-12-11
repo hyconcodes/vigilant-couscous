@@ -8,7 +8,7 @@ use App\Enums\BuildStatus;
 use App\Enums\Level;
 use App\Enums\StepProgressStatus;
 use App\Enums\Visibility;
-use App\Models\Concerns\HasPrices;
+use App\Services\Access\AccessGate;
 use App\Support\Assets\AssetUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -27,7 +27,7 @@ use Illuminate\Support\Collection;
 ])]
 class Build extends Model
 {
-    use HasFactory, HasPrices, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -112,7 +112,7 @@ class Build extends Model
             return true;
         }
 
-        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this));
+        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
     }
 
     public function coverUrl(): ?string
@@ -125,16 +125,52 @@ class Build extends Model
         return (int) $this->steps->sum('est_minutes');
     }
 
+    public function isFree(): bool
+    {
+        return $this->access === AccessType::Free;
+    }
+
+    public function isPassOnly(): bool
+    {
+        return $this->access === AccessType::Pass;
+    }
+
     /**
      * @return Collection<int, Step>
      */
     public function accessibleStepsFor(?User $user): Collection
     {
-        if (! $user || ! $user->canAccessContent($this)) {
-            return collect();
+        if (! $user) {
+            return $this->isFree()
+                ? $this->steps->values()
+                : $this->guestPreviewSteps();
         }
 
-        return $this->steps->values();
+        if ($user->canAccessContent($this)) {
+            return $this->steps->values();
+        }
+
+        $ids = app(AccessGate::class)->freePreviewIds($this);
+
+        return $this->steps
+            ->filter(fn (Step $step): bool => in_array((int) $step->id, $ids, true))
+            ->values();
+    }
+
+    /**
+     * @return Collection<int, Step>
+     */
+    public function guestPreviewSteps(): Collection
+    {
+        if ($this->isFree()) {
+            return $this->steps->values();
+        }
+
+        $ids = app(AccessGate::class)->freePreviewIds($this);
+
+        return $this->steps
+            ->filter(fn (Step $step): bool => in_array((int) $step->id, $ids, true))
+            ->values();
     }
 
     /**

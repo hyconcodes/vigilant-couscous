@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\AccessType;
 use App\Enums\BuildStatus;
 use App\Enums\Level;
-use App\Models\Concerns\HasPrices;
 use App\Support\Assets\AssetUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -22,7 +21,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Course extends Model
 {
-    use HasFactory, HasPrices, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>

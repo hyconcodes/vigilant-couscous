@@ -21,6 +21,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(TopicSeeder::class);
+        $this->call(PlanSeeder::class);
         $this->seedSettings();
         $this->seedSuperadmin();
     }

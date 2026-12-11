@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\AccessType;
 use App\Enums\BuildStatus;
 use App\Models\Build;
 use Illuminate\Http\UploadedFile;
@@ -62,19 +63,19 @@ it('blocks an incomplete build from the builder', function () {
     expect($build->fresh()->status)->toBe(BuildStatus::Draft);
 });
 
-it('saves NGN and USD prices from the builder', function () {
-    $build = Build::factory()->withSteps()->create(['summary' => 'Paid.']);
+it('autosaves a pass-only build without a price and keeps free-preview Steps', function () {
+    $build = Build::factory()->passOnly()->withSteps()->create(['summary' => 'Pass only.']);
     $this->actingAs($build->owner);
 
     Livewire::test('pages::studio.builds.edit', ['build' => $build])
-        ->set('access', 'paid')
-        ->set('prices.NGN', '12,500')
-        ->set('prices.USD', '15.00')
+        ->set('title', 'Updated Build')
+        ->set('steps.0.is_free_preview', true)
         ->call('saveDraft')
         ->assertHasNoErrors();
 
-    expect($build->fresh()->priceFor('NGN')?->amount_minor)->toBe(1250000)
-        ->and($build->fresh()->priceFor('USD')?->amount_minor)->toBe(1500);
+    expect($build->fresh()->title)->toBe('Updated Build')
+        ->and($build->fresh()->access)->toBe(AccessType::Pass)
+        ->and($build->fresh()->steps->first()->is_free_preview)->toBeTrue();
 });
 
 it('uploads a cover to the R2 disk', function () {

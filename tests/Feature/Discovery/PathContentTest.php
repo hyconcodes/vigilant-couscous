@@ -16,7 +16,6 @@ use App\Models\Topic;
 use App\Models\User;
 use App\Support\Discovery\PathProgress;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 
 it('creates a draft path owned by the mentor', function () {
     $mentor = User::factory()->mentor()->create();
@@ -115,11 +114,11 @@ it('publishes a complete path', function () {
     expect($path->fresh()->status)->toBe(BuildStatus::Published);
 });
 
-it('blocks publishing a paid path without a price', function () {
+it('publishes a pass-only path without a price', function () {
     $path = Path::factory()->create([
         'summary' => 'Ready.',
         'goal' => 'Ready.',
-        'access' => AccessType::Paid,
+        'access' => AccessType::Pass,
     ]);
     $build = Build::factory()->published()->create();
 
@@ -127,8 +126,9 @@ it('blocks publishing a paid path without a price', function () {
         ['title' => 'Phase', 'items' => [['type' => 'build', 'id' => $build->id]]],
     ]);
 
-    expect(fn () => app(PublishPath::class)->handle($path))
-        ->toThrow(ValidationException::class);
+    app(PublishPath::class)->handle($path);
+
+    expect($path->fresh()->status)->toBe(BuildStatus::Published);
 });
 
 it('enforces path ownership policies', function () {

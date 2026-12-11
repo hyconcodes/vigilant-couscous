@@ -28,7 +28,7 @@ final class Schema
             'isAccessibleForFree' => false,
             'isPartOf' => [
                 '@type' => 'Product',
-                'name' => app(PlatformSettings::class)->name().' subscription',
+                'name' => app(PlatformSettings::class)->name().' pass',
                 'url' => route('pricing'),
             ],
         ];

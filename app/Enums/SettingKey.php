@@ -8,10 +8,9 @@ enum SettingKey: string
     case PlatformTagline = 'platform_tagline';
     case PlatformLogoPath = 'platform_logo_path';
     case ContactEmail = 'contact_email';
-    case CommissionBps = 'commission_bps';
-    case HoldDays = 'hold_days';
-    case MinWithdrawalNgn = 'min_withdrawal_ngn';
-    case MinWithdrawalUsd = 'min_withdrawal_usd';
+    case FreePreviewsPerBuild = 'free_previews_per_build';
+    case DayPassReminderHours = 'day_pass_reminder_hours';
+    case WeekPassReminderHours = 'week_pass_reminder_hours';
     case AssistantName = 'assistant_name';
     case AssistantAvatarPath = 'assistant_avatar_path';
     case AiDailyBuildQuota = 'ai_daily_build_quota';
@@ -24,10 +23,9 @@ enum SettingKey: string
             self::PlatformTagline => 'Tagline',
             self::PlatformLogoPath => 'Logo',
             self::ContactEmail => 'Contact email',
-            self::CommissionBps => 'Commission (basis points)',
-            self::HoldDays => 'Hold period (days)',
-            self::MinWithdrawalNgn => 'Minimum withdrawal (NGN)',
-            self::MinWithdrawalUsd => 'Minimum withdrawal (USD)',
+            self::FreePreviewsPerBuild => 'Free-preview Steps per Build',
+            self::DayPassReminderHours => 'Day Pass reminder (hours before end)',
+            self::WeekPassReminderHours => 'Week Pass reminder (hours before end)',
             self::AssistantName => 'Learning companion name',
             self::AssistantAvatarPath => 'Learning companion avatar',
             self::AiDailyBuildQuota => 'Daily learner AI Build quota',
@@ -42,10 +40,9 @@ enum SettingKey: string
             self::PlatformTagline => 'Learn tech from zero.',
             self::PlatformLogoPath => null,
             self::ContactEmail => 'hello@praxcamp.app',
-            self::CommissionBps => 1500,
-            self::HoldDays => 0,
-            self::MinWithdrawalNgn,
-            self::MinWithdrawalUsd => null,
+            self::FreePreviewsPerBuild => 2,
+            self::DayPassReminderHours => 2,
+            self::WeekPassReminderHours => 24,
             self::AssistantName => 'Beth',
             self::AssistantAvatarPath => null,
             self::AiDailyBuildQuota => 3,
@@ -55,16 +52,12 @@ enum SettingKey: string
 
     public function isMoney(): bool
     {
-        return in_array($this, [self::MinWithdrawalNgn, self::MinWithdrawalUsd], true);
+        return false;
     }
 
     public function currency(): ?Currency
     {
-        return match ($this) {
-            self::MinWithdrawalNgn => Currency::Ngn,
-            self::MinWithdrawalUsd => Currency::Usd,
-            default => null,
-        };
+        return null;
     }
 
     /**

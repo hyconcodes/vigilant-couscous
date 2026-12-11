@@ -241,6 +241,7 @@ new class extends Component
             <span class="chip">Your starting point</span>
             <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Your Path is ready.</h1>
             <p class="max-w-2xl text-muted">Start with the main recommendation, or take a look at the alternatives.</p>
+            <p class="text-sm font-medium text-brand-fg">Your Zero Path starts free. A pass unlocks the rest.</p>
         </div>
 
         @if ($this->recommendedPaths->isEmpty())

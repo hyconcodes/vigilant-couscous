@@ -72,6 +72,7 @@
                         <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Pricing
                         </a>
+                        <x-ui.pass-status class="ml-1" />
                         <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Portfolio
                         </a>
@@ -125,6 +126,7 @@
                                 <a href="{{ route('generate') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Generate with AI</a>
                                 <a href="{{ route('community.index') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Community</a>
                                 <a href="{{ route('me') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">My learning</a>
+                                <a href="{{ route('account.billing') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Billing</a>
                                 <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Portfolio</a>
                                 @if (auth()->user()->role->canPublish())
                                     <a href="{{ route('studio.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Studio</a>
@@ -250,7 +252,7 @@
                     <div class="card border border-line p-4 shadow-lift">
                         <p class="font-bold">Turn on notifications?</p>
                         <p class="mt-1 text-sm text-muted">
-                            Get a small push when someone replies, answers your question, follows you, or your content sells.
+                            Get a small push when someone replies, answers your question, follows you, or your pass is ending.
                         </p>
                         <div class="mt-3 flex flex-wrap items-center gap-2">
                             <button type="button" data-push-nudge-enable class="btn w-auto px-4">Enable</button>

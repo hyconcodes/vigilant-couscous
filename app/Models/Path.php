@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\AccessType;
 use App\Enums\BuildStatus;
 use App\Enums\Level;
-use App\Models\Concerns\HasPrices;
 use App\Support\Assets\AssetUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['owner_id', 'title', 'slug', 'summary', 'goal', 'level', 'topic_id', 'cover_path', 'access', 'status', 'published_at', 'review_note', 'submitted_at', 'reviewed_at', 'reviewed_by'])]
 class Path extends Model
 {
-    use HasFactory, HasPrices, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     public const ZERO_SLUG = 'zero-path';
 
@@ -88,7 +87,7 @@ class Path extends Model
             return true;
         }
 
-        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this));
+        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
     }
 
     public function coverUrl(): ?string

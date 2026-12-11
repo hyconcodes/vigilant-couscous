@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Ai\AiGateway;
 use App\Ai\LaravelAiGateway;
+use App\Contracts\HasAccess;
 use App\Models\User;
+use App\Services\Access\AccessGate;
 use App\Services\Payments\BachsClient;
 use App\Services\Payments\BachsGateway;
 use Illuminate\Support\Facades\Gate;
@@ -19,6 +21,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->app->bind(BachsGateway::class, BachsClient::class);
         $this->app->bind(AiGateway::class, LaravelAiGateway::class);
+        $this->app->bind(HasAccess::class, AccessGate::class);
     }
 
     /**

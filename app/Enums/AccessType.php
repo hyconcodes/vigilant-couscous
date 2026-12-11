@@ -5,7 +5,7 @@ namespace App\Enums;
 enum AccessType: string
 {
     case Free = 'free';
-    case Paid = 'paid';
+    case Pass = 'pass';
 
     public function label(): string
     {

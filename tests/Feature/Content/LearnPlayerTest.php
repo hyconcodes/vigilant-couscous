@@ -6,31 +6,26 @@ use App\Models\Step;
 use App\Models\User;
 use App\Support\Content\BlockSchema;
 
-it('requires a subscription to open the player', function () {
-    $build = Build::factory()->published()->create();
+it('shows the paywall on a pass-only player without an active pass', function () {
+    $build = Build::factory()->published()->passOnly()->create();
     Step::factory()->for($build)->create([
         'position' => 1,
         'title' => 'First step',
         'blocks' => [BlockSchema::blank(BlockType::Text), BlockSchema::blank(BlockType::Checkpoint)],
     ]);
 
-    $this->get(route('learn.show', $build))->assertForbidden();
+    $this->get(route('learn.show', $build))
+        ->assertOk()
+        ->assertSee('Unlock with a pass');
 
     $this->actingAs(User::factory()->create())
         ->get(route('learn.show', $build))
-        ->assertForbidden();
-
-    $this->actingAs(User::factory()->subscribed()->create())
-        ->get(route('learn.show', $build))
         ->assertOk()
-        ->assertSee('First step');
+        ->assertSee('Unlock with a pass');
 });
 
-it('does not let a free preview bypass the subscription', function () {
-    $build = Build::factory()->paid()->create([
-        'status' => 'published',
-        'published_at' => now(),
-    ]);
+it('opens a free-preview step without a pass', function () {
+    $build = Build::factory()->published()->passOnly()->create();
 
     Step::factory()->for($build)->create([
         'position' => 1,
@@ -41,14 +36,12 @@ it('does not let a free preview bypass the subscription', function () {
 
     $this->actingAs(User::factory()->create())
         ->get(route('learn.show', ['build' => $build, 'step' => 1]))
-        ->assertForbidden();
+        ->assertOk()
+        ->assertSee('Free intro');
 });
 
-it('lets the owner read every step of their build without a subscription', function () {
-    $build = Build::factory()->paid()->create([
-        'status' => 'published',
-        'published_at' => now(),
-    ]);
+it('lets the owner read every step of their build without a pass', function () {
+    $build = Build::factory()->published()->passOnly()->create();
 
     Step::factory()->for($build)->create([
         'position' => 1,
@@ -63,10 +56,10 @@ it('lets the owner read every step of their build without a subscription', funct
         ->assertSee('Owner step');
 });
 
-it('lets a subscribed learner read every step', function () {
+it('lets any learner read every step of a free build', function () {
     $build = Build::factory()->published()->withSteps(2)->create();
 
-    $this->actingAs(User::factory()->subscribed()->create())
+    $this->actingAs(User::factory()->create())
         ->get(route('learn.show', ['build' => $build, 'step' => 2]))
         ->assertOk();
 });

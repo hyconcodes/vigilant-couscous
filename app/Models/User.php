@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Contracts\HasAccess;
 use App\Enums\Currency;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
@@ -104,44 +105,6 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
-    public function entitlements(): HasMany
-    {
-        return $this->hasMany(Entitlement::class);
-    }
-
-    public function subscriptions(): HasMany
-    {
-        return $this->hasMany(Subscription::class);
-    }
-
-    public function activeSubscription(): ?Subscription
-    {
-        return $this->subscriptions()
-            ->active()
-            ->latest('ends_at')
-            ->first();
-    }
-
-    public function hasActiveSubscription(): bool
-    {
-        return $this->isSuperadmin() || $this->activeSubscription() !== null;
-    }
-
-    public function wallets(): HasMany
-    {
-        return $this->hasMany(Wallet::class);
-    }
-
-    public function withdrawalRequests(): HasMany
-    {
-        return $this->hasMany(WithdrawalRequest::class);
-    }
-
-    public function payoutAccount(): HasOne
-    {
-        return $this->hasOne(PayoutAccount::class);
-    }
-
     public function publisherGuideAcknowledgement(): HasOne
     {
         return $this->hasOne(PublisherGuideAcknowledgement::class);
@@ -182,34 +145,14 @@ class User extends Authenticatable
         return $this->following()->whereKey($user->id)->exists();
     }
 
-    public function hasEntitlement(Model $sellable): bool
+    public function canAccessContent(Model $content): bool
     {
-        if ($this->isSuperadmin()) {
-            return true;
-        }
-
-        return $this->entitlements()
-            ->active()
-            ->where('sellable_type', $sellable->getMorphClass())
-            ->where('sellable_id', $sellable->getKey())
-            ->exists();
+        return app(HasAccess::class)->canAccessContent($this, $content);
     }
 
-    public function canAccessContent(Model $sellable): bool
+    public function canAccessStep(Step $step): bool
     {
-        if ($this->isSuperadmin()) {
-            return true;
-        }
-
-        if (method_exists($sellable, 'isOwnedBy') && $sellable->isOwnedBy($this)) {
-            return true;
-        }
-
-        if ($this->hasEntitlement($sellable)) {
-            return true;
-        }
-
-        return $this->activeSubscription() !== null;
+        return app(HasAccess::class)->canAccessStep($this, $step);
     }
 
     public function hasRole(Role|string $role): bool

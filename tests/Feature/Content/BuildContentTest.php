@@ -75,14 +75,15 @@ it('blocks publishing a build without a required checkpoint', function () {
         ->toThrow(ValidationException::class);
 });
 
-it('blocks publishing a paid build without a price', function () {
+it('publishes a pass-only build without a price', function () {
     $build = Build::factory()->withSteps()->create([
-        'summary' => 'Paid.',
-        'access' => AccessType::Paid,
+        'summary' => 'Pass only.',
+        'access' => AccessType::Pass,
     ]);
 
-    expect(fn () => app(PublishBuild::class)->handle($build))
-        ->toThrow(ValidationException::class);
+    app(PublishBuild::class)->handle($build);
+
+    expect($build->fresh()->status)->toBe(BuildStatus::Published);
 });
 
 it('enforces build ownership policies', function () {
@@ -106,7 +107,7 @@ it('shows published builds and hides drafts', function () {
 });
 
 it('does not expose paid step content on the public detail page', function () {
-    $build = Build::factory()->paid()->create([
+    $build = Build::factory()->create([
         'summary' => 'Paid build.',
         'status' => BuildStatus::Published,
         'published_at' => now(),

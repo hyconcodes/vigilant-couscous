@@ -4,16 +4,12 @@ use App\Actions\Content\DeletePath;
 use App\Actions\Content\PublishPath;
 use App\Actions\Content\SavePathDraft;
 use App\Actions\Content\UnpublishPath;
-use App\Actions\Content\UpdatePrices;
-use App\Enums\AccessType;
-use App\Enums\Currency;
 use App\Enums\Level;
 use App\Models\Build;
 use App\Models\Course;
 use App\Models\Path;
 use App\Models\Playlist;
 use App\Models\Topic;
-use App\Support\MoneyFormatter;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -39,7 +35,7 @@ new class extends Component
 
     public string $level = 'beginner';
 
-    public string $access = 'free';
+    public string $access = 'pass';
 
     public string $status = 'draft';
 
@@ -54,12 +50,7 @@ new class extends Component
      */
     public array $phases = [];
 
-    /** @var array<string, string> */
-    public array $prices = ['NGN' => '', 'USD' => ''];
-
     public string $saveState = 'saved';
-
-    public string $priceError = '';
 
     /** @var array<int, string> */
     public array $checklist = [];
@@ -98,11 +89,6 @@ new class extends Component
                 'why' => $item->why ?? '',
             ])->all(),
         ])->all();
-
-        $this->prices = [
-            Currency::Ngn->value => $this->priceValue(Currency::Ngn),
-            Currency::Usd->value => $this->priceValue(Currency::Usd),
-        ];
     }
 
     #[Computed]
@@ -151,7 +137,7 @@ new class extends Component
         $nested = preg_match('/^phases\.\d+\.(title|description)$/', $name) === 1
             || preg_match('/^phases\.\d+\.items\.\d+\.why$/', $name) === 1;
 
-        if (in_array($name, $basic, true) || $nested || str_starts_with($name, 'prices.')) {
+        if (in_array($name, $basic, true) || $nested) {
             $this->saveDraft();
         }
     }
@@ -313,7 +299,6 @@ new class extends Component
 
             unset($phase, $item);
 
-            $this->persistPrices();
             $this->saveState = 'saved';
         } catch (\Throwable $exception) {
             $this->saveState = 'error';
@@ -434,36 +419,6 @@ new class extends Component
         unset($this->availableBuilds, $this->availableCourses, $this->availablePlaylists);
     }
 
-    private function priceValue(Currency $currency): string
-    {
-        $price = $this->path->priceFor($currency);
-
-        return $price ? MoneyFormatter::toMajor($price->amount_minor, $currency) : '';
-    }
-
-    private function persistPrices(): void
-    {
-        $this->priceError = '';
-
-        try {
-            if ($this->access === AccessType::Paid->value) {
-                $values = [];
-
-                foreach (Currency::cases() as $currency) {
-                    $input = trim((string) ($this->prices[$currency->value] ?? ''));
-                    $values[$currency->value] = $input === ''
-                        ? null
-                        : MoneyFormatter::toMinor($input, $currency);
-                }
-
-                app(UpdatePrices::class)->handle($this->path, $values);
-            } else {
-                app(UpdatePrices::class)->handle($this->path, []);
-            }
-        } catch (\InvalidArgumentException $exception) {
-            $this->priceError = $exception->getMessage();
-        }
-    }
 };
 ?>
 

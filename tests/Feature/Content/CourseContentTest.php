@@ -59,16 +59,17 @@ it('blocks publishing a course with a draft build', function () {
         ->toThrow(ValidationException::class);
 });
 
-it('blocks publishing a paid course without a price', function () {
+it('publishes a pass-only course without a price', function () {
     $course = Course::factory()->create([
         'summary' => 'Complete.',
-        'access' => AccessType::Paid,
+        'access' => AccessType::Pass,
     ]);
     $build = Build::factory()->published()->create();
     app(SaveCourseDraft::class)->handle($course, [], [$build->id]);
 
-    expect(fn () => app(PublishCourse::class)->handle($course))
-        ->toThrow(ValidationException::class);
+    app(PublishCourse::class)->handle($course);
+
+    expect($course->fresh()->status)->toBe(BuildStatus::Published);
 });
 
 it('enforces course ownership policies', function () {

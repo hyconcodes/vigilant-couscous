@@ -1,7 +1,9 @@
 <?php
 
+use App\Models\Plan;
 use App\Support\PlatformSettings;
 use App\Support\Seo\PageMeta;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component
@@ -29,6 +31,12 @@ new class extends Component
             'Praxcamp: Learn Tech from Zero',
             'Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
         );
+    }
+
+    #[Computed]
+    public function plans()
+    {
+        return Plan::query()->active()->orderBy('sort_order')->get();
     }
 };
 ?>
@@ -59,7 +67,7 @@ new class extends Component
                 </div>
 
                 <p class="text-sm text-muted">
-                    Every published Build, Course, Playlist and Path is included in one subscription.
+                    Your first Build is free. When you're ready to give it your time, pick a pass and learn anything, at any hour you choose.
                 </p>
             </div>
 
@@ -69,7 +77,7 @@ new class extends Component
                         <p class="text-xs font-semibold uppercase tracking-wide text-subtle">A Build, step by step</p>
                         <h2 class="mt-1 text-lg font-bold">Your first website</h2>
                     </div>
-                    <x-ui.badge tone="free">Included</x-ui.badge>
+                    <x-ui.badge tone="free">Free preview</x-ui.badge>
                 </div>
 
                 <ol class="rail mt-6">
@@ -210,7 +218,7 @@ new class extends Component
             </ul>
             <p class="mt-4 max-w-2xl text-sm text-muted">
                 Paths, Courses, Builds and Playlists are published by approved Mentors and the platform team.
-                One active plan unlocks everything we publish.
+                A pass unlocks everything we publish while it lasts.
             </p>
         </div>
     </section>
@@ -226,8 +234,38 @@ new class extends Component
                 <p class="mt-2 text-sm text-muted">Mobile-first, low bandwidth, small payloads and no video hosting.</p>
             </div>
             <div class="card p-5">
-                <h3 class="text-lg font-semibold">One simple plan</h3>
-                <p class="mt-2 text-sm text-muted">Daily through yearly access in NGN or USD. No per-course purchases.</p>
+                <h3 class="text-lg font-semibold">Short passes, real focus</h3>
+                <p class="mt-2 text-sm text-muted">Day Pass or Week Pass. Learn anything, at any hour that suits you. No renewals.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="pricing" class="border-y border-line bg-canvas">
+        <div class="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
+            <div class="max-w-2xl space-y-3">
+                <h2 class="text-2xl font-bold tracking-[-0.01em] md:text-3xl">Pick the time you can give it</h2>
+                <p class="text-muted">Paying for a short window makes people dedicate time to learn.</p>
+            </div>
+
+            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+                @foreach ($this->plans as $plan)
+                    <x-ui.plan-card :plan="$plan" :href="route('pricing')" />
+                @endforeach
+            </div>
+
+            <p class="mt-4 text-sm text-muted">
+                Passes don't renew automatically. Your Showcases and Portfolio stay yours, always.
+            </p>
+
+            <div class="mt-8 grid gap-4 md:grid-cols-2">
+                <div class="card p-5">
+                    <h3 class="font-bold">Do passes renew?</h3>
+                    <p class="mt-1 text-sm text-muted">No. A pass ends on its own. A new pass queues after an active one.</p>
+                </div>
+                <div class="card p-5">
+                    <h3 class="font-bold">What stays free?</h3>
+                    <p class="mt-1 text-sm text-muted">Your first Build, free-preview Steps, public Path overviews and Showcases, and your own Portfolio.</p>
+                </div>
             </div>
         </div>
     </section>
@@ -236,7 +274,7 @@ new class extends Component
         <div class="wash flex flex-col gap-4 rounded-card border border-line p-6 md:flex-row md:items-center md:justify-between md:p-10">
             <div>
                 <h2 class="text-2xl font-bold tracking-[-0.01em]">Start with one Build.</h2>
-                <p class="mt-1 text-muted">Choose a topic, finish the first Step, and see how far you get.</p>
+                <p class="mt-1 text-muted">Your first Build is free. Finish the first Step, and see how far you get.</p>
             </div>
             <x-ui.button href="{{ auth()->check() ? route('me') : route('register') }}" class="md:w-auto">
                 Start learning

@@ -5,11 +5,9 @@ namespace Database\Factories;
 use App\Enums\AccessType;
 use App\Enums\BuildOrigin;
 use App\Enums\BuildStatus;
-use App\Enums\Currency;
 use App\Enums\Level;
 use App\Enums\Visibility;
 use App\Models\Build;
-use App\Models\Price;
 use App\Models\Step;
 use App\Models\Topic;
 use App\Models\User;
@@ -46,18 +44,11 @@ class BuildFactory extends Factory
         ]);
     }
 
-    public function paid(int $amountMinor = 1250000): static
+    public function passOnly(): static
     {
         return $this->state(fn (array $attributes): array => [
-            'access' => AccessType::Paid,
-        ])->afterCreating(function (Build $build) use ($amountMinor): void {
-            Price::query()->create([
-                'sellable_type' => Build::class,
-                'sellable_id' => $build->id,
-                'currency' => Currency::Ngn,
-                'amount_minor' => $amountMinor,
-            ]);
-        });
+            'access' => AccessType::Pass,
+        ]);
     }
 
     public function withSteps(int $count = 2): static

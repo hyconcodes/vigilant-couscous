@@ -7,7 +7,7 @@ use App\Models\Enrollment;
 use App\Models\User;
 
 it('resumes at the next incomplete step on the learning home', function () {
-    $user = User::factory()->subscribed()->create();
+    $user = User::factory()->create();
     $build = Build::factory()->published()->withSteps(2)->create();
     $first = $build->steps->first();
     $checkpoint = collect($first->blocks)->firstWhere('type', 'checkpoint');
@@ -23,7 +23,7 @@ it('resumes at the next incomplete step on the learning home', function () {
 });
 
 it('shows continue on the build page for an enrolled learner', function () {
-    $user = User::factory()->subscribed()->create();
+    $user = User::factory()->create();
     $build = Build::factory()->published()->withSteps(2)->create();
     $first = $build->steps->first();
     $checkpoint = collect($first->blocks)->firstWhere('type', 'checkpoint');
@@ -39,7 +39,7 @@ it('shows continue on the build page for an enrolled learner', function () {
 });
 
 it('creates an enrollment when opening the player', function () {
-    $user = User::factory()->subscribed()->create();
+    $user = User::factory()->create();
     $build = Build::factory()->published()->withSteps()->create();
 
     $this->actingAs($user)

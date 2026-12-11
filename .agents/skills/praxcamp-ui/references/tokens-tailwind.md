@@ -172,7 +172,7 @@ UI and headings: **Bricolage Grotesque**, self-hosted. Code: **JetBrains Mono**.
 
 - `html { font-family: var(--font-sans); font-optical-sizing: auto; }`. The optical-size axis tightens large text automatically: start display letter-spacing at `0`, never below `-0.01em`.
 - Weights: 400/500/600 for UI text, 700-800 for display and titles. Never 200-300 for text.
-- All prices, wallet amounts, ledger columns, counters, timers and "Step 3 of 8" numbers use `tabular-nums` (`font-variant-numeric: tabular-nums`). Digits are proportional by default.
+- All plan prices, pass countdowns, counters and "Step 3 of 8" numbers use `tabular-nums` (`font-variant-numeric: tabular-nums`). Digits are proportional by default.
 - Missing glyphs: no precomposed ṣ (U+1E63), ṅ (U+1E45), arrows ← → or ✓. They fall back to the system font. Do not use them as UI icons; use inline SVG.
 - Preload only the latin file in the main layout with `Vite::asset(...)`. Never hardcode a hashed filename. No Google Fonts, Bunny CDN, `preconnect` or CDN stylesheet at runtime. Emails keep a web-safe stack.
 

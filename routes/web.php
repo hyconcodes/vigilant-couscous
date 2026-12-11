@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethStreamController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
@@ -10,8 +9,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
-
-Route::post('/webhooks/bachs', BachsWebhookController::class)->name('webhooks.bachs');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
@@ -43,7 +40,7 @@ Route::post('/logout', function (Request $request) {
 
 Route::middleware('auth')->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
-    Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
+    Route::livewire('/account/billing', 'pages::account.billing.index')->name('account.billing');
     Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
     Route::livewire('/generate', 'pages::generate.show')->name('generate');
     Route::post('/beth/stream', BethStreamController::class)->name('beth.stream');
@@ -66,7 +63,6 @@ Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio
     Route::livewire('/paths/create', 'pages::studio.paths.create')->name('paths.create');
     Route::livewire('/paths/{path:id}/edit', 'pages::studio.paths.edit')->name('paths.edit');
     Route::livewire('/guide', 'pages::studio.guide')->name('guide');
-    Route::redirect('/wallet', '/studio')->name('wallet');
 });
 
 Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
@@ -76,7 +72,6 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::livewire('/plans', 'pages::admin.plans.index')->name('plans.index');
     Route::livewire('/reviews', 'pages::admin.reviews.index')->name('reviews.index');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
-    Route::livewire('/withdrawals', 'pages::admin.withdrawals.index')->name('withdrawals.index');
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');
     Route::livewire('/spaces', 'pages::admin.spaces.index')->name('spaces.index');
     Route::livewire('/ai-usage', 'pages::admin.ai-usage.index')->name('ai-usage.index');

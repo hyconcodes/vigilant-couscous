@@ -1,21 +1,17 @@
 <?php
 
 use App\Actions\Community\ToggleFollow;
-use App\Actions\Payments\CreateOrder;
-use App\Actions\Payments\MarkOrderPaid;
-use App\Enums\Currency;
 use App\Models\Build;
 use App\Models\Comment;
 use App\Models\Step;
 use App\Models\User;
 use App\Notifications\WebPushNotification;
 use App\Support\Notifications\NotificationPreferences;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 it('stores and removes a push subscription', function () {
-    $user = User::factory()->subscribed()->create();
+    $user = User::factory()->create();
     $this->actingAs($user);
 
     $this->postJson(route('push.subscribe'), [
@@ -46,20 +42,20 @@ it('saves notification preferences from settings', function () {
 
     Livewire::test('push-settings')
         ->set('preferences.comment_reply', false)
-        ->set('preferences.sale_made', false)
+        ->set('preferences.pass_ending', false)
         ->call('save')
         ->assertHasNoErrors();
 
     expect(NotificationPreferences::allows($user->fresh(), 'comment_reply'))->toBeFalse()
-        ->and(NotificationPreferences::allows($user->fresh(), 'sale_made'))->toBeFalse()
+        ->and(NotificationPreferences::allows($user->fresh(), 'pass_ending'))->toBeFalse()
         ->and(NotificationPreferences::allows($user->fresh(), 'new_follower'))->toBeTrue();
 });
 
 it('notifies a user when someone follows them', function () {
     Notification::fake();
 
-    $follower = User::factory()->subscribed()->create();
-    $following = User::factory()->subscribed()->create();
+    $follower = User::factory()->create();
+    $following = User::factory()->create();
 
     app(ToggleFollow::class)->handle($follower, $following);
 
@@ -73,8 +69,8 @@ it('notifies a user when someone follows them', function () {
 it('notifies the parent author when someone replies to a Step comment', function () {
     Notification::fake();
 
-    $owner = User::factory()->subscribed()->create();
-    $replier = User::factory()->subscribed()->create();
+    $owner = User::factory()->create();
+    $replier = User::factory()->create();
     $build = Build::factory()->published()->withSteps(1)->create();
     $step = $build->steps()->firstOrFail();
 
@@ -96,34 +92,6 @@ it('notifies the parent author when someone replies to a Step comment', function
         $owner,
         WebPushNotification::class,
         fn (WebPushNotification $notification): bool => $notification->type === 'comment_reply',
-    );
-});
-
-it('notifies buyer and publisher on a paid order and respects opt out', function () {
-    Notification::fake();
-    Mail::fake();
-
-    $mentor = User::factory()->mentor()->withProfile()->create();
-    $buyer = User::factory()->subscribed()->create();
-    $build = Build::factory()->for($mentor, 'owner')->published()->paid(1250000)->create();
-
-    $mentor->profile->forceFill([
-        'notification_preferences' => ['sale_made' => false],
-    ])->save();
-
-    $order = app(CreateOrder::class)->handle($buyer, [$build], Currency::Ngn);
-    app(MarkOrderPaid::class)->handle($order);
-
-    Notification::assertSentTo(
-        $buyer,
-        WebPushNotification::class,
-        fn (WebPushNotification $notification): bool => $notification->type === 'purchase_receipt',
-    );
-
-    Notification::assertNotSentTo(
-        $mentor,
-        WebPushNotification::class,
-        fn (WebPushNotification $notification): bool => $notification->type === 'sale_made',
     );
 });
 

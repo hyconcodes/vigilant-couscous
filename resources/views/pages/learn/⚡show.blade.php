@@ -14,6 +14,8 @@ new class extends Component
 
     public ?int $currentStepId = null;
 
+    public ?int $blockedStepId = null;
+
     /** @var array<string, mixed> */
     public array $checkpointResponses = [];
 
@@ -29,30 +31,29 @@ new class extends Component
     public function mount(Build $build, ?string $step = null): void
     {
         $visible = $build->isPublished()
-            || (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin() || auth()->user()->hasEntitlement($build)));
+            || (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin() || auth()->user()->canAccessContent($build)));
 
         abort_unless($visible, 404);
-
-        abort_unless(auth()->check() && auth()->user()->canAccessContent($build), 403);
 
         $this->build = $build->load(['steps', 'topic', 'owner']);
 
         $accessible = $this->accessibleSteps();
 
-        abort_if($accessible->isEmpty(), 403);
-
         if ($step !== null) {
             $requested = $this->build->steps->firstWhere('position', (int) $step);
 
             abort_if(! $requested, 404);
-            abort_unless($accessible->contains('id', $requested->id), 403);
 
-            $this->currentStepId = $requested->id;
-        } else {
+            if ($accessible->contains('id', $requested->id)) {
+                $this->currentStepId = $requested->id;
+            } else {
+                $this->blockedStepId = $requested->id;
+            }
+        } elseif ($accessible->isNotEmpty()) {
             $this->currentStepId = $accessible->first()->id;
         }
 
-        if (auth()->check()) {
+        if (auth()->check() && $this->currentStep()) {
             app(StartBuild::class)->handle(auth()->user(), $this->build, $this->currentStep());
         }
 
@@ -219,13 +220,38 @@ new class extends Component
 @php
     $accessible = $this->accessibleSteps();
     $current = $accessible->firstWhere('id', $this->currentStepId) ?? $accessible->first();
-    $index = $accessible->search(fn ($step) => $step->id === $current->id);
+    $blocked = $this->blockedStepId ? $this->build->steps->firstWhere('id', $this->blockedStepId) : null;
+    $index = $current ? $accessible->search(fn ($step) => $step->id === $current->id) : -1;
     $previous = $index > 0 ? $accessible[$index - 1] : null;
-    $next = $index < $accessible->count() - 1 ? $accessible[$index + 1] : null;
-    $currentCompleted = $this->isCompleted($current);
+    $next = $current && $index < $accessible->count() - 1 ? $accessible[$index + 1] : null;
+    $currentCompleted = $current ? $this->isCompleted($current) : false;
     $doneCount = count(array_intersect($this->completedStepIds, $accessible->pluck('id')->all()));
 @endphp
 
+@if (! $current)
+    <div class="mx-auto max-w-[900px] px-4 py-8 md:px-6 md:py-12">
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('builds.show', $build) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
+                {{ $build->title }}
+            </a>
+            @if ($blocked)
+                <span class="text-subtle">/</span>
+                <span class="text-sm text-muted">Step {{ $blocked->position }}</span>
+            @endif
+        </div>
+
+        @if ($blocked)
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <h1 class="text-2xl font-bold tracking-[-0.01em]">{{ $blocked->title }}</h1>
+                <x-ui.badge tone="locked">Locked</x-ui.badge>
+            </div>
+        @endif
+
+        <div id="paywall" class="mt-6 scroll-mt-20">
+            <x-ui.paywall-sheet />
+        </div>
+    </div>
+@else
 <div class="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
     <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -388,3 +414,4 @@ new class extends Component
         <x-beth-companion :build="$build" :step="$current" />
     </div>
 </div>
+@endif

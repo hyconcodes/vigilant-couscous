@@ -11,7 +11,6 @@ use App\Models\Playlist;
 use App\Models\Topic;
 use App\Models\User;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\ValidationException;
 
 it('creates a draft playlist owned by the mentor', function () {
     $mentor = User::factory()->mentor()->create();
@@ -66,17 +65,18 @@ it('publishes a complete playlist', function () {
     expect($playlist->fresh()->status)->toBe(BuildStatus::Published);
 });
 
-it('blocks publishing a paid playlist without a price', function () {
+it('publishes a pass-only playlist without a price', function () {
     $playlist = Playlist::factory()->create([
         'summary' => 'Ready.',
-        'access' => AccessType::Paid,
+        'access' => AccessType::Pass,
     ]);
     $build = Build::factory()->published()->create();
 
     app(SavePlaylistDraft::class)->handle($playlist, [], [['type' => 'build', 'id' => $build->id]]);
 
-    expect(fn () => app(PublishPlaylist::class)->handle($playlist))
-        ->toThrow(ValidationException::class);
+    app(PublishPlaylist::class)->handle($playlist);
+
+    expect($playlist->fresh()->status)->toBe(BuildStatus::Published);
 });
 
 it('enforces playlist ownership policies', function () {

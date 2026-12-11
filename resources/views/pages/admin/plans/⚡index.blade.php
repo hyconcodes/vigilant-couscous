@@ -1,11 +1,13 @@
 <?php
 
 use App\Actions\Audit\RecordAuditEntry;
+use App\Enums\Currency;
 use App\Models\Plan;
+use App\Models\PlanPrice;
 use App\Support\Content\Slug;
 use App\Support\MoneyFormatter;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -17,17 +19,15 @@ new class extends Component
 
     public string $description = '';
 
-    public string $durationUnit = 'month';
-
-    public string $durationValue = '1';
+    public string $durationHours = '24';
 
     public string $priceNgn = '';
-
-    public string $priceUsd = '';
 
     public string $sortOrder = '0';
 
     public bool $isActive = true;
+
+    public bool $isHighlighted = false;
 
     public function mount(): void
     {
@@ -37,7 +37,7 @@ new class extends Component
     #[Computed]
     public function plans()
     {
-        return Plan::query()->orderBy('sort_order')->orderBy('price_ngn_minor')->get();
+        return Plan::query()->with('planPrices')->orderBy('sort_order')->orderBy('id')->get();
     }
 
     public function edit(int $id): void
@@ -49,14 +49,13 @@ new class extends Component
         $this->editingId = $plan->id;
         $this->name = $plan->name;
         $this->description = (string) $plan->description;
-        $this->durationUnit = $plan->duration_unit;
-        $this->durationValue = (string) $plan->duration_value;
-        $this->priceNgn = MoneyFormatter::toMajor($plan->price_ngn_minor, \App\Enums\Currency::Ngn);
-        $this->priceUsd = $plan->price_usd_minor
-            ? MoneyFormatter::toMajor($plan->price_usd_minor, \App\Enums\Currency::Usd)
+        $this->durationHours = (string) $plan->duration_hours;
+        $this->priceNgn = ($amount = $plan->priceFor(Currency::Ngn)) !== null
+            ? MoneyFormatter::toMajor($amount, Currency::Ngn)
             : '';
         $this->sortOrder = (string) $plan->sort_order;
         $this->isActive = $plan->is_active;
+        $this->isHighlighted = $plan->is_highlighted;
     }
 
     public function save(RecordAuditEntry $audit): void
@@ -66,52 +65,53 @@ new class extends Component
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:80'],
             'description' => ['nullable', 'string', 'max:255'],
-            'durationUnit' => ['required', Rule::in(['day', 'week', 'month'])],
-            'durationValue' => ['required', 'integer', 'min:1', 'max:365'],
+            'durationHours' => ['required', 'integer', 'min:1', 'max:8760'],
             'priceNgn' => ['required', 'string', 'max:30'],
-            'priceUsd' => ['nullable', 'string', 'max:30'],
             'sortOrder' => ['required', 'integer', 'min:0', 'max:255'],
         ]);
 
-        $ngn = MoneyFormatter::toMinor($validated['priceNgn'], \App\Enums\Currency::Ngn);
-        $usd = $validated['priceUsd'] !== ''
-            ? MoneyFormatter::toMinor($validated['priceUsd'], \App\Enums\Currency::Usd)
-            : null;
+        $ngn = MoneyFormatter::toMinor($validated['priceNgn'], Currency::Ngn);
 
-        if ($ngn <= 0 || ($usd !== null && $usd <= 0)) {
-            $this->addError('priceNgn', 'Prices must be greater than zero.');
+        if ($ngn <= 0) {
+            $this->addError('priceNgn', 'The price must be greater than zero.');
 
             return;
         }
 
-        $plan = $this->editingId ? Plan::query()->findOrFail($this->editingId) : new Plan;
+        DB::transaction(function () use ($validated, $ngn, $audit): void {
+            $plan = $this->editingId ? Plan::query()->findOrFail($this->editingId) : new Plan;
 
-        $plan->fill([
-            'name' => trim($validated['name']),
-            'description' => $validated['description'] !== '' ? trim($validated['description']) : null,
-            'duration_unit' => $validated['durationUnit'],
-            'duration_value' => (int) $validated['durationValue'],
-            'price_ngn_minor' => $ngn,
-            'price_usd_minor' => $usd,
-            'is_active' => $this->isActive,
-            'sort_order' => (int) $validated['sortOrder'],
-        ]);
+            $plan->fill([
+                'name' => trim($validated['name']),
+                'description' => $validated['description'] !== '' ? trim($validated['description']) : null,
+                'duration_hours' => (int) $validated['durationHours'],
+                'is_active' => $this->isActive,
+                'is_highlighted' => $this->isHighlighted,
+                'sort_order' => (int) $validated['sortOrder'],
+            ]);
 
-        if (! $plan->exists) {
-            $plan->slug = Slug::unique($validated['name'], 'plans');
-        }
+            if (! $plan->exists) {
+                $plan->slug = Slug::unique($validated['name'], 'plans');
+            }
 
-        $plan->save();
+            $plan->save();
 
-        $audit->handle(auth()->user(), $plan->wasRecentlyCreated ? 'plan.created' : 'plan.updated', $plan, [
-            'name' => $plan->name,
-            'price_ngn_minor' => $plan->price_ngn_minor,
-            'price_usd_minor' => $plan->price_usd_minor,
-        ]);
+            PlanPrice::query()->updateOrCreate(
+                ['plan_id' => $plan->id, 'currency' => Currency::Ngn->value],
+                ['amount_minor' => $ngn],
+            );
+
+            $audit->handle(auth()->user(), $plan->wasRecentlyCreated ? 'plan.created' : 'plan.updated', $plan, [
+                'name' => $plan->name,
+                'duration_hours' => $plan->duration_hours,
+                'amount_minor' => $ngn,
+                'currency' => Currency::Ngn->value,
+            ]);
+        });
 
         $this->resetForm();
         unset($this->plans);
-        $this->dispatch('toast', type: 'success', message: 'Plan saved.');
+        $this->dispatch('toast', type: 'success', message: 'Pass saved.');
     }
 
     public function toggleActive(int $id, RecordAuditEntry $audit): void
@@ -123,16 +123,33 @@ new class extends Component
 
         $audit->handle(auth()->user(), 'plan.toggled', $plan, ['is_active' => $plan->is_active]);
         unset($this->plans);
-        $this->dispatch('toast', type: 'success', message: $plan->is_active ? 'Plan activated.' : 'Plan paused.');
+        $this->dispatch('toast', type: 'success', message: $plan->is_active ? 'Pass activated.' : 'Pass paused.');
+    }
+
+    public function highlight(int $id, RecordAuditEntry $audit): void
+    {
+        Gate::authorize('access-admin');
+
+        DB::transaction(function () use ($id, $audit): void {
+            Plan::query()->whereKeyNot($id)->where('is_highlighted', true)->update(['is_highlighted' => false]);
+
+            $plan = Plan::query()->findOrFail($id);
+            $plan->forceFill(['is_highlighted' => ! $plan->is_highlighted])->save();
+
+            $audit->handle(auth()->user(), 'plan.highlighted', $plan, ['is_highlighted' => $plan->is_highlighted]);
+        });
+
+        unset($this->plans);
+        $this->dispatch('toast', type: 'success', message: 'Highlighted pass updated.');
     }
 
     public function resetForm(): void
     {
-        $this->reset('editingId', 'name', 'description', 'durationUnit', 'durationValue', 'priceNgn', 'priceUsd', 'sortOrder', 'isActive');
-        $this->durationUnit = 'month';
-        $this->durationValue = '1';
+        $this->reset('editingId', 'name', 'description', 'durationHours', 'priceNgn', 'sortOrder', 'isActive', 'isHighlighted');
+        $this->durationHours = '24';
         $this->sortOrder = '0';
         $this->isActive = true;
+        $this->isHighlighted = false;
     }
 };
 ?>
@@ -141,15 +158,15 @@ new class extends Component
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div class="space-y-2">
             <span class="chip">Superadmin</span>
-            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Subscription plans</h1>
-            <p class="text-muted">Set durations and NGN/USD prices. Changes apply to new purchases only.</p>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Passes</h1>
+            <p class="text-muted">Edit pass durations and NGN prices. Changes apply to new purchases only.</p>
         </div>
         <a href="{{ route('admin.dashboard') }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">Back to Admin</a>
     </div>
 
     <form wire:submit="save" class="card mt-8 p-5 md:p-6">
         <div class="flex items-center justify-between gap-3">
-            <h2 class="text-lg font-bold">{{ $editingId ? 'Edit plan' : 'New plan' }}</h2>
+            <h2 class="text-lg font-bold">{{ $editingId ? 'Edit pass' : 'New pass' }}</h2>
             @if ($editingId)
                 <button type="button" wire:click="resetForm" class="text-sm font-medium text-muted hover:text-fg">Cancel edit</button>
             @endif
@@ -158,7 +175,7 @@ new class extends Component
         <div class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             <div class="lg:col-span-2">
                 <label for="plan-name" class="block text-sm font-medium text-fg">Name *</label>
-                <input id="plan-name" type="text" wire:model="name" class="field mt-1.5" placeholder="3 Months">
+                <input id="plan-name" type="text" wire:model="name" class="field mt-1.5" placeholder="Day Pass">
                 @error('name') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
             </div>
 
@@ -169,61 +186,52 @@ new class extends Component
             </div>
 
             <div class="sm:col-span-2 lg:col-span-3">
-                <label for="plan-description" class="block text-sm font-medium text-fg">Description</label>
-                <input id="plan-description" type="text" wire:model="description" class="field mt-1.5" placeholder="Full access to every Praxcamp Build, Course, Playlist and Path.">
+                <label for="plan-description" class="block text-sm font-medium text-fg">One line on the plan card</label>
+                <input id="plan-description" type="text" wire:model="description" class="field mt-1.5" placeholder="24 hours of full access. Learn anything, at any hour that suits you.">
                 @error('description') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="plan-unit" class="block text-sm font-medium text-fg">Duration unit</label>
-                <select id="plan-unit" wire:model="durationUnit" class="field mt-1.5">
-                    <option value="day">Days</option>
-                    <option value="week">Weeks</option>
-                    <option value="month">Months</option>
-                </select>
+                <label for="plan-hours" class="block text-sm font-medium text-fg">Duration (hours) *</label>
+                <input id="plan-hours" type="number" min="1" wire:model="durationHours" class="field mt-1.5">
+                @error('durationHours') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
             </div>
 
             <div>
-                <label for="plan-value" class="block text-sm font-medium text-fg">Duration value</label>
-                <input id="plan-value" type="number" min="1" wire:model="durationValue" class="field mt-1.5">
-                @error('durationValue') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
-            </div>
-
-            <div>
-                <label for="plan-ngn" class="block text-sm font-medium text-fg">Price NGN *</label>
-                <input id="plan-ngn" type="text" inputmode="decimal" wire:model="priceNgn" class="field mt-1.5" placeholder="25000">
+                <label for="plan-ngn" class="block text-sm font-medium text-fg">Price (NGN) *</label>
+                <input id="plan-ngn" type="text" inputmode="decimal" wire:model="priceNgn" class="field mt-1.5" placeholder="2,000">
                 @error('priceNgn') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
             </div>
 
-            <div>
-                <label for="plan-usd" class="block text-sm font-medium text-fg">Price USD</label>
-                <input id="plan-usd" type="text" inputmode="decimal" wire:model="priceUsd" class="field mt-1.5" placeholder="15.00">
-                @error('priceUsd') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
+            <div class="flex flex-wrap items-center gap-4 pt-6">
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" wire:model="isActive" class="size-4 rounded border-edge text-brand-600">
+                    Active
+                </label>
+                <label class="flex items-center gap-2 text-sm">
+                    <input type="checkbox" wire:model="isHighlighted" class="size-4 rounded border-edge text-brand-600">
+                    Highlighted
+                </label>
             </div>
-
-            <label class="flex items-center gap-2 text-sm">
-                <input type="checkbox" wire:model="isActive" class="size-4 rounded border-edge text-brand-600">
-                Active
-            </label>
         </div>
 
         <div class="mt-5">
             <x-ui.button type="submit" class="w-auto">
-                {{ $editingId ? 'Update plan' : 'Create plan' }}
+                {{ $editingId ? 'Update pass' : 'Create pass' }}
             </x-ui.button>
         </div>
     </form>
 
     <div class="card mt-6 overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full min-w-[760px] text-left text-sm">
+            <table class="w-full min-w-[720px] text-left text-sm">
                 <thead class="border-b border-line text-xs uppercase tracking-wide text-subtle">
                     <tr>
-                        <th class="px-4 py-3 font-semibold">Plan</th>
+                        <th class="px-4 py-3 font-semibold">Pass</th>
                         <th class="px-4 py-3 font-semibold">Duration</th>
                         <th class="px-4 py-3 text-right font-semibold">NGN</th>
-                        <th class="px-4 py-3 text-right font-semibold">USD</th>
                         <th class="px-4 py-3 font-semibold">Status</th>
+                        <th class="px-4 py-3 font-semibold">Highlighted</th>
                         <th class="px-4 py-3 text-right font-semibold">Actions</th>
                     </tr>
                 </thead>
@@ -236,20 +244,27 @@ new class extends Component
                             </td>
                             <td class="px-4 py-3 text-muted">{{ $plan->durationLabel() }}</td>
                             <td class="px-4 py-3 text-right tabular-nums">{{ $plan->formattedPrice(\App\Enums\Currency::Ngn) }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums">{{ $plan->price_usd_minor ? $plan->formattedPrice(\App\Enums\Currency::Usd) : '—' }}</td>
                             <td class="px-4 py-3">
                                 <x-ui.badge :tone="$plan->is_active ? 'free' : 'locked'">{{ $plan->is_active ? 'Active' : 'Paused' }}</x-ui.badge>
+                            </td>
+                            <td class="px-4 py-3">
+                                @if ($plan->is_highlighted)
+                                    <x-ui.badge tone="doc">Highlighted</x-ui.badge>
+                                @else
+                                    <span class="text-muted">—</span>
+                                @endif
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex justify-end gap-2">
                                     <button type="button" wire:click="edit({{ $plan->id }})" class="text-sm font-medium text-brand-fg hover:underline">Edit</button>
                                     <button type="button" wire:click="toggleActive({{ $plan->id }})" class="text-sm font-medium text-muted hover:text-fg">{{ $plan->is_active ? 'Pause' : 'Activate' }}</button>
+                                    <button type="button" wire:click="highlight({{ $plan->id }})" class="text-sm font-medium text-muted hover:text-fg">{{ $plan->is_highlighted ? 'Unhighlight' : 'Highlight' }}</button>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-muted">No plans yet.</td>
+                            <td colspan="6" class="px-4 py-8 text-center text-muted">No passes yet.</td>
                         </tr>
                     @endforelse
                 </tbody>

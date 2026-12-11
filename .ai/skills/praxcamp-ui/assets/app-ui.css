@@ -221,7 +221,7 @@
     @apply bg-chip text-fg shadow-none hover:bg-brand-100;
   }
 
-  /* coral = money moves (Buy, Pay, Request withdrawal). Ink text, never white. */
+  /* coral = money moves (Get Day Pass, Get Week Pass, Pay). Ink text, never white. */
   .btn-commit {
     @apply bg-spark text-ink shadow-commit hover:bg-spark-hover;
   }

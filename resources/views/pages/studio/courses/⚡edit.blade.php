@@ -4,14 +4,10 @@ use App\Actions\Content\DeleteCourse;
 use App\Actions\Content\PublishCourse;
 use App\Actions\Content\SaveCourseDraft;
 use App\Actions\Content\UnpublishCourse;
-use App\Actions\Content\UpdatePrices;
-use App\Enums\AccessType;
-use App\Enums\Currency;
 use App\Enums\Level;
 use App\Models\Build;
 use App\Models\Course;
 use App\Models\Topic;
-use App\Support\MoneyFormatter;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -37,7 +33,7 @@ new class extends Component
 
     public int $topicId = 0;
 
-    public string $access = 'free';
+    public string $access = 'pass';
 
     public string $status = 'draft';
 
@@ -50,12 +46,7 @@ new class extends Component
     /** @var array<int, int> */
     public array $buildIds = [];
 
-    /** @var array<string, string> */
-    public array $prices = ['NGN' => '', 'USD' => ''];
-
     public string $saveState = 'saved';
-
-    public string $priceError = '';
 
     /** @var array<int, string> */
     public array $checklist = [];
@@ -76,10 +67,6 @@ new class extends Component
         $this->slugLocked = $course->isPublished();
         $this->coverPath = $course->cover_path;
         $this->buildIds = $course->items->sortBy('position')->pluck('build_id')->map(fn ($id) => (int) $id)->values()->all();
-        $this->prices = [
-            Currency::Ngn->value => $this->priceValue(Currency::Ngn),
-            Currency::Usd->value => $this->priceValue(Currency::Usd),
-        ];
     }
 
     #[Computed]
@@ -115,7 +102,7 @@ new class extends Component
     {
         $fields = ['title', 'slug', 'summary', 'intro', 'level', 'topicId', 'access'];
 
-        if (in_array($name, $fields, true) || str_starts_with($name, 'prices.')) {
+        if (in_array($name, $fields, true)) {
             $this->saveDraft();
         }
     }
@@ -201,7 +188,6 @@ new class extends Component
             $this->course = $course;
             $this->slug = $course->slug;
             $this->status = $course->status->value;
-            $this->persistPrices();
             $this->saveState = 'saved';
         } catch (\Throwable $exception) {
             $this->saveState = 'error';
@@ -266,36 +252,6 @@ new class extends Component
         ];
     }
 
-    private function priceValue(Currency $currency): string
-    {
-        $price = $this->course->priceFor($currency);
-
-        return $price ? MoneyFormatter::toMajor($price->amount_minor, $currency) : '';
-    }
-
-    private function persistPrices(): void
-    {
-        $this->priceError = '';
-
-        try {
-            if ($this->access === AccessType::Paid->value) {
-                $values = [];
-
-                foreach (Currency::cases() as $currency) {
-                    $input = trim((string) ($this->prices[$currency->value] ?? ''));
-                    $values[$currency->value] = $input === ''
-                        ? null
-                        : MoneyFormatter::toMinor($input, $currency);
-                }
-
-                app(UpdatePrices::class)->handle($this->course, $values);
-            } else {
-                app(UpdatePrices::class)->handle($this->course, []);
-            }
-        } catch (\InvalidArgumentException $exception) {
-            $this->priceError = $exception->getMessage();
-        }
-    }
 };
 ?>
 

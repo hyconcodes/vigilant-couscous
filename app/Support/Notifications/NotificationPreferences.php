@@ -14,9 +14,8 @@ final class NotificationPreferences
         'comment_reply' => true,
         'question_answer' => true,
         'new_follower' => true,
-        'sale_made' => true,
         'purchase_receipt' => true,
-        'withdrawal_status' => true,
+        'pass_ending' => true,
         'mentor_application' => true,
         'showcase_published' => true,
     ];
@@ -30,9 +29,8 @@ final class NotificationPreferences
             'comment_reply' => 'Replies to my comments',
             'question_answer' => 'Answers to my questions',
             'new_follower' => 'New followers',
-            'sale_made' => 'Sales made',
-            'purchase_receipt' => 'Purchase receipts',
-            'withdrawal_status' => 'Withdrawal status',
+            'purchase_receipt' => 'Pass receipts',
+            'pass_ending' => 'My pass is ending',
             'mentor_application' => 'Mentor application result',
             'showcase_published' => 'Showcases from people I follow',
         ];

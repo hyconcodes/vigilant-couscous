@@ -2,7 +2,7 @@
 
 Vertical budgets are targets, not pixels to hard-code. Components named here are in `components.md`. The same screens at tablet and desktop are in `screens-desktop.md` (same numbering).
 
-Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Explore, Learn, Portfolio, Community; Studio: Dashboard, Content, Earnings, Q&A, More). The step player and builder hide the tab bar to give room to their action bars. Every screen is designed in **both light and dark themes**; verify at 390px in both, plus system mode.
+Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Explore, Learn, Portfolio, Community; Studio: Dashboard, Content, Q&A, More). The step player and builder hide the tab bar to give room to their action bars. No Earnings tab. Every screen is designed in **both light and dark themes**; verify at 390px in both, plus system mode.
 
 ## Contents
 1. Landing and auth
@@ -22,15 +22,17 @@ Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Ex
 15. Notifications and settings
 16. Studio: dashboard and content list
 17. Studio: block builder
-18. Studio: publish and pricing
-19. Studio: wallet and withdrawals
+18. Studio: publish
+19. Passes and Billing
 20. Superadmin
 21. States and PWA shell
 
 ---
 
 ## 1. Landing and auth
-- **Landing (logged out):** `.wash` hero (about 55% height, with a dark variant that fades into `canvas`): logo, headline "Learn tech from zero." (display), supporting line ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. SEO title `Praxcamp: Learn Tech from Zero`; meta description names web, apps, data, marketing, cybersecurity and AI, then "Build real projects, follow mentors, share your portfolio." Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail with 3 items (Pick a goal · Build in small steps · Share your Showcase), footer links.
+- **Landing (logged out):** `.wash` hero (about 55% height, with a dark variant that fades into `canvas`): logo, headline "Learn tech from zero." (display), supporting line ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. SEO title `Praxcamp: Learn Tech from Zero`; meta description names web, apps, data, marketing, cybersecurity and AI, then "Build real projects, follow mentors, share your portfolio." Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail, a **Pricing section** with `x-plan-card` Day Pass and Week Pass and a short FAQ ("Do passes renew? No."; "What stays free?"), footer links.
+- **Welcome (first run):** "Welcome to Praxcamp. Your first Build is free. When you're ready to give it your time, pick a pass and learn anything, at any hour you choose."
+- **Pricing:** two `x-plan-card`s (Day Pass ₦2,000, Week Pass ₦12,000 with the highlighted badge from settings), the no-renew footnote, FAQ, and `x-pass-status` when signed in. No currency toggle while only NGN exists.
 - **Register:** name, email, username (live availability, helper "You can't change this later"), password. One primary `Create account`. No social login row at launch.
 - **Login:** email, password, `Log in`, link `Forgot password?`.
 - **Verify email / reset:** simple centered title + sentence + one CTA. Resend with countdown.
@@ -38,26 +40,26 @@ Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Ex
 ## 2. Onboarding quiz and recommended Path
 Segmented progress at top (one segment per question), back icon left, `Skip` right. One question per screen; primary `Continue` pinned 16px above the safe area.
 Questions: goal ("What do you want to do?": get a job, build a project, change careers, just curious) · current level (never coded / dabbled / some experience) · topics of interest (multi-select chips, cap 3) · weekly time (1-2h, 3-5h, 6h+) · device/tools (phone only, laptop, both).
-Result screen: celebratory wash, "Your starting Path" card (Path card, large) with a one-line "why this" and a primary `Start this Path`; below, 2 alternative Path cards and a text link `Browse everything`. When the learner answered **never coded**, the **Zero Path** is the first recommendation and carries an `x-ui.badge` **Start here** label (existing doc badge, no new colour). Empty/skip: land on Home with a "Pick your first Path" card.
+Result screen: celebratory wash, "Your starting Path" card (Path card, large) with a one-line "why this", the copy “Your Zero Path starts free. A pass unlocks the rest.”, and a primary `Start this Path`; below, 2 alternative Path cards and a text link `Browse everything`. When the learner answered **never coded**, the **Zero Path** is the first recommendation and carries an `x-ui.badge` **Start here** label (existing doc badge, no new colour). Empty/skip: land on Home with a "Pick your first Path" card.
 
 ## 3. Home
-Order: header (logo, bell, avatar) → greeting line ("Hey, Tobi") → **Continue** card (current Build cover, title, Step X of Y, progress bar, primary `Continue`) → **Your Path** progress card (mini rail with phases) → "Generate a Build" card (indigo tint, one line, `Try it`) → horizontal row "Recommended for you" (Course cards, snap scroll) → "Recently published" compact rows → Community strip (2 hot threads).
+Order: header (logo, bell, avatar, `x-pass-status` chip) → greeting line ("Hey, Tobi") → **Continue** card (current Build cover, title, Step X of Y, progress bar, primary `Continue`) → **Your Path** progress card (mini rail with phases) → "Generate from a job description" card (indigo tint, one line, `Try it`) → horizontal row "Recommended for you" (Course cards, snap scroll) → "Recently published" compact rows → Community strip (2 hot threads). Expired pass shows "Your pass has ended. Pick up where you left off."
 States: new user without enrollment shows the quiz result or a `Take the 1-minute quiz` card instead of Continue; skeletons for each section.
 
 ## 4. Explore
-Content first: page title, compact search, topic chips and level chips are visible immediately, then the featured hero (published Zero Path, else newest free Build) and topic sections with 3 cards each. Advanced filters (Type, Price, Duration, Mentor, Sort) live in a **Filters sheet**; they never block the initial content. `View all` on a section switches to a filtered Results grid. Search or any active filter shows Results instead of the hero/sections. Empty: "No results" + `Clear filters`; no published content: "Nothing is published yet". Cards use `x-ui.content-card`.
+Content first: page title, compact search, topic chips and level chips are visible immediately, then the featured hero (published Zero Path, else newest free Build) and topic sections with 3 cards each. Advanced filters (Type, Duration, Mentor, Sort) live in a **Filters sheet**; they never block the initial content. `View all` on a section switches to a filtered Results grid. Search or any active filter shows Results instead of the hero/sections. Empty: "No results" + `Clear filters`; no published content: "Nothing is published yet". Cards use `x-ui.content-card`.
 
 ## 5. Path detail
-Cover/wash header with title, goal line, total Builds, estimated time, overall progress. Primary `Start Path` / `Continue`. The Zero Path shows an `x-ui.badge` **Start here** label next to its title. Body: **phase rail** (each phase = rail node, title, "why this phase", then compact rows of its items with access badges). Paid Path shows the Price panel above the phases (see Course detail). Items by other mentors that are paid show their own price badge.
+Cover/wash header with title, goal line, total Builds, estimated time, overall progress. Primary `Start Path` / `Continue` / `Unlock with a pass`. The Zero Path shows an `x-ui.badge` **Start here** label next to its title. Body: **phase rail** (each phase = rail node, title, "why this phase", then compact rows of its items with Free / Pass access badges). No price panel and no per-item prices.
 
 ## 6. Course detail
-Header: cover, topic chip, title, mentor row (avatar, name, `View profile`), meta (Builds, hours, level), access badge. **Price panel** (components 7): Free `Start for free`; Paid coral `Buy ₦12,500` (sheet); Owned `Continue`. Tabs (segmented): **Overview** (what you'll build, who it's for, requirements) · **Builds** (step-rail list; locked ones show lock + title only; free-preview ones labelled) · **Q&A** (latest questions). Sticky bottom CTA bar repeats the price action once the panel scrolls out of view.
+Header: cover, topic chip, title, mentor row (avatar, name, `View profile`), meta (Builds, hours, level), access badge. **Start panel:** Free `Start for free`; pass-only `Unlock with a pass`; active pass `Continue`. Tabs (segmented): **Overview** (what you'll build, who it's for, requirements) · **Builds** (step-rail list; locked ones show lock + title only; free-preview ones labelled) · **Q&A** (latest questions). Sticky bottom CTA repeats the start/paywall action once the panel scrolls out of view.
 
 ## 7. Playlist detail
-Collection header (cover, title, curator, count, access badge), description, ordered list of items as compact rows with a short curator note under each. Paid playlist: Price panel as above; inside, other publishers' paid items show their own price and are not included in the playlist price (say so in one line).
+Collection header (cover, title, curator, count, access badge), description, ordered list of items as compact rows with a short curator note under each. Pass-only playlist uses the same start/paywall panel. No prices on items.
 
 ## 8. Build overview
-Cover, title, level, est. time, Steps list as a rail (title + minutes, lock/preview states), "What you'll make" text, mentor or `AI-generated` badge. Primary `Start Build` / `Continue` / `Buy` per entitlement. Free-preview Steps open without purchase.
+Cover, title, level, est. time, Steps list as a rail (title + minutes, lock/preview states), "What you'll make" text, mentor or `AI-generated` badge. Primary `Start Build` / `Continue` / `Unlock with a pass`. Free-preview Steps open without a pass.
 
 ## 9. Step player
 - Full-screen, tab bar hidden. **Top:** close/back icon, Build title (truncated), `Steps` icon button (opens Step list sheet with the rail), thin progress bar under the top bar.
@@ -65,7 +67,7 @@ Cover, title, level, est. time, Steps list as a rail (title + minutes, lock/prev
 - **Checkpoints** sit inline where the block is; `Required` label until answered; `Saving…/Saved` status.
 - **Bottom action bar** (sticky, above safe area): `Previous` icon button · `Step 3 of 8` · primary `Mark step done`. Disabled with helper text ("Answer the required Checkpoint to continue") when required checkpoints are empty.
 - **Q&A:** a `Questions` button at the end of the Step opens a sheet with the thread and composer.
-- **Locked Step:** title + lock + Price panel (coral Buy). **Completed Build:** after the last Step, `Finish Build` leads to the Showcase editor.
+- **Locked Step:** title + lock + `x-paywall-sheet` (title "Unlock with a pass", two plan cards, "Passes don't renew automatically…"). **Completed Build:** after the last Step, `Finish Build` leads to the Showcase editor.
 - States: autosave offline banner; failed save keeps the text and shows `Offline, will retry`.
 
 ## 10. Generate a Build (AI)
@@ -85,15 +87,15 @@ Celebration moment (mint wash pulse + check, "Build finished. Nice."). Then a si
 - **Profiles** use the Portfolio screen. Rate-limited actions show a quiet "Slow down a little" toast.
 
 ## 14. Checkout and purchase states
-Buy sheet from any price panel: item summary, currency toggle (if both), total, coral `Pay ₦12,500`. Redirect/modal to Bachs.io per their docs. Return screen `/checkout/{order}`: **awaiting confirmation** (neutral, polls, never claims success), **success** (mint check, receipt summary, `Start learning`), **failed** (reason, `Try again`, `Contact support`), **already owned** (`Continue`), **price changed** (new total, confirm again). Receipts listed under Settings > Purchases.
+Checkout from `x-plan-card`: selected pass, NGN total via `x-money`, coral `Pay`. Redirect/modal to Bachs.io per their docs. Return screen `/checkout/{order}`: **awaiting confirmation** (neutral, polls, never claims success), **success** (mint check, pass end date, `Start learning`), **failed** (reason, `Try again`, `Contact support`), **already active** (new pass queued), **gateway not configured**. Receipts listed under Settings > Billing.
 
 ## 15. Notifications and settings
 - **Notifications:** list with icon, one-line generic text, time-ago, unread dot; tap goes to the item. Empty state.
-- **Settings** (grouped cards): **Appearance** (`x-theme-switcher`: Light / Dark / System, System default), Profile, Preferred currency, Notifications (push on/off + per-event toggles), Purchases, Become a mentor (applies, shows status), Payout account (mentors, masked), Privacy (Showcase defaults are not offered: visibility is chosen per Showcase), Log out. The avatar menu includes the same quick Light / Dark / System row. Signed-in choices sync to the account; guests persist locally.
+- **Settings** (grouped cards): **Appearance** (`x-theme-switcher`: Light / Dark / System, System default), Profile, Notifications (push on/off + per-event toggles), Billing (current pass, queued pass, receipts), Become a mentor (applies, shows status), Privacy (Showcase defaults are not offered: visibility is chosen per Showcase), Log out. The avatar menu includes the same quick Light / Dark / System row. Signed-in choices sync to the account; guests persist locally.
 - **Mentor application sheet:** pitch, expertise, sample links, `Submit`; status chip afterwards (Pending, Approved, Not approved with note).
 
 ## 16. Studio: dashboard and content list
-- **Dashboard:** greeting, earnings cards per currency (Available / Pending, small), sales this month, learners, `New Build` primary. Recent sales list and Q&A inbox preview.
+- **Dashboard:** greeting, learners, Steps completed, Builds completed, Q&A answers, `New Build` primary. Recent completions and Q&A inbox preview. No earnings cards or sales list.
 - **Content:** segmented `Builds | Courses | Playlists | Paths`; rows with title, status chip (Draft, Published, Unpublished), access badge, learners, last edited; row actions in an overflow sheet (Edit, Preview, Unpublish, Duplicate). `New` FAB/button opens a type chooser sheet (including `Draft with AI`).
 
 ## 17. Studio: block builder (phone)
@@ -103,20 +105,20 @@ Works but is optimized for desktop; show a dismissible hint "Builds are easiest 
 - **Checklist chip** in the top bar shows publish readiness and opens the publish sheet.
 - The builder, the learner preview and the player respect the active theme (light, dark or system).
 
-## 18. Studio: publish and pricing
-Publish sheet: readiness checklist (title, summary, level, topic, at least 1 Step, every Step has a Checkpoint recommended, price valid) with icons + text, **price editor** (Free | Paid, per-currency amounts, earnings preview), cover picker, visibility in catalogue, `Publish` primary. After publishing: toast with `View` and `Share link`. Unpublish confirm explains owners keep access.
+## 18. Studio: publish
+Publish sheet: readiness checklist (title, summary, level, topic, at least 1 Step, every Step has a Checkpoint recommended, optional free-preview Steps) with icons + text, cover picker, visibility in catalogue, `Submit for review` / `Publish` primary. No price, access or earnings fields. After publishing: toast with `View` and `Share link`. Unpublish confirm explains owners keep access.
 
-## 19. Studio: wallet and withdrawals
-Currency cards stacked (NGN, USD): Available (big), Pending, coral `Request withdrawal`. Ledger below grouped by day with ledger rows and a filter chip row. **Withdrawal sheet:** amount (stepper/field, shows min and max), payout account (masked, `Change`), summary, coral `Request withdrawal`; status chips afterwards (Pending, Approved, Paid, Rejected with reason). No payout account yet: card "Add a bank account to withdraw" with a primary button.
+## 19. Passes and Billing
+Current pass card with time left in `tabular-nums`, queued pass card, receipts list, and a renew action. **No wallet, ledger or withdrawal screen.**
 
 ## 20. Superadmin
-Desktop-first (see desktop file). On phones show a simple list-and-detail version of the queues: Mentor applications, Reports, Withdrawals. Each detail has `Approve`/`Reject` (confirm sheet, "This is logged"). Settings and user management say "Best on a larger screen" and remain usable.
+Desktop-first (see desktop file). On phones show a simple list-and-detail version of the queues: Mentor applications, Content, Reports, Passes. Each detail has `Approve`/`Reject` (confirm sheet, "This is logged"), and passes support grant/revoke/refund. Plans, Revenue and Mentor usage are read/edit screens; Settings and user management say "Best on a larger screen" and remain usable.
 
 ## 21. States and PWA shell
-- **Loading:** skeletons shaped like content; control-level `wire:loading`. **Empty:** `x-empty` with one action. **Error:** inline for forms; failed loads show a card "Couldn't load. Try again" with retry; payments name the reason. **Offline:** amber banner; cached shell opens; network actions are disabled with a label; paid Step content is never cached, so an offline Step shows only what is already on screen.
+- **Loading:** skeletons shaped like content; control-level `wire:loading`. **Empty:** `x-empty` with one action. **Error:** inline for forms; failed loads show a card "Couldn't load. Try again" with retry; payments name the reason. **Offline:** amber banner; cached shell opens; network actions are disabled with a label; pass-gated Step content is never cached, so an offline Step shows only what is already on screen.
 - **Manifest:** `display: standalone`, `theme_color` #FFFFFF (manifests cannot adapt), `background_color` #F7F8FC, name "Praxcamp", maskable icon.
 - **Head:** viewport with `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-capable`, apple touch icon. The theme-head partial sets `<meta name="theme-color">` to `#0E1020` in dark and `#FFFFFF` in light; both themes are supported.
 - **Install prompt:** dismissible card after the first completed Step (never on first load). On iPhone show "Share → Add to Home Screen" instructions, since iOS web push only works for installed web apps.
 - **Push pre-prompt sheet:** after the first completed Step or first comment ("Get notified when someone answers your question"), then the browser prompt. If denied, never re-ask automatically; settings shows how to enable.
-- **Service worker:** cache the shell and static assets; never cache Livewire responses, entitlement-gated Step content, or private files.
+- **Service worker:** cache the shell and static assets; never cache Livewire responses, pass-gated Step content, or private files.
 - **Theme:** the shell, player, builder, sheets, toasts, empty states and skeletons are designed in light and dark; check 390px in both and confirm the choice survives reload and `wire:navigate`.

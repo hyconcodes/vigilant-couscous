@@ -1,6 +1,6 @@
 ---
 name: praxcamp-ui
-description: UI and design system for Praxcamp, a Laravel + Livewire + Tailwind learning platform with mobile web app and desktop layouts and light/dark theming. Use whenever creating or editing ANY user-facing screen or component in this project - Blade views, Livewire components, Tailwind styles, the theme switcher, onboarding quiz, Explore, Path/Course/Playlist/Build pages, the step player and checkpoints, the Studio block builder, pricing and checkout, wallet and withdrawals, Showcase and Portfolio pages, community, notifications, admin screens, empty/loading/error states, or the PWA shell. Also use it to review UI for consistency in both themes. It provides semantic light/dark tokens, component specs, mobile and desktop screen layouts, and rules for Free/Paid, AI-assisted and learner-documented labels. Use it even when the request is just "build the page" or "style this".
+description: UI and design system for Praxcamp, a Laravel + Livewire + Tailwind learning platform with mobile web app and desktop layouts and light/dark theming. Use whenever creating or editing ANY user-facing screen or component in this project - Blade views, Livewire components, Tailwind styles, the theme switcher, onboarding quiz, Explore, Path/Course/Playlist/Build pages, the step player and checkpoints, the Studio block builder, pricing, passes and checkout, Showcase and Portfolio pages, community, notifications, admin screens, empty/loading/error states, or the PWA shell. Also use it to review UI for consistency in both themes. It provides semantic light/dark tokens, component specs, mobile and desktop screen layouts, and rules for Free/Pass access, AI-assisted and learner-documented labels. Use it even when the request is just "build the page" or "style this".
 ---
 
 # Praxcamp UI
@@ -36,13 +36,13 @@ References (read only what you need):
   - `brand-600` is a **fill**: primary buttons and `chip-on`, with white text. Never use it as text.
   - `brand-fg` is **text/icon**: links, active nav, focus rings.
   - `mint`: progress, completed steps, Free badges. Never a button background.
-  - `spark` coral: **only** Buy, Pay and Request withdrawal. If coral appears, money is moving. `text-ink` on coral, never white.
+  - `spark` coral: **only** Get Day Pass, Get Week Pass and Pay. If coral appears, money is moving. `text-ink` on coral, never white.
   - The `-soft` / `-ink` pairs (`mint`, `cyan`, `amber`, `danger`, `spark`) flip with the theme; use them for tints and text on tints.
   - `danger-ink` is error text; `danger` is a destructive fill with white text; `danger-bright` is dots/icons/borders only.
 - **Shapes:** controls 12px (`rounded-control`), cards 16px (`rounded-card`), sheets 24px (`rounded-sheet`), avatars circular, chips pill. Code blocks 12px.
 - **Depth:** cards use `shadow-soft`; floating surfaces use `shadow-lift`. Inputs use `border-edge`; `line` is only for decorative dividers, table rules and code-panel rings.
 - **The step rail:** a thin vertical rail with dots (done = mint filled with check, current = indigo ring, upcoming = hollow) is Praxcamp's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
-- **Type:** Bricolage Grotesque for UI and headings (self-hosted, weights 400/500/600 for UI text, 700-800 for display and titles; never 200-300 for text), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px. Use `tabular-nums` for every price, wallet amount, ledger column, counter, timer and "Step 3 of 8" style number. Use inline SVG icons, not arrow or check characters.
+- **Type:** Bricolage Grotesque for UI and headings (self-hosted, weights 400/500/600 for UI text, 700-800 for display and titles; never 200-300 for text), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px. Use `tabular-nums` for every plan price, pass countdown, counter and "Step 3 of 8" style number. Use inline SVG icons, not arrow or check characters.
 - **Imagery:** covers are 16:9 with `rounded-card`; every cover has a gradient fallback tied to the topic. No grey boxes. User-uploaded images and cover gradients are not themed.
 - **One primary action:** a single full-width button on mobile (48px), auto-width on desktop (44px). Secondary actions are `btn-secondary` or text links.
 - **Decoration:** sparse. One soft brand wash on landing/onboarding hero (`.wash` has a dark variant). Emoji only in reactions and celebration moments, never as functional icons. Icons: inline SVG line icons, stroke 1.75, `currentColor`.
@@ -50,17 +50,17 @@ References (read only what you need):
 ## Project rules (these override generic style advice)
 
 1. **Vocabulary.** UI copy uses only: Path, Course, Build, Step, Playlist, Showcase, Portfolio, Checkpoint, Studio, Mentor, and Zero Path (the starter Path for absolute beginners). Never "Learnlist", "Proof", "Secret Mission", camp metaphors, or any competitor name.
-2. **Free vs Paid is always visible.** Every Build/Course/Playlist/Path card and detail header shows a `x-access-badge`: **Free** (mint) or the price (`₦12,500`, `$15.00`). Never hide the price until checkout.
-3. **Coral means money moves.** One coral button per screen at most: Buy/Pay (checkout) or Request withdrawal. Everything else is indigo.
-4. **Currency never mixes.** Render money only through `<x-money :amount-minor :currency />` (formats from integer minor units). Show the learner's preferred currency first when both exist. Wallet shows NGN and USD as separate cards.
+2. **Access is always clear.** `x-access-badge` shows `Free` (mint) for free items, a `Pass` badge with a lock icon for pass-only items the user cannot open, and nothing when the user has an active pass. NO item shows a price.
+3. **Coral means money moves.** Coral is only for **Get Day Pass**, **Get Week Pass** and **Pay**. No withdrawal action exists. Everything else is indigo.
+4. **Plan prices render only through `<x-money>`.** Amounts are integer kobo. Prices live in the plans tables, never hardcoded in markup. Hide currency UI while only NGN exists.
 5. **Honest proof labels.** Every Showcase shows **Learner-documented**. AI-written text also shows **AI-assisted write-up**. Never use "Verified", "Certified" or a green shield for self-reported work.
 6. **AI content is labelled.** `AI-generated` on learner-generated Builds, `AI-assisted` on publisher drafts until a human has edited and published. AI never has a publish button of its own.
 7. **Visibility is an explicit choice.** At Showcase completion render `x-visibility-picker` (Public / Unlisted / Private) with no preselected option; the publish button stays disabled until one is chosen. Show what each option means in one line.
-8. **Locked content.** Non-entitled users see the Step title and a lock state, never the blocks. Free-preview Steps show a "Free preview" chip. The server decides; the view only renders what it is given.
-9. **Payment states.** Checkout always handles: awaiting confirmation (webhook delay), success, failed with reason + Try again, already owned, price changed. Never treat the redirect back from the gateway as proof of payment.
-10. **Bank details** are masked (`•••• 1234`) everywhere after entry.
-11. **Withdraw** is always visible for mentors; disabled with the reason ("Minimum ₦5,000", "No available balance") instead of hidden.
-12. **Settings-driven values** (commission, hold days, minimums, quotas) are passed in from Livewire, never hardcoded in markup.
+8. **Locked content.** Non-entitled users see the Step title and a lock state, never the blocks. Free-preview Steps show a "Free preview" chip. Use `x-paywall-sheet` for pass-only content. The server decides; the view only renders what it is given.
+9. **Pass payment states.** Checkout always handles: awaiting confirmation (webhook delay), success, failed with reason + Try again, already active (new pass queued), gateway not configured. Never treat the redirect back from the gateway as proof of payment.
+10. **No money in Studio.** There are no mentor prices, earnings, wallets, ledgers, payouts or withdrawals. Do not add them.
+11. **Settings-driven values** (free-preview cap, reminder lead times, highlighted plan, quotas) are passed in from Livewire, never hardcoded in markup.
+12. **Pass expiry is gentle.** Never cut off mid-keystroke. Loaded content stays until the next navigation; Checkpoint responses always save; Showcases and Portfolio stay open.
 13. **Autosave feedback.** Anywhere answers are autosaved (checkpoints, builder) show a quiet "Saved" / "Saving…" / "Offline, will retry" status.
 14. **Timestamps** use one component (`<x-time-ago>`): `now`, `5m`, `3h`, `2d`, `Nov 26`, `Nov 26, 2025`.
 15. **All colour through semantic tokens.** Components never pick a theme: no raw `bg-white`, `bg-black`, `text-black`, `gray-*`/`slate-*`, hex or `rgb()` in views, CSS or inline SVG. `text-white` only on `brand-600`, `danger` and inverted `fg` fills; `text-ink` only on coral and mint fills; generic text is `text-fg`; error text is `danger-ink`.
@@ -91,13 +91,23 @@ References (read only what you need):
 - Use `min-h-dvh`, never `100vh`. Add `pt-safe`/`pb-safe` and `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`.
 - Reading column for lessons: `max-w-[720px]` (about 70 characters).
 - Three shells share components: **Learner**, **Studio** (mentor/superadmin), **Admin** (superadmin, desktop-first). Role switch lives in the avatar menu.
-- Bottom tab bar (learner): Home, Explore, Learn, Portfolio, Community. Studio (mentor): Dashboard, Content, Earnings, Q&A, More.
+- Bottom tab bar (learner): Home, Explore, Learn, Portfolio, Community. Studio (mentor): Dashboard, Content, Q&A, More. No Earnings, wallet or withdrawal screens.
 
 ## Voice
 
 Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 words, body 1-2 sentences, CTA verbs: Start, Continue, Mark done, Buy, Publish, Save. Celebrate small wins ("Step done. Nice."). Use realistic local content in seeds and mockups: names like Tobi, Amaka, Chidi, Zainab; topics like HTML basics, Excel for data, Network security 101; prices in ₦ and $. No lorem ipsum. No camp metaphors (campfire, summit, tents); the name is a camp for learning, not a theme.
 
 **Brand copy.** Tagline: **"Learn tech from zero."** Supporting line: **"Small steps, real projects, a portfolio you can share."** The landing hero uses the tagline as the headline and the supporting line directly below it, then one concrete sentence about what the learner will build. Home SEO title: `Praxcamp: Learn Tech from Zero`. Every other public page follows `<Page>: Praxcamp`. Home meta description: `Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.` Public pages need a unique title and description; this is a documented requirement, not permission to add new SEO features during a rename.
+
+**Pass copy (use verbatim).**
+- Day Pass, ₦2,000: "24 hours of full access. Learn anything, at any hour that suits you." Button: "Get Day Pass".
+- Week Pass, ₦12,000: "7 days of full access. Build the habit and finish a Build." Badge: "Best for building a habit". Button: "Get Week Pass".
+- Footnote on plan cards: "Passes don't renew automatically. Your Showcases and Portfolio stay yours, always."
+- Welcome: "Welcome to Praxcamp. Your first Build is free. When you're ready to give it your time, pick a pass and learn anything, at any hour you choose."
+- Quiz result: "Your Zero Path starts free. A pass unlocks the rest."
+- Paywall: title "Unlock with a pass", body "Get full access to every Path, Course and Build, at any hour you like."
+- Expired: "Your pass has ended. Pick up where you left off."
+- Reminder: "Your Day Pass ends in 2 hours. Finish your Step?"
 
 ## Performance (many users are on mid-range phones and mobile data)
 
@@ -122,7 +132,7 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 - Coral on anything that is not a money action; more than one primary button on a screen.
 - Green shields, "Verified" or certificate styling on self-reported work.
 - A phone layout stretched to desktop width, or a desktop table crammed onto a phone (use stacked cards on mobile).
-- Hiding prices, hiding the Withdraw button, or showing prices without a currency.
+- Showing a price on a Build, Course, Playlist or Path. Prices belong only to pass plans.
 - Full-screen blocking spinners; auto-playing video; infinite animation.
 - Raw colours, colour inversion, or sprinkling `dark:` overrides instead of semantic tokens.
 - Every item in an identical decorated card with an uppercase eyebrow above each heading; use the card variants in the catalog and let hierarchy do the work.
@@ -130,13 +140,15 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 ## Pre-delivery checklist
 
 - [ ] Only tokens and existing components used; vocabulary rules respected.
-- [ ] One primary action per screen; coral only for money actions.
-- [ ] Free/Paid badge present on every sellable item; money via `x-money`.
+- [ ] One primary action per screen; coral only for Get Day Pass, Get Week Pass or Pay.
+- [ ] Access badge shows Free / Pass / nothing; no item shows a price.
+- [ ] Plan prices only via `x-money`; no hardcoded amounts.
+- [ ] Pass status, queue, expiry, paywall and billing states handled.
 - [ ] Mobile (360/390/430) and desktop (1024/1280) layouts both verified; tablet checked.
 - [ ] **Light and dark** verified at 390 and 1280; `system` follows the device; theme persists across reload and `wire:navigate`.
 - [ ] No raw colours or old tokens; contrast checked in both themes.
 - [ ] Loading skeleton, empty, error, offline states exist.
-- [ ] Locked, preview, owned, and awaiting-payment states handled where relevant.
+- [ ] Free, free-preview, locked, active pass, queued pass, expired and awaiting-payment states handled where relevant.
 - [ ] Showcases labelled learner-documented; AI content labelled; visibility has no default.
 - [ ] Tap targets, contrast, focus handling, keyboard use, and reduced motion verified.
 - [ ] No setting values or prices hardcoded in markup.

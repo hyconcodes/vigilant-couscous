@@ -20,20 +20,18 @@ it('lets a superadmin update settings and logs the change', function () {
         ->set('platformTagline', 'Build it, then prove it.')
         ->set('contactEmail', 'hello@praxcamp.app')
         ->set('assistantName', 'Ava')
-        ->set('commissionBps', '1500')
-        ->set('holdDays', '7')
-        ->set('minWithdrawalNgn', '5,000')
-        ->set('minWithdrawalUsd', '10.50')
+        ->set('freePreviewsPerBuild', '2')
+        ->set('dayPassReminderHours', '2')
+        ->set('weekPassReminderHours', '24')
         ->set('aiDailyBuildQuota', '3')
         ->set('aiDailyAssistQuota', '5')
         ->call('save')
         ->assertHasNoErrors();
 
     expect(Setting::get(SettingKey::PlatformName))->toBe('Praxcamp Labs')
-        ->and(Setting::get(SettingKey::CommissionBps))->toBe(1500)
-        ->and(Setting::get(SettingKey::HoldDays))->toBe(7)
-        ->and(Setting::get(SettingKey::MinWithdrawalNgn))->toBe(500000)
-        ->and(Setting::get(SettingKey::MinWithdrawalUsd))->toBe(1050)
+        ->and(Setting::get(SettingKey::FreePreviewsPerBuild))->toBe(2)
+        ->and(Setting::get(SettingKey::DayPassReminderHours))->toBe(2)
+        ->and(Setting::get(SettingKey::WeekPassReminderHours))->toBe(24)
         ->and(Setting::get(SettingKey::AiDailyBuildQuota))->toBe(3)
         ->and(Setting::get(SettingKey::AssistantName))->toBe('Ava');
 
@@ -66,15 +64,15 @@ it('uploads and resets the assistant avatar', function () {
         ->and(Storage::disk('r2')->exists($path))->toBeFalse();
 });
 
-it('rejects malformed money values', function () {
+it('rejects an out-of-range free preview cap', function () {
     $admin = User::factory()->superadmin()->create();
 
     $this->actingAs($admin);
 
     Livewire::test('pages::admin.settings.index')
-        ->set('minWithdrawalNgn', '5.999')
+        ->set('freePreviewsPerBuild', '999')
         ->call('save')
-        ->assertHasErrors('minWithdrawalNgn');
+        ->assertHasErrors('freePreviewsPerBuild');
 });
 
 it('forbids non-superadmins from settings', function () {

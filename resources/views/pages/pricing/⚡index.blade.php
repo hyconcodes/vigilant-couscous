@@ -1,7 +1,5 @@
 <?php
 
-use App\Actions\Payments\StartPlanCheckout;
-use App\Enums\Currency;
 use App\Models\Plan;
 use App\Support\Seo\PageMeta;
 use Livewire\Attributes\Computed;
@@ -13,120 +11,78 @@ new class extends Component
     {
         PageMeta::share(
             'Pricing: Praxcamp',
-            'One subscription unlocks every Praxcamp Build, Course, Playlist and Path. Choose daily, weekly, monthly or longer access.',
+            'A Day Pass or Week Pass unlocks every Praxcamp Build, Course, Playlist and Path. Your first Build is free.',
         );
     }
 
+    /**
+     * @return \Illuminate\Database\Eloquent\Collection<int, Plan>
+     */
     #[Computed]
     public function plans()
     {
-        return Plan::query()->active()->orderBy('sort_order')->orderBy('price_ngn_minor')->get();
+        return Plan::query()->active()->orderBy('sort_order')->get();
     }
 
-    #[Computed]
-    public function subscription()
-    {
-        return auth()->user()?->activeSubscription();
-    }
-
-    public function subscribe(int $planId, StartPlanCheckout $checkout): void
+    public function choose(int $planId): void
     {
         if (! auth()->check()) {
-            $this->redirect(route('login'), navigate: true);
+            $this->redirect(route('register'), navigate: true);
 
             return;
         }
 
-        $user = auth()->user();
-
-        if (! $user->country) {
-            $this->dispatch('toast', type: 'warning', message: 'Set your country in Settings before subscribing.');
-            $this->redirect(route('settings'), navigate: true);
-
-            return;
-        }
-
-        $plan = Plan::query()->active()->findOrFail($planId);
-        $currency = $user->country === 'NG' ? Currency::Ngn : Currency::Usd;
-
-        try {
-            $order = $checkout->handle(auth()->user(), $plan, $currency);
-
-            $this->redirect(route('checkout.show', $order), navigate: true);
-        } catch (\Throwable $exception) {
-            report($exception);
-            $this->dispatch('toast', type: 'error', message: 'Checkout could not start. Please try again.');
-        }
+        $this->dispatch('toast', type: 'info', message: 'Pass checkout opens soon. Your account is ready when it does.');
     }
 };
 ?>
 
-<div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
-    <div class="max-w-2xl space-y-2">
+<div class="mx-auto max-w-[1100px] px-4 py-10 md:px-6 md:py-16">
+    <div class="max-w-2xl space-y-3">
         <span class="chip">Pricing</span>
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">One plan. Every Build.</h1>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em] md:text-[40px]">One pass. Every Build.</h1>
         <p class="text-muted">
-            Subscribe once and unlock every published Build, Course, Playlist and Path. No per-course payments.
-            Your access ends when the plan ends.
+            Pick a short window and give it your full attention. A pass unlocks every published Build, Course,
+            Playlist and Path while it lasts.
         </p>
     </div>
 
-    @if ($this->subscription)
-        <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
-            <div>
-                <p class="font-bold">Your access is active</p>
-                <p class="mt-1 text-sm text-muted">
-                    {{ $this->subscription->plan_name }} · ends {{ $this->subscription->ends_at->format('j M Y, H:i') }}
-                </p>
+    <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        @forelse ($this->plans as $plan)
+            <x-ui.plan-card :plan="$plan" :action="'choose('.$plan->id.')'" />
+        @empty
+            <div class="card p-8 text-center sm:col-span-2">
+                <h2 class="text-lg font-bold">No passes are available yet</h2>
+                <p class="mt-1 text-sm text-muted">The superadmin needs to publish the Day Pass and Week Pass.</p>
             </div>
-            <x-ui.button href="{{ route('me') }}" wire:navigate variant="secondary" class="w-auto">My learning</x-ui.button>
-        </div>
-    @endif
+        @endforelse
+    </div>
 
-    <p class="mt-6 text-sm text-muted">
-        Checkout uses NGN if your profile country is Nigeria, otherwise USD. Payment methods are shown by Bachs.
+    <p class="mt-4 text-sm text-muted">
+        Passes don't renew automatically. Your Showcases and Portfolio stay yours, always.
     </p>
 
-    @if ($this->plans->isEmpty())
-        <div class="card mt-8 p-8 text-center">
-            <h2 class="text-lg font-bold">No plans are available yet</h2>
-            <p class="mt-1 text-sm text-muted">An admin needs to publish a subscription plan.</p>
+    <section class="mt-10 grid gap-4 md:grid-cols-2">
+        <div class="card p-5">
+            <h2 class="text-lg font-bold">What stays free?</h2>
+            <p class="mt-2 text-sm text-muted">
+                Your first Build is free, selected Steps are free previews, and every public Path overview and
+                Showcase stays open. Your own Showcases, Portfolio and saved answers are never locked.
+            </p>
         </div>
-    @else
-        <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            @foreach ($this->plans as $plan)
-                <article class="card flex flex-col p-5">
-                    <div class="flex items-start justify-between gap-2">
-                        <h2 class="text-lg font-bold">{{ $plan->name }}</h2>
-                        <x-ui.badge tone="doc">{{ $plan->durationLabel() }}</x-ui.badge>
-                    </div>
-
-                    <p class="mt-5 text-3xl font-extrabold tracking-[-0.01em] tabular-nums">
-                        {{ $plan->formattedPrice(Currency::Ngn) }}
-                    </p>
-                    <p class="text-sm font-semibold text-muted tabular-nums">
-                        {{ $plan->formattedPrice(Currency::Usd) }}
-                    </p>
-                    <p class="mt-1 text-sm text-muted">One-time payment · no automatic renewal.</p>
-
-                    <p class="mt-4 flex-1 text-sm text-muted">{{ $plan->description }}</p>
-
-                    <x-ui.button
-                        type="button"
-                        wire:click="subscribe({{ $plan->id }})"
-                        wire:loading.attr="disabled"
-                        wire:target="subscribe"
-                        class="mt-5 w-full"
-                    >
-                        {{ $this->subscription ? 'Extend access' : 'Subscribe' }}
-                    </x-ui.button>
-                </article>
-            @endforeach
+        <div class="card p-5">
+            <h2 class="text-lg font-bold">Do passes renew?</h2>
+            <p class="mt-2 text-sm text-muted">
+                No. A pass ends on its own. If you buy another pass while one is active, the new pass waits
+                and starts when the current one ends.
+            </p>
         </div>
-    @endif
+    </section>
 
-    <p class="mt-8 text-sm text-muted">
-        Buying another plan while active adds the new duration after your current end date.
-        Community, public Portfolios and public Showcases stay free to browse.
-    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+        <x-ui.button href="{{ route('explore') }}" wire:navigate variant="secondary" class="w-auto">Explore free content</x-ui.button>
+        @guest
+            <x-ui.button href="{{ route('register') }}" wire:navigate variant="secondary" class="w-auto">Create an account</x-ui.button>
+        @endguest
+    </div>
 </div>

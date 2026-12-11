@@ -1,10 +1,8 @@
 <?php
 
 use App\Actions\Settings\UpdateSettings;
-use App\Enums\Currency;
 use App\Enums\SettingKey;
 use App\Models\Setting;
-use App\Support\MoneyFormatter;
 use App\Support\PlatformSettings;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -24,13 +22,11 @@ new class extends Component
 
     public $assistantAvatar = null;
 
-    public string $commissionBps = '';
+    public string $freePreviewsPerBuild = '';
 
-    public string $holdDays = '';
+    public string $dayPassReminderHours = '';
 
-    public string $minWithdrawalNgn = '';
-
-    public string $minWithdrawalUsd = '';
+    public string $weekPassReminderHours = '';
 
     public string $aiDailyBuildQuota = '';
 
@@ -55,32 +51,22 @@ new class extends Component
             'contactEmail' => ['nullable', 'email', 'max:255'],
             'assistantName' => ['required', 'string', 'max:40'],
             'assistantAvatar' => ['nullable', 'image', 'max:4096'],
-            'commissionBps' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'holdDays' => ['nullable', 'integer', 'min:0', 'max:90'],
-            'minWithdrawalNgn' => ['nullable', 'string', 'max:20'],
-            'minWithdrawalUsd' => ['nullable', 'string', 'max:20'],
+            'freePreviewsPerBuild' => ['nullable', 'integer', 'min:0', 'max:20'],
+            'dayPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:48'],
+            'weekPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:168'],
             'aiDailyBuildQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'aiDailyAssistQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'logo' => ['nullable', 'image', 'max:2048'],
         ]);
-
-        $failed = false;
-        $ngn = $this->parseMoney('minWithdrawalNgn', Currency::Ngn, $failed);
-        $usd = $this->parseMoney('minWithdrawalUsd', Currency::Usd, $failed);
-
-        if ($failed) {
-            return;
-        }
 
         $values = [
             SettingKey::PlatformName->value => $this->platformName,
             SettingKey::PlatformTagline->value => $this->platformTagline,
             SettingKey::ContactEmail->value => $this->contactEmail !== '' ? $this->contactEmail : null,
             SettingKey::AssistantName->value => $this->assistantName,
-            SettingKey::CommissionBps->value => $this->intOrNull($this->commissionBps),
-            SettingKey::HoldDays->value => $this->intOrNull($this->holdDays),
-            SettingKey::MinWithdrawalNgn->value => $ngn,
-            SettingKey::MinWithdrawalUsd->value => $usd,
+            SettingKey::FreePreviewsPerBuild->value => $this->intOrNull($this->freePreviewsPerBuild),
+            SettingKey::DayPassReminderHours->value => $this->intOrNull($this->dayPassReminderHours),
+            SettingKey::WeekPassReminderHours->value => $this->intOrNull($this->weekPassReminderHours),
             SettingKey::AiDailyBuildQuota->value => $this->intOrNull($this->aiDailyBuildQuota),
             SettingKey::AiDailyAssistQuota->value => $this->intOrNull($this->aiDailyAssistQuota),
         ];
@@ -203,10 +189,9 @@ new class extends Component
         $this->platformTagline = (string) Setting::get(SettingKey::PlatformTagline);
         $this->contactEmail = (string) (Setting::get(SettingKey::ContactEmail) ?? '');
         $this->assistantName = app(PlatformSettings::class)->assistantName();
-        $this->commissionBps = $this->stringValue(Setting::get(SettingKey::CommissionBps) ?? SettingKey::CommissionBps->default());
-        $this->holdDays = $this->stringValue(Setting::get(SettingKey::HoldDays) ?? SettingKey::HoldDays->default());
-        $this->minWithdrawalNgn = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalNgn));
-        $this->minWithdrawalUsd = $this->formatMinor(Setting::get(SettingKey::MinWithdrawalUsd));
+        $this->freePreviewsPerBuild = $this->stringValue(Setting::get(SettingKey::FreePreviewsPerBuild) ?? SettingKey::FreePreviewsPerBuild->default());
+        $this->dayPassReminderHours = $this->stringValue(Setting::get(SettingKey::DayPassReminderHours) ?? SettingKey::DayPassReminderHours->default());
+        $this->weekPassReminderHours = $this->stringValue(Setting::get(SettingKey::WeekPassReminderHours) ?? SettingKey::WeekPassReminderHours->default());
         $this->aiDailyBuildQuota = $this->stringValue(Setting::get(SettingKey::AiDailyBuildQuota) ?? SettingKey::AiDailyBuildQuota->default());
         $this->aiDailyAssistQuota = $this->stringValue(Setting::get(SettingKey::AiDailyAssistQuota) ?? SettingKey::AiDailyAssistQuota->default());
     }
@@ -219,38 +204,6 @@ new class extends Component
     private function intOrNull(string $value): ?int
     {
         return $value === '' ? null : (int) $value;
-    }
-
-    private function formatMinor(mixed $value): string
-    {
-        if (! is_int($value)) {
-            return '';
-        }
-
-        $major = intdiv($value, 100);
-        $minor = $value % 100;
-
-        return $minor === 0
-            ? (string) $major
-            : $major.'.'.str_pad((string) $minor, 2, '0', STR_PAD_LEFT);
-    }
-
-    private function parseMoney(string $field, Currency $currency, bool &$failed): ?int
-    {
-        $value = trim((string) $this->{$field});
-
-        if ($value === '') {
-            return null;
-        }
-
-        try {
-            return MoneyFormatter::toMinor($value, $currency);
-        } catch (\InvalidArgumentException $exception) {
-            $this->addError($field, $exception->getMessage());
-            $failed = true;
-
-            return null;
-        }
     }
 };
 ?>
@@ -364,59 +317,34 @@ new class extends Component
         </section>
 
         <section class="card p-5 md:p-6">
-            <h2 class="text-lg font-bold">Legacy money settings</h2>
+            <h2 class="text-lg font-bold">Passes and free previews</h2>
             <p class="mt-1 text-sm text-muted">
-                These values only affect historic per-item orders, wallets and withdrawals. New revenue comes from
-                subscription plans.
+                Cap how many Steps a mentor can mark as free previews, and when pass reminders are sent.
             </p>
 
             <div class="mt-5 grid gap-4 sm:grid-cols-2">
                 <x-ui.field
-                    name="commissionBps"
-                    label="Commission (basis points)"
+                    name="freePreviewsPerBuild"
+                    label="Free-preview Steps per Build"
                     type="number"
-                    wire:model="commissionBps"
-                    help="100 bps = 1%. 1500 bps = 15%."
+                    wire:model="freePreviewsPerBuild"
+                    help="Default 2. The first flagged Steps up to this cap stay open."
+                />
+                <div></div>
+                <x-ui.field
+                    name="dayPassReminderHours"
+                    label="Day Pass reminder (hours before end)"
+                    type="number"
+                    wire:model="dayPassReminderHours"
+                    help="Default 2."
                 />
                 <x-ui.field
-                    name="holdDays"
-                    label="Hold period (days)"
+                    name="weekPassReminderHours"
+                    label="Week Pass reminder (hours before end)"
                     type="number"
-                    wire:model="holdDays"
-                    help="Days before sale earnings become withdrawable."
+                    wire:model="weekPassReminderHours"
+                    help="Default 24."
                 />
-
-                <div>
-                    <label for="minWithdrawalNgn" class="block text-sm font-medium text-fg">Minimum withdrawal (₦)</label>
-                    <input
-                        id="minWithdrawalNgn"
-                        type="text"
-                        inputmode="decimal"
-                        wire:model="minWithdrawalNgn"
-                        class="field mt-1.5 @error('minWithdrawalNgn') field-error @enderror"
-                        placeholder="e.g. 5000"
-                    >
-                    <p class="mt-1.5 text-xs text-muted">Major units, e.g. 5000 = ₦5,000.</p>
-                    @error('minWithdrawalNgn')
-                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
-                    @enderror
-                </div>
-
-                <div>
-                    <label for="minWithdrawalUsd" class="block text-sm font-medium text-fg">Minimum withdrawal ($)</label>
-                    <input
-                        id="minWithdrawalUsd"
-                        type="text"
-                        inputmode="decimal"
-                        wire:model="minWithdrawalUsd"
-                        class="field mt-1.5 @error('minWithdrawalUsd') field-error @enderror"
-                        placeholder="e.g. 10.00"
-                    >
-                    <p class="mt-1.5 text-xs text-muted">Major units, e.g. 10.00 = $10.00.</p>
-                    @error('minWithdrawalUsd')
-                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
-                    @enderror
-                </div>
             </div>
         </section>
 

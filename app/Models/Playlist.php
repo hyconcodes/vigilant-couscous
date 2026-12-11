@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\AccessType;
 use App\Enums\BuildStatus;
 use App\Enums\Level;
-use App\Models\Concerns\HasPrices;
 use App\Support\Assets\AssetUrl;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['owner_id', 'title', 'slug', 'summary', 'description', 'topic_id', 'level', 'cover_path', 'access', 'status', 'published_at', 'review_note', 'submitted_at', 'reviewed_at', 'reviewed_by'])]
 class Playlist extends Model
 {
-    use HasFactory, HasPrices, SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     /**
      * @return array<string, string>
@@ -81,7 +80,7 @@ class Playlist extends Model
             return true;
         }
 
-        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin() || $user->hasEntitlement($this));
+        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
     }
 
     public function coverUrl(): ?string

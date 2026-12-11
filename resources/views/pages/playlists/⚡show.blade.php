@@ -16,7 +16,8 @@ new class extends Component
         abort_unless($playlist->isVisibleTo(auth()->user()), 404);
 
         $this->playlist = $playlist->load(['items.itemable.topic', 'items.itemable.owner', 'topic', 'owner']);
-        $this->hasAccess = auth()->check() && auth()->user()->canAccessContent($playlist);
+        $this->hasAccess = $playlist->access === \App\Enums\AccessType::Free
+            || (auth()->check() && auth()->user()->canAccessContent($playlist));
 
         PageMeta::share(
             $playlist->title.': Praxcamp',
@@ -64,8 +65,8 @@ new class extends Component
                         Start with {{ ContentLink::typeLabel($first) }}
                     </x-ui.button>
                 @elseif (! $hasAccess)
-                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">Subscribe to start</x-ui.button>
-                    <p class="text-sm text-muted">One subscription unlocks this Playlist and every other published item.</p>
+                    <x-ui.button href="#paywall" class="w-auto">Unlock with a pass</x-ui.button>
+                    <p class="text-sm text-muted">A pass unlocks this Playlist and every other published item.</p>
                 @endif
 
                 @auth
@@ -122,4 +123,10 @@ new class extends Component
             @endforeach
         </div>
     </section>
+
+    @unless ($hasAccess)
+        <div id="paywall" class="mt-6 scroll-mt-20">
+            <x-ui.paywall-sheet />
+        </div>
+    @endunless
 </div>

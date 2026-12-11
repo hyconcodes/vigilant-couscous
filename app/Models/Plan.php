@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'slug', 'description', 'duration_unit', 'duration_value', 'price_ngn_minor', 'price_usd_minor', 'is_active', 'sort_order'])]
+#[Fillable(['name', 'slug', 'description', 'duration_hours', 'is_active', 'is_highlighted', 'sort_order'])]
 class Plan extends Model
 {
     use HasFactory;
@@ -21,10 +22,9 @@ class Plan extends Model
     protected function casts(): array
     {
         return [
-            'duration_value' => 'integer',
-            'price_ngn_minor' => 'integer',
-            'price_usd_minor' => 'integer',
+            'duration_hours' => 'integer',
             'is_active' => 'boolean',
+            'is_highlighted' => 'boolean',
             'sort_order' => 'integer',
         ];
     }
@@ -32,6 +32,11 @@ class Plan extends Model
     public function getRouteKeyName(): string
     {
         return 'slug';
+    }
+
+    public function planPrices(): HasMany
+    {
+        return $this->hasMany(PlanPrice::class);
     }
 
     public function scopeActive(Builder $query): void
@@ -42,40 +47,37 @@ class Plan extends Model
     public function priceFor(Currency|string|null $currency = null): ?int
     {
         $currency = $currency instanceof Currency ? $currency : Currency::tryFrom(strtoupper((string) $currency));
+        $currency ??= Currency::Ngn;
 
-        return match ($currency) {
-            Currency::Ngn => $this->price_ngn_minor,
-            Currency::Usd => $this->price_usd_minor,
-            default => $this->price_ngn_minor,
-        };
+        return $this->planPrices()
+            ->where('currency', $currency->value)
+            ->value('amount_minor');
     }
 
     public function formattedPrice(Currency $currency): string
     {
-        return MoneyFormatter::format((int) $this->priceFor($currency), $currency);
+        $amount = $this->priceFor($currency);
+
+        return $amount === null ? '—' : MoneyFormatter::format($amount, $currency);
     }
 
     public function durationLabel(): string
     {
-        $unit = $this->duration_value === 1
-            ? rtrim($this->duration_unit, 's')
-            : $this->duration_unit.'s';
+        $hours = max(1, (int) $this->duration_hours);
 
-        return match ($this->duration_unit) {
-            'day' => $this->duration_value === 1 ? '24 hours' : $this->duration_value.' days',
-            'week' => $this->duration_value === 1 ? '7 days' : $this->duration_value.' weeks',
-            'month' => $this->duration_value.' '.($this->duration_value === 1 ? 'month' : 'months'),
-            default => $this->duration_value.' '.$unit,
-        };
+        if ($hours === 24) {
+            return '24 hours';
+        }
+
+        if ($hours % 24 === 0) {
+            return ($hours / 24).' days';
+        }
+
+        return $hours.' hours';
     }
 
     public function endsAtFrom(CarbonInterface $start): CarbonInterface
     {
-        return match ($this->duration_unit) {
-            'day' => $start->copy()->addDays($this->duration_value),
-            'week' => $start->copy()->addWeeks($this->duration_value),
-            'month' => $start->copy()->addMonths($this->duration_value),
-            default => $start->copy()->addDays($this->duration_value),
-        };
+        return $start->copy()->addHours((int) $this->duration_hours);
     }
 }

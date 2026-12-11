@@ -8,7 +8,6 @@ use App\Models\PathItem;
 use App\Models\PathPhase;
 use App\Models\Step;
 use App\Models\User;
-use App\Support\Content\ContentLink;
 use App\Support\Discovery\PathProgress;
 use Illuminate\Support\Collection;
 
@@ -63,7 +62,6 @@ final class BethContext
             'paths' => $this->pathsContaining($user, $build),
             'recent_builds' => $this->recentBuilds($user),
             'portfolio' => $this->portfolio($user),
-            'owned_content' => $this->ownedContent($user),
         ];
     }
 
@@ -142,25 +140,5 @@ final class BethContext
                 'status' => $showcase->status->value,
             ])->all(),
         ];
-    }
-
-    /**
-     * @return list<array<string, mixed>>
-     */
-    private function ownedContent(User $user): array
-    {
-        return $user->entitlements()
-            ->active()
-            ->with('sellable')
-            ->latest('granted_at')
-            ->take(5)
-            ->get()
-            ->filter(fn ($entitlement): bool => $entitlement->sellable !== null)
-            ->map(fn ($entitlement): array => [
-                'title' => $entitlement->sellable->title,
-                'type' => ContentLink::typeLabel($entitlement->sellable),
-            ])
-            ->values()
-            ->all();
     }
 }

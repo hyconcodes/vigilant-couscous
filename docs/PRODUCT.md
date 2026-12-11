@@ -10,7 +10,9 @@ How to use this file: read sections 1-4 before any task; read the section for th
 
 **Learn tech from zero.** Small steps, real projects, a portfolio you can share. Praxcamp is a web app where **anyone can learn any technology topic from absolute zero, in baby steps**, by building real things. Topics span web dev, app dev, data, marketing, cybersecurity, software, hardware and AI. It is **not** an AI-only product.
 
-Approved **mentors** and the **superadmin** publish Builds, Courses, Playlists and Paths. Learners subscribe to a prepaid plan that unlocks every published item. They finish Builds, document their work, and publish **Showcases** to a **Portfolio**. The Portfolio and proof of work are the core product.
+Approved **mentors** and the **superadmin** publish Builds, Courses, Playlists and Paths. Learners buy a **Day Pass** or **Week Pass** that unlocks every published item for that window. They finish Builds, document their work, and publish **Showcases** to a **Portfolio**. The Portfolio and proof of work are the core product.
+
+Paying for a short window makes people dedicate time to learn.
 
 Originality rule: Praxcamp is inspired by project-based learning platforms but must not reuse any competitor's name, terms, copy, visuals, or project content. Never mention other platforms anywhere in the UI, code comments, seeds or docs. Use only the vocabulary in section 3. The name is a camp for learning, not a theme: do not add camp metaphors (campfire, summit, tents).
 
@@ -19,8 +21,8 @@ Originality rule: Praxcamp is inspired by project-based learning platforms but m
 1. **Baby steps.** A Step takes about 5-10 minutes and ends with something the learner did or wrote.
 2. **Mobile first, low bandwidth.** Many users are on mid-range Android phones and mobile data in Nigeria. Small payloads, lazy images, skeleton loaders, no heavy animation, no video hosting (embeds only).
 3. **Honest proof.** Proof of work is self-reported. The UI must say **learner-documented**, never "verified".
-4. **Money must be exact.** Integers in minor units, ledgers, idempotent webhooks, server-side price checks.
-5. **Server decides access.** Never send paid step content to a user without an entitlement.
+4. **Money must be exact.** Integers in kobo, idempotent webhooks, server-side plan prices, no client-supplied amounts.
+5. **Server decides access.** Never send Step content to a user without free access or an active pass.
 6. **One obvious action per screen.**
 
 ## 3. Glossary (use these words in code, UI and copy)
@@ -31,16 +33,18 @@ Originality rule: Praxcamp is inspired by project-based learning platforms but m
 | **Step** | One small task inside a Build, made of Blocks |
 | **Block** | Content unit in a Step: `text`, `image`, `video`, `code`, `callout`, `checkpoint` |
 | **Checkpoint** | A block where the learner records what they did (reflection, short answer, link, "I did this" check) |
-| **Course** | A mentor's ordered set of Builds with an intro; included in the subscription |
-| **Playlist** | A curated, ordered list of Builds/Courses; included in the subscription |
+| **Course** | A mentor's ordered set of Builds with an intro; included with a pass |
+| **Playlist** | A curated, ordered list of Builds/Courses; included with a pass |
 | **Path** | A goal-level roadmap ("Become a web developer") made of phases containing Courses/Builds/Playlists |
 | **Zero Path** | The starter Path for absolute beginners; the first recommendation for learners who say they have never coded |
-| **Plan** | A prepaid access pass (daily through yearly) that unlocks every published item |
+| **Pass** | A time-boxed right to open all published learning content |
+| **Day Pass** | ₦2,000 for 24 hours of full access |
+| **Week Pass** | ₦12,000 for 7 days (168 hours) of full access |
 | **Showcase** | A learner's documented, finished Build page |
 | **Portfolio** | All of a learner's Showcases at `/u/{username}` |
 | **Mentor** | Approved publisher. **Superadmin** = platform owner, can also publish |
 | **Studio** | The mentor/superadmin workspace |
-| **Entitlement** | Legacy per-item access, grandfathered for existing purchases |
+| **Access** | Free content, an active pass, or an admin grant |
 
 **Banned in UI copy and code names:** "Learnlist", "Proof" (as a product name), "Secret Mission", any competitor brand. Say "Path", "Playlist", "Showcase", "Checkpoint".
 
@@ -48,14 +52,15 @@ Originality rule: Praxcamp is inspired by project-based learning platforms but m
 
 | Capability | Learner | Mentor | Superadmin |
 |---|---|---|---|
-| Browse, subscribe to a plan, access every published item | yes | yes | yes |
-| Generate a private Build with AI | yes (quota) | yes | yes |
+| Browse, buy a Day Pass or Week Pass, open every published item while active | yes | yes | yes |
+| Generate a private Build with AI from a job description | yes (quota) | yes (Studio) | yes |
 | Create Showcase, follow, comment, post in spaces | yes | yes | yes |
 | Apply to become a mentor | yes | n/a | n/a |
 | Create/submit Builds, Courses, Playlists, Paths; use AI assist | no | yes (own, review required) | yes (any, direct publish) |
+| See their own learner, completion and Q&A counts | n/a | yes (own content only) | yes (all) |
 | Approve/decline content with a note; ban mentor accounts | no | no | yes |
-| Manage subscription plans and prices | no | no | yes |
-| Review legacy withdrawals and money records | no | no | yes |
+| Manage plans and prices; grant, revoke or refund passes | no | no | yes |
+| View revenue and export the mentor usage report | no | no | yes |
 
 A mentor is a learner with extra rights; one account, role `learner|mentor|superadmin`. Enforce with Laravel **Policies**, never with Blade `@if` alone.
 
@@ -67,12 +72,13 @@ A mentor is a learner with extra rights; one account, role `learner|mentor|super
 - **Build player** shows one Step at a time with progress, previous/next, a step list, and a "Mark step done" action.
 - A Step is complete when every required Checkpoint has a response. Save responses automatically (debounced) so nothing is lost on a dropped connection.
 - Block rules: `text` is Markdown (sanitized, section 12); `image` has alt text and a caption; `video` is an embed from an allowlist (YouTube, Vimeo) with a link fallback; `code` has language, copy button and optional filename; `callout` has tone `tip|note|warning`; `checkpoint` types: `reflect` (text), `short_answer`, `link`, `confirm` (checkbox), optional screenshot upload.
-- An active plan is required to open any Step. There are no free-preview Steps.
+- Free access: Builds flagged `access = free` by the superadmin only (for example the first Build of the Zero Path); Steps flagged `is_free_preview` by mentors, up to `settings.free_previews_per_build` per Build (default 2); public Path overviews and public Showcases; and the learner's own Showcases, Portfolio and saved responses.
+- Everything else needs an active pass. A learner's own Showcases, Portfolio and saved Checkpoint responses are never locked.
 - Lesson **Q&A**: every Step has a comments thread; learners mark a comment as a question; mentors and the asker can mark an answer.
 - Resume: "Continue" always returns to the last unfinished Step.
 
 ### 5.2 Paths, Courses, Playlists
-- **Onboarding quiz** (5-7 short questions: goal, current level, topics of interest, weekly time, device/tools): recommends 1 main Path and 2 alternatives. Skippable; retakeable from settings. A learner who answers **never coded** gets the **Zero Path** first, labelled **Start here**.
+- **Onboarding quiz** (5-7 short questions: goal, current level, topics of interest, weekly time, device/tools): recommends 1 main Path and 2 alternatives. Skippable; retakeable from settings. A learner who answers **never coded** gets the **Zero Path** first, labelled **Start here**. Result copy: “Your Zero Path starts free. A pass unlocks the rest.”
 - A Path has phases; each phase lists items with a short "why this next" line. Progress rolls up from Builds to Courses to Paths.
 - A Playlist is ordered, has a cover and description, and may be created by any approved mentor or the superadmin.
 - Discovery: Explore is content-first. Search, topic/level chips, a featured hero (published Zero Path, else newest free Build) and topic sections show before any advanced filter. Type, duration, mentor and sort live in a Filters sheet.
@@ -84,7 +90,7 @@ See section 8 for rules. Summary:
 - **Showcase write-up:** drafted from the learner's own Checkpoint responses.
 - **Job-description planner:** paste a job description (treated as untrusted input) and generate a private Build, Playlist or phased Path of Builds that produces relevant evidence. Never publish automatically.
 - **Learning companion (`Beth`):** on learning pages, highlight text or code and ask "Explain this", "Break this down" or "Give me step by step". Beth streams an answer grounded in the current Build, Step, completed and remaining Steps, Paths, recent Builds, Portfolio and owned content. Her name and avatar are admin-editable (PNG/JPG/WebP/GIF) with a bundled default avatar.
-- **Generated content stays visible:** learner-generated Builds, Playlists and Paths are always listed on My learning and the Generate page, even while draft/private and after a subscription ends. Owners keep access to their own generated content.
+- **Generated content stays visible:** learner-generated Builds, Playlists and Paths are always listed on My learning and the Generate page, even while draft/private and after a pass ends. Owners keep access to their own generated content.
 
 ### 5.4 Portfolio and proof of work (core product)
 - On finishing a Build the learner reaches the **Showcase editor**: AI drafts a summary, skills practiced, and challenges/how solved, **only from the learner's own responses**. The learner edits everything.
@@ -105,14 +111,14 @@ See section 8 for rules. Summary:
 ### 5.6 Mentor Studio
 - Apply → superadmin approves → Studio unlocked. Mentors then publish freely; the superadmin can unpublish anything.
 - **Review before public:** mentor/publisher Builds, Courses, Playlists, Paths and AI-generated drafts go to `pending_review` when submitted. Superadmin content publishes directly. The review queue supports approve, decline with a note, and account ban. Existing published content stays public until its next republish.
-- **Block builder:** drag to reorder blocks and steps, add-block menu, autosave drafts, preview as learner, publish checklist (title, summary, level, topic, at least 1 Step).
-- **Pricing:** all published content is included in the subscription; mentors do not set per-item prices.
+- **Block builder:** drag to reorder blocks and steps, add-block menu, autosave drafts, preview as learner, choose optional free-preview Steps, publish checklist (title, summary, level, topic, at least 1 Step, free previews optional).
+- **No pricing controls:** mentors do not set prices, access type or earnings. Free Builds are flagged by the superadmin only.
 - **Publisher guide:** first-time publishers get a Studio prompt to read a guide covering the platform overview, Build/Step/Course/Playlist/Path definitions, how to write a Course, quality rules, publishing/access, and how Beth assists. They can agree or decline (recorded with version/timestamp), change the answer, and reopen the guide from Studio anytime. Declining never blocks Studio.
-- Dashboard: sales, learners, earnings per currency, Q&A inbox.
+- Dashboard and Studio navigation: Dashboard, Content, Q&A, More. Show learners, completion counts and Q&A only. No Earnings, wallet or withdrawal screens.
 
 ### 5.7 Notifications (Web Push) and PWA
 - Uses `laravel-notification-channels/webpush` with VAPID keys in env (`VAPID_SUBJECT`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`) and `/sw.js` as the service worker. Notifications are queued.
-- Events: reply to your comment, answer to your question, new follower, subscription receipt, mentor application result, Showcase published (only for publicly listed Showcases). Historic sale/withdrawal events stay for legacy records.
+- Events: reply to your comment, answer to your question, new follower, pass receipt, pass ending reminder, mentor application result, Showcase published (only for publicly listed Showcases). Legacy sale/withdrawal events are removed from the active flow.
 - Ask permission only **after a meaningful action** (first completed Step, first comment or first reply) through a pre-prompt card; the browser prompt opens only when the user taps Enable. Dismissing the card is remembered in `localStorage`.
 - On iPhone, push works only for an installed (Add to Home Screen) web app, so Settings shows install instructions and an Install app action when the browser offers `beforeinstallprompt`.
 - Payloads are minimal and generic; no payment amounts, names of buyers, or private content in the push text. Users can toggle each event type under Settings > Notifications; preferences live in `profiles.notification_preferences` and default to on.
@@ -125,48 +131,61 @@ See section 8 for rules. Summary:
 - Canonical URLs on every public page, generated from `APP_URL`; never hardcode a domain.
 - `sitemap.xml` and `robots.txt` are served by controllers. The sitemap lists public static pages, active spaces and threads, published public Builds, published Courses/Playlists/Paths, portfolios with public Showcases and public Showcases. `robots.txt` disallows private application paths and points at the sitemap.
 - Open Graph and Twitter tags on every page, with a default icon image and cover images where available.
-- Schema.org `Course` JSON-LD on Course and Build pages, marked as part of the Praxcamp subscription. Public Showcases use `CreativeWork` JSON-LD.
+- Schema.org `Course` JSON-LD on Course and Build pages, marked as part of the Praxcamp pass. Public Showcases use `CreativeWork` JSON-LD.
 - Public Showcases are indexable only when visibility is `public`; unlisted and private Showcases are `noindex`.
 - Draft content viewed by its owner is `noindex`. Private pages (`/learn`, `/me`, `/settings`, `/studio`, `/admin`, `/checkout`, `/generate`, auth pages) default to `noindex, nofollow`.
+
+### 5.9 Passes and access
+- Only two passes launch: **Day Pass** ₦2,000 / 24 hours and **Week Pass** ₦12,000 / 7 days (168 hours). The highlighted plan is a setting, not hardcoded.
+- A pass starts when payment is confirmed. If the learner already has an active pass, the new pass queues and starts when the current one ends.
+- Time is stored in UTC and shown in Africa/Lagos.
+- Gate every Step on the server: free Build, free-preview Step, active pass, staff, or admin grant. Never send locked blocks to the browser.
+- Expiry never cuts off mid-keystroke. Already-loaded content stays visible until the next navigation, then the paywall shows. Checkpoint responses always save, even during expiry.
+- The learner's Showcases, Portfolio and saved responses stay open with no pass.
+- Reminder lead times are settings (defaults: Day Pass 2 hours, Week Pass 24 hours). Push copy stays generic and contains no amounts.
+- Billing page shows the current pass, queued pass and receipts. Expired state copy: “Your pass has ended. Pick up where you left off.”
+- Superadmin can grant, revoke and refund passes with an audit note. Refunds revoke the pass; the refund policy is OPEN.
+- Copy: Day Pass ₦2,000 — “24 hours of full access. Learn anything, at any hour that suits you.” Button “Get Day Pass”. Week Pass ₦12,000 — “7 days of full access. Build the habit and finish a Build.” Badge “Best for building a habit”, button “Get Week Pass”. Footnote: “Passes don't renew automatically. Your Showcases and Portfolio stay yours, always.” Paywall: “Unlock with a pass” / “Get full access to every Path, Course and Build, at any hour you like.” Expired: “Your pass has ended. Pick up where you left off.”
 
 ---
 
 ## 6. Money
 
-### 6.1 Subscription rules
-- Praxcamp is **subscription-only**. Every published Build, Course, Playlist and Path requires an active plan.
-- Plans are prepaid access passes: daily, weekly, monthly, 2, 3, 6, 8 and 12 months. There is no automatic renewal.
-- Buying again while active starts the new term at the current expiry, so access is continuous.
-- Superadmin always has access. A mentor always has access to their own content. Historic per-item entitlements are grandfathered.
-- Store amounts as **integer minor units** (kobo/cents) with an explicit currency (`NGN`, `USD`). Never floats.
-- Learners do not choose a currency. Pricing shows both; checkout uses NGN when the profile country is Nigeria and USD otherwise. Users without a country set one in Settings first.
-- The approved NGN/USD price table lives in `plans`; admins can edit names, durations, prices, sort order and active state.
-- Payments through **Bachs.io**. Each plan/currency is a one-time Bachs product. Bachs shows the enabled payment methods (card, bank transfer, crypto) on its hosted checkout. The API reference is at `docs/integrations/bachs-io/bachs_api_reference.md`.
-- Webhooks: verify signature, store every event (`payment_webhook_events`, unique provider event id), process idempotently, and never trust the browser redirect as proof of payment.
-- Server computes the plan price; the client sends only the plan and currency.
+### 6.1 Pass rules
+- Access is sold **only as passes**. No per-item prices, no mentor-set prices, no renewing subscriptions, and no free/paid choice for publishers.
+- Launch passes: **Day Pass** ₦2,000 / 24 hours and **Week Pass** ₦12,000 / 7 days (168 hours).
+- Prices and durations live in `plans` and `plan_prices`, are editable by the superadmin, and a price change affects only new purchases. Seed NGN only; amounts are integer kobo (`200000`, `1200000`). USD is not offered now; keep the schema multi-currency and hide currency UI while only NGN exists.
+- Passes expire on their own. There is no auto-renew.
+- A pass starts when payment is confirmed. If a pass is already active, the new pass queues and starts when the current pass ends.
+- Time is stored in UTC and shown in Africa/Lagos.
+- Superadmin always has access. Mentors get access to their own content for authoring; whether mentors learn for free is OPEN.
+- The server computes the price from the plan. The client sends only the plan and (when more than one currency exists) the currency.
 
-### 6.2 Plan and subscription model
-- `plans`: name, slug, description, duration unit/value, NGN and USD prices, active flag, sort order.
-- `subscriptions`: user, plan snapshot, order, currency, amount, starts_at, ends_at, status.
-- `orders.plan_id`: plan orders reuse the Bachs checkout/webhook pipeline; legacy per-item order items stay only for history.
-- Access checks: active subscription OR grandfathered entitlement OR owner OR superadmin.
-- Learning content and Q&A require access. Landing, Explore, public Portfolios/Showcases and community browsing stay open.
+### 6.2 Plans, prices, orders and passes
+- `plans`: slug, name, duration_hours, is_active, is_highlighted, sort.
+- `plan_prices`: plan_id, currency, amount_minor; unique per plan + currency.
+- `orders`: user_id, plan_id, currency, amount_minor, status, gateway, gateway_reference (unique), paid_at. One order = one pass purchase.
+- `passes`: user_id, plan_id, order_id nullable, source (`purchase|admin_grant|promo`), starts_at, ends_at, revoked_at.
+- Access checks: free content OR active pass OR admin grant OR staff/own-content exception. Learning content and Q&A require access. Landing, Explore, public Portfolios/Showcases and community browsing stay open.
+- Billing page shows the current pass, queued pass and receipts.
 
 ### 6.3 Checkout flow
-`pending` → (webhook) `paid` | `failed` | `expired`; later `refunded`. On a plan `paid`: create/extend the subscription, send the receipt, notify the learner. No entitlements, commission or mentor wallet credits are created for plan orders.
-UI states: awaiting confirmation, success, failed with reason, gateway not configured.
+- Payments through **Bachs.io** one-off checkout. Read `docs/integrations/bachs-io/`; do not invent endpoints or fields.
+- Order states: `pending` → (webhook) `paid` | `failed` | `expired`; later `refunded`.
+- Verify webhook signatures, store every event (`payment_webhook_events`, unique provider event id), process idempotently, and never trust the browser redirect as proof of payment.
+- On `paid`: create the pass (or queue it after the active pass), send the receipt, notify the learner.
+- UI states: awaiting confirmation, success, failed with reason, already active (queued), gateway not configured.
 
-### 6.4 Legacy money records
-- Old per-item orders, entitlements, wallets, withdrawals and commission settings remain read-only for history.
-- Per-item purchase UI, content price editors and the Studio wallet link are removed from the active flow.
-- Existing paid purchases keep their access permanently.
-- **OPEN:** refund policy and window; tax handling; whether historic wallet balances need a payout window. Do not assume.
+### 6.4 Refunds and admin operations
+- A superadmin refund is an admin action that revokes the pass and writes an audit entry.
+- The refund policy and window are OPEN.
+- No wallets, ledger, payouts, withdrawals, commission or per-item money are built or kept.
 
 ---
 
 ## 7. Content model rules
 - Statuses: `draft → published → unpublished`. Unpublishing never removes access for people who already own it.
-- Learner-generated Builds: `origin = ai_learner`, `visibility = private`, owner-only, not searchable, not sellable.
+- Learner-generated Builds: `origin = ai_learner`, `visibility = private`, owner-only, not searchable, not part of the public catalogue.
 - Slugs are unique, human-readable, and stable after publishing.
 - Deleting content that has orders is a soft delete only.
 
@@ -213,16 +232,17 @@ Every Step must end with at least one required `checkpoint`.
 - `profiles`: user_id, headline, bio, avatar_path, links (json), notification_preferences (json), mentor_bio, theme (`light|dark|system`, default `system`).
 - `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
 - `topics`: name, slug, parent_id.
-- `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|paid`), status (`draft|pending_review|published|declined|unpublished`), visibility, ai_assisted, published_at.
+- `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|pass`), status (`draft|pending_review|published|declined|unpublished`), visibility, ai_assisted, published_at.
 - Review fields on `builds`, `courses`, `playlists`, `paths`: `review_note`, `submitted_at`, `reviewed_at`, `reviewed_by`.
-- `steps`: build_id, position, title, est_minutes, is_free_preview, blocks (json).
+- `steps`: build_id, position, title, est_minutes, is_free_preview, blocks (json). Free-preview Steps are capped by `settings.free_previews_per_build`.
 - `courses` / `course_items(course_id, build_id, position)`.
 - `playlists` / `playlist_items(playlist_id, itemable_type, itemable_id, position, note)`.
 - `paths` / `path_phases(path_id, position, title)` / `path_items(phase_id, itemable_type, itemable_id, position, why)`.
-- `plans`: name, slug, description, duration_unit (`day|week|month`), duration_value, price_ngn_minor, price_usd_minor, is_active, sort_order.
-- `subscriptions`: user_id, plan_id, order_id, plan_name snapshot, currency, amount_minor, status, starts_at, ends_at.
-- `orders`: user_id, plan_id (nullable for legacy), currency, total_minor, status, gateway, gateway_reference (unique), paid_at.
-- Legacy money tables (read-only history): `prices`, `order_items`, `entitlements`, `wallets`, `wallet_ledger_entries`, `withdrawal_requests`, `payout_accounts`.
+- `plans`: slug, name, duration_hours, is_active, is_highlighted, sort.
+- `plan_prices`: plan_id, currency, amount_minor; unique per plan + currency. NGN seeded only.
+- `orders`: user_id, plan_id, currency, amount_minor, status (`pending|paid|failed|expired|refunded`), gateway, gateway_reference (unique), paid_at.
+- `passes`: user_id, plan_id, order_id nullable, source (`purchase|admin_grant|promo`), starts_at, ends_at, revoked_at.
+- `learning_events`: user_id, build_id, step_id, mentor_id denormalized, type (`step_opened|step_completed|heartbeat`), seconds, occurred_at.
 - `payment_webhook_events`: provider_event_id (unique), payload (json), processed_at.
 - `publisher_guide_acknowledgements`: user_id (unique), status (`agreed|declined`), version, acknowledged_at.
 - `enrollments`: user_id, enrollable_type/id, last_step_id, started_at, completed_at.
@@ -231,19 +251,23 @@ Every Step must end with at least one required `checkpoint`.
 - `ai_generations`: user_id, kind, input (json), output (json), status, model, tokens_in, tokens_out, error.
 - `quiz_attempts`: user_id, answers (json), recommended_path_id.
 - Community: `follows`, `activities`, `comments` (commentable, parent_id, is_question, is_answer, status), `spaces`, `threads`, `thread_posts`, `reports`.
-- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, assistant_name, assistant_avatar_path, commission_bps, hold_days, min_withdrawal_ngn/usd, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
+- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, assistant_name, assistant_avatar_path, free_previews_per_build, Day/Week Pass reminder lead times, highlighted plan, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
+
+Learning events rules: heartbeat every 30 seconds ONLY while the Step page is visible and the user was active in the last 2 minutes; never store content, only ids and seconds; retention period is OPEN.
+
+Mentor usage report (superadmin, CSV export): per mentor and date range: unique learners, active minutes, Steps completed, Builds completed, Q&A answers. No money is calculated in the app. Mentors see only their own counts.
 
 ## 10. Routes (Livewire full-page components)
 
-`/` landing · `/start` quiz · `/explore` · `/pricing` · `/paths/{slug}` · `/courses/{slug}` · `/playlists/{slug}` · `/builds/{slug}` · `/learn/{build}/{step?}` player · `/generate` · `/me` My learning · `/u/{username}` Portfolio · `/u/{username}/{showcase}` · `/community` · `/community/{space}` · `/community/{space}/{thread}` · `/notifications` · `/settings` · `/checkout/{order}` · `/studio` · `/studio/builds/{build}/edit` · `/admin/...` (applications, content, plans, reports, legacy withdrawals, settings, users, AI usage).
+`/` landing · `/start` quiz · `/explore` · `/pricing` · `/paths/{slug}` · `/courses/{slug}` · `/playlists/{slug}` · `/builds/{slug}` · `/learn/{build}/{step?}` player · `/generate` · `/me` My learning · `/u/{username}` Portfolio · `/u/{username}/{showcase}` · `/community` · `/community/{space}` · `/community/{space}/{thread}` · `/notifications` · `/settings` · `/account/billing` · `/checkout/{order}` · `/studio` · `/studio/builds/{build}/edit` · `/admin/plans` · `/admin/passes` · `/admin/mentor-usage` · `/admin/revenue` · `/admin/...` (applications, content, reports, settings, users, AI usage). There is no `/studio/wallet` and no earnings or withdrawal route.
 
 ## 11. Code conventions
 - Follow `AGENTS.md` (Laravel Boost). Check `composer.json`/`package.json` for the actual Laravel, Livewire and Tailwind versions before writing code.
-- Thin Livewire components; business logic in **Action** classes (`app/Actions/...`) and services; money and ledger logic in dedicated, heavily tested classes. Value objects/enums for `Currency`, `Money`, `Role`, statuses.
+- Thin Livewire components; business logic in **Action** classes (`app/Actions/...`) and services; pass, order and access logic in dedicated, heavily tested classes. Value objects/enums for `Currency`, `Money`, `Role`, statuses.
 - Policies for every model; Form validation via Livewire form objects or Form Requests; no logic in Blade.
-- Wrap multi-table writes (orders, ledger, entitlements) in DB transactions with row locks where needed.
-- Queues for AI, push, receipts, webhook processing. Legacy wallet release jobs stay only for historical earnings.
-- Use the repo's test framework (see `phpunit.xml`). **Feature tests are mandatory** for: webhook idempotency, subscription activation/expiry/extension, access gates, plan admin CRUD, and AI output validation.
+- Wrap multi-table writes (orders and passes) in DB transactions with row locks where needed.
+- Queues for AI, push, receipts, webhook processing.
+- Use the repo's test framework (see `phpunit.xml`). **Feature tests are mandatory** for: webhook idempotency, pass activation/expiry/queueing, access gates, plan and price admin CRUD, and AI output validation.
 - Run the formatter and tests before reporting a task done. Do not add packages unless needed; explain why when you do.
 - Seeds and examples use realistic local content (names like Tobi, Amaka, Chidi, Zainab; ₦ prices). No lorem ipsum.
 
@@ -251,18 +275,18 @@ Every Step must end with at least one required `checkpoint`.
 - Markdown: render with raw HTML stripped and unsafe links disabled. Embeds only from the allowlist, using privacy-friendly domains where available.
 - Uploads: validate type and size, randomize names, private disk with signed URLs for private files.
 - Rate-limit AI, comments, auth, push subscription and webhook endpoints.
-- Authorization on every read of step content (entitlement check), not only on the page.
-- Encrypt bank details; never log card/bank data, tokens or full payloads containing secrets.
-- Admin actions (approve/decline content, ban an account, unpublish, plan changes, legacy money adjustments) write `audit_logs` and confirm in the UI.
+- Authorization on every read of Step content (free access or active pass), not only on the page.
+- Never log card, bank or crypto data, tokens or full payloads containing secrets.
+- Admin actions (approve/decline content, ban an account, unpublish, plan/price changes, grant/revoke/refund passes) write `audit_logs` and confirm in the UI.
 - Show only minimal personal data on public pages (username, name, headline, Showcases).
 
 ## 13. Build order (milestones)
 0. **Theming foundation (before milestone 1 features):** light/dark/system semantic tokens, anti-flash head, theme switcher in Settings > Appearance and the avatar menu, persisted `profiles.theme`. **Done.**
 1. **Foundation:** auth, roles, policies, profile, mentor application + admin approval, `settings` (including platform name/logo), audit log, real landing, About and Contact pages.
 2. **Content core:** topics, block schema, Studio block builder, Builds/Steps, Courses, preview.
-3. **Learning loop:** Build player, progress, autosaved Checkpoints, enrollments, Q&A comments.
+3. **Learning loop:** Build player, progress, autosaved Checkpoints, enrollments, Q&A comments, `learning_events` heartbeats and completion events.
 4. **Discovery:** onboarding quiz, Paths, Playlists, Explore.
-5. **Money:** prices, orders, Bachs.io checkout + webhooks, entitlements, wallet ledger, withdrawals, admin review. **Superseded by the subscription model in #33.**
+5. **Passes and payments:** `plans`/`plan_prices`, pricing page, Bachs.io one-off checkout, webhooks, pass activation and queueing, access gate, billing page, reminders, admin plan/pass management, revenue view. The mentor usage report follows this milestone.
 6. **Proof of work:** Showcase editor, visibility picker, Portfolio and public Showcase pages.
 7. **AI:** gateway, learner Build generation, Showcase write-up, publisher assist.
 8. **Community + push:** follows, feed, spaces, reports/moderation, Web Push, PWA install. **Done.**
@@ -281,15 +305,15 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | # | Item | Status |
 |---|---|---|
 | 1 | Publishing: approved mentors only; publish freely after approval | Decided |
-| 2 | One-time purchases only (no subscriptions) | Superseded by #33 (2026-12-09) |
-| 3 | Currencies NGN and USD | Decided |
+| 2 | Access sold only as time-boxed passes (no per-item purchases, no renewals) | Decided (2026-12-11) |
+| 3 | Currencies NGN and USD in schema; NGN only at launch | Decided (2026-12-11) |
 | 4 | Proof of work = self-reported + AI write-up; visibility chosen per Showcase | Decided |
-| 5 | Wallet with withdrawal requests | Legacy only; superseded by #33 |
-| 6 | Flat commission percentage | Legacy only; superseded by #33 |
-| 7 | Hold period before earnings are withdrawable | Legacy only; superseded by #33 |
+| 5 | Wallet with withdrawal requests | Removed; never built |
+| 6 | Flat commission percentage | Removed; never built |
+| 7 | Hold period before earnings are withdrawable | Removed; never built |
 | 8 | Refund policy and window | OPEN |
 | 9 | Bachs.io: USD support, payouts, split support, sandbox | Confirmed in docs: sandbox, NGN+USD, payouts, splits via transfers/platform fees/connected accounts. Signature algorithm still OPEN (#16) |
-| 10 | Mentor KYC / identity checks, tax, regulatory review of wallets | OPEN |
+| 10 | Mentor identity/tax and written agreements | OPEN (no in-app wallet or payout) |
 | 11 | Later additions to a purchased container: included or not | OPEN (default: included, same owner) |
 | 12 | Certificates / export of Showcases to PDF | OPEN (phase 2) |
 | 13 | Asset storage: all uploads and project assets (avatars, covers, logos) live on Cloudflare R2 | Decided (2026-12-04) |
@@ -312,6 +336,15 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 30 | PWA and VAPID | Decided: custom `public/sw.js` and `manifest.webmanifest`; VAPID keys are environment values, not database settings; push is optional and the app works without installation (2026-12-09) |
 | 31 | Product name and starter Path | Decided: renamed from Praxmind to **Praxcamp**; tagline **"Learn tech from zero."**; supporting line **"Small steps, real projects, a portfolio you can share."**; starter Path is **Zero Path**, first recommendation for learners who have never coded (2026-12-09) |
 | 32 | UI font | Decided: **Bricolage Grotesque**, self-hosted (opsz build); code font JetBrains Mono. Supersedes the 2026-12-08 typography row (2026-12-09) |
-| 33 | Monetization | Decided: prepaid subscription plans only. Daily ₦2,000/$2, weekly ₦8,000/$6, monthly ₦25,000/$15, 2m ₦45,000/$28, 3m ₦60,000/$39, 6m ₦110,000/$69, 8m ₦140,000/$89, 12m ₦180,000/$120. No auto-renew; buying again extends from expiry. Superadmin and own mentor content exempt. Old per-item purchases grandfathered; mentor wallets/withdrawals legacy only (2026-12-09) |
+| 33 | Monetization | Decided: two time-boxed passes only. Day Pass ₦2,000 / 24h; Week Pass ₦12,000 / 7 days. No renewals. Prices and durations are editable data, seeded NGN only. A new pass queues after the active pass. Free content and free-preview Steps remain; learners' own Showcases, Portfolio and saved responses are never locked (2026-12-11) |
 | 34 | Content review and generator roles | Decided: learner /generate is job-description only; mentor own-goal AI stays in Studio Create Build. All publisher/mentor content, including AI-generated drafts, requires superadmin approval before public. Review supports approve, decline with a note, and account ban. Existing published content stays public until republished. Passwords use an eye toggle on all password fields (2026-12-10) |
-| 35 | Country, flags and currency | Decided: registration asks for no country or currency. Country is set in Settings with a self-hosted SVG flag selector and is shown as a small flag on every avatar. Currency selection is removed from users; checkout uses NGN for Nigeria and USD otherwise, and Bachs displays enabled payment methods (2026-12-10) |
+| 35 | Country, flags and currency | Decided: registration asks for no country or currency. Country is set in Settings with a self-hosted SVG flag selector and is shown as a small flag on every avatar. Currency selection is removed from users; launch checkout uses NGN only, and Bachs displays enabled payment methods (2026-12-11) |
+| 36 | Mentor compensation | Decided: mentors are paid by the owner outside the app. Never build mentor prices, commission, wallets, ledger, withdrawals, payout accounts, per-item orders or earnings screens. Build a superadmin mentor usage report and CSV export instead (2026-12-11) |
+| 37 | USD pricing | OPEN (recommended: add when international demand is proven; schema stays multi-currency) |
+| 38 | Refund policy and window | OPEN (recommended default: no refunds after the pass starts; admin may refund and revoke before use) |
+| 39 | Mentor free access | OPEN (recommended: mentors get free access while their content is published) |
+| 40 | Pass stacking and upgrade proration | OPEN (recommended: queue the next pass; no proration at launch) |
+| 41 | Auto-renew later | OPEN (needs Bachs.io recurring support; not launch scope) |
+| 42 | Week Pass price test | OPEN (recommended: test a lower Week Pass price after launch, tracked from seeded data) |
+| 43 | learning_events retention | OPEN (recommended: aggregate after 24 months, delete raw events after 36 months) |
+| 44 | Written mentor agreements | OPEN (recommended: publish a simple agreement covering content rights, review and external payment) |

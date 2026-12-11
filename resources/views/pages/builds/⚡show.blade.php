@@ -51,6 +51,8 @@ new class extends Component
                 ->where('user_id', $user->id)
                 ->where('build_id', $build->id)
                 ->first();
+        } else {
+            $this->hasAccess = $build->isFree();
         }
     }
 };
@@ -117,10 +119,10 @@ new class extends Component
                         </x-ui.button>
                     @endif
                 @else
-                    <x-ui.button href="{{ route('pricing') }}" wire:navigate class="w-auto">
-                        Subscribe to start
+                    <x-ui.button href="#paywall" class="w-auto">
+                        Unlock with a pass
                     </x-ui.button>
-                    <p class="text-sm text-muted">One subscription unlocks this Build and every other published item.</p>
+                    <p class="text-sm text-muted">Free previews are open. A pass unlocks the rest.</p>
                 @endif
 
                 @auth
@@ -145,13 +147,16 @@ new class extends Component
             <p class="mt-1 text-sm text-muted">The Build is made of small, ordered Steps.</p>
 
             <ol class="rail mt-5">
+                @php($accessibleStepIds = $build->accessibleStepsFor(auth()->user())->pluck('id')->all())
                 @foreach ($build->steps as $step)
-                    @php($locked = ! $hasAccess)
+                    @php($locked = ! in_array($step->id, $accessibleStepIds, true))
                     <li class="rail-item" data-state="{{ $loop->first ? 'current' : 'todo' }}">
                         <div class="flex flex-wrap items-center gap-2">
                             <span class="font-semibold">{{ $step->title }}</span>
                             @if ($locked)
                                 <x-ui.badge tone="locked">Locked</x-ui.badge>
+                            @elseif ($step->is_free_preview && ! $hasAccess)
+                                <x-ui.badge tone="free">Free preview</x-ui.badge>
                             @endif
                         </div>
                         <p class="mt-0.5 text-sm text-muted">{{ $step->est_minutes }} min</p>
@@ -183,4 +188,10 @@ new class extends Component
             @endif
         </div>
     </section>
+
+    @unless ($hasAccess)
+        <div id="paywall" class="mt-6 scroll-mt-20">
+            <x-ui.paywall-sheet />
+        </div>
+    @endunless
 </div>

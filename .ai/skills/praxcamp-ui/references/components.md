@@ -9,7 +9,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 4. Learning: step rail, block renderer, code, checkpoint, video embed, step action bar
 5. Overlays: sheet, toast, confirm
 6. Forms: visibility picker, price editor, quiz option, field
-7. Money: price panel, order summary, wallet card, ledger row
+7. Passes: access badge, plan card, pass status, pass timer, paywall, order summary, billing
 8. Community: comment, thread row, activity row
 9. States: skeleton, empty, offline banner, save status
 10. Theming: theme switcher, illustrations, charts, code panel
@@ -24,7 +24,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 <button type="{{ $type }}" {{ $attributes->class([
   'btn' => $variant === 'primary',
   'btn btn-secondary' => $variant === 'secondary',
-  'btn btn-commit' => $variant === 'commit',   {{-- money moves: Buy, Pay, Request withdrawal --}}
+  'btn btn-commit' => $variant === 'commit',   {{-- money moves: Get Day Pass, Get Week Pass, Pay --}}
   'btn btn-danger' => $variant === 'danger',
   'btn btn-ghost' => $variant === 'ghost',
 ]) }} wire:loading.attr="disabled" wire:loading.class="opacity-60">
@@ -67,7 +67,7 @@ Add a text value next to it ("40%" or "3 of 8 Steps"); the bar is not the only s
 
 ## 2. Navigation
 
-- **Bottom tab bar** (`x-nav.bottom`, mobile only, learner): Home, Explore, Learn, Portfolio, Community. Studio variant: Dashboard, Content, Earnings, Q&A, More.
+- **Bottom tab bar** (`x-nav.bottom`, mobile only, learner): Home, Explore, Learn, Portfolio, Community. Studio variant: Dashboard, Content, Q&A, More.
 
 ```blade
 <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-canvas/95 pb-safe backdrop-blur md:hidden" aria-label="Main">
@@ -87,8 +87,8 @@ Add a text value next to it ("40%" or "3 of 8 Steps"); the bar is not the only s
 ```
 Pages add bottom padding `pb-24` so content clears the bar.
 - **Sidebar** (`x-nav.sidebar`, `lg`+): 264px, logo, nav groups, a "Generate a Build" button at the bottom, role switch (Learner / Studio) for mentors. **Icon rail** at `md`: 72px, icons with tooltips and `aria-label`.
-- **Top bar:** mobile 56px (logo or back button, page title, bell, avatar). Desktop 64px (search field, bell, wallet pill for mentors, avatar menu).
-- **Avatar menu:** Portfolio, Settings, Wallet (mentor), Switch to Studio/Learner, Admin (superadmin), Log out. A sheet on mobile, a popover on desktop.
+- **Top bar:** mobile 56px (logo or back button, page title, pass status, bell, avatar). Desktop 64px (search field, pass status, bell, avatar menu).
+- **Avatar menu:** Portfolio, Settings/Billing, Switch to Studio/Learner, Admin (superadmin), Log out. A sheet on mobile, a popover on desktop.
 
 ## 3. Cards (use the variants; do not invent new card shapes)
 
@@ -146,7 +146,7 @@ Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:
   </div>
 </div>
 ```
-Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, delete, approve withdrawal), Filters, Avatar menu, Step list (mobile player), Push pre-prompt.
+Sheets in use: Pass checkout, Paywall, Mentor apply, Visibility help, Report, Confirm (unpublish, delete, revoke pass), Filters, Avatar menu, Step list (mobile player), Push pre-prompt.
 - **Toast (`x-ui.toast-container`):** global, queued, one at a time, `aria-live="polite"`, 4s (6s for errors), optional action. The store is `resources/js/toasts.js`; the container lives once in the layout inside `@persist('toasts')`. Types: `success`, `error`, `warning`, `info`; aliases `danger`, `warn`, `notice`; unknown types fall back to `info`. It lives once in the layout inside `@persist('toasts')` so it survives `wire:navigate`. Trigger it from Alpine/JS with `window.toast('Saved.')` or `window.toast('Try again.', { type: 'error' })`; from Livewire use `$this->dispatch('toast', type: 'success', message: 'Saved.')`. The toast surface is `bg-raised text-fg shadow-lift`; only the icon bubble uses the type tint. Do not use a toast for validation errors that belong on a field, or for a persistent lock/price state.
 - **Confirm sheet:** names the consequence in one sentence; destructive confirm uses `btn-danger`; admin actions say "This is logged."
 
@@ -170,15 +170,17 @@ Sheets in use: Buy, Mentor apply, Visibility help, Report, Confirm (unpublish, d
 </fieldset>
 ```
 The publish button is `disabled` until `visibility` is set.
-- **Price editor** (Studio): segmented `Free | Paid`; when Paid, one row per currency with a toggle (NGN, USD) and an amount field in major units (converted to minor units on the server); under it a live preview: "You earn ₦X per sale after Praxcamp's N% fee" using the settings value. Validation: at least one currency when Paid.
 - **Quiz option card:** selectable `card` with ring + check icon, `role="radio"`; multi-select variant uses chips with a cap.
 
-## 7. Money
+## 7. Passes and access
 
-- **Price panel** (detail pages): price (`text-2xl font-bold`), currency switcher if both exist, what's included (list), and one CTA: Free → indigo `Start for free`; Paid → coral `Buy ₦12,500` opening the Buy sheet; Owned → indigo `Continue`.
-- **Order summary:** line items, total, currency, "Pay with Bachs.io" coral button, terms link. States: awaiting confirmation (spinner icon + "We're confirming your payment. This can take a minute." and a "Check again" button), success (mint check, `Start learning`), failed (reason + `Try again`), already owned, price changed ("Price updated" + new total).
-- **Wallet card** (one per currency): `Available` (big), `Pending` (smaller, with "available on {date}" tooltip text visible on tap), coral `Request withdrawal`, disabled with a reason when not allowed.
-- **Ledger row:** icon, title (Sale, Release, Withdrawal, Refund, Adjustment), time, signed amount with the sign as text (`+₦8,500`, `-₦5,000`), status chip (Pending, Available, Paid, Rejected).
+- **`x-access-badge`:** `Free` (mint) for free Builds; `Pass` + lock icon for pass-only content the viewer cannot open; nothing when the viewer has an active pass. No item shows a price.
+- **`x-plan-card`:** name, `x-money` price, one-line benefit, optional highlight badge (`Best for building a habit`), and one coral purchase button (`Get Day Pass` / `Get Week Pass`). Footnote: "Passes don't renew automatically. Your Showcases and Portfolio stay yours, always." Marketing cards may use coral because they buy a pass; the rule is money action only.
+- **`x-pass-status`:** states: none; active with time left in `tabular-nums`; ending soon in amber; expired in muted with a renew action. Shown as a header chip on mobile, the top bar on desktop and the Home hero.
+- **`x-pass-timer`:** accessible countdown using `tabular-nums`; announces only at thresholds, never every second.
+- **`x-paywall-sheet`:** title "Unlock with a pass"; body "Get full access to every Path, Course and Build, at any hour you like."; two plan cards; no per-item price.
+- **Order summary:** plan, total in kobo, "Pay with Bachs.io" coral button, terms link. States: awaiting confirmation ("We're confirming your payment…" + Check again), success (mint check, Start learning), failed (reason + Try again), already active (new pass queued), gateway not configured.
+- **Billing page:** current pass with time left, queued pass, receipts and a renew action. No payout account, wallet or withdrawal panel.
 
 ## 8. Community
 

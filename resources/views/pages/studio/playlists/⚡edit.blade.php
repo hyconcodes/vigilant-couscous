@@ -4,15 +4,11 @@ use App\Actions\Content\DeletePlaylist;
 use App\Actions\Content\PublishPlaylist;
 use App\Actions\Content\SavePlaylistDraft;
 use App\Actions\Content\UnpublishPlaylist;
-use App\Actions\Content\UpdatePrices;
-use App\Enums\AccessType;
-use App\Enums\Currency;
 use App\Enums\Level;
 use App\Models\Build;
 use App\Models\Course;
 use App\Models\Playlist;
 use App\Models\Topic;
-use App\Support\MoneyFormatter;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
@@ -38,7 +34,7 @@ new class extends Component
 
     public string $level = 'beginner';
 
-    public string $access = 'free';
+    public string $access = 'pass';
 
     public string $status = 'draft';
 
@@ -51,12 +47,7 @@ new class extends Component
     /** @var array<int, array{type: string, id: int, title: string, note: string}> */
     public array $selectedItems = [];
 
-    /** @var array<string, string> */
-    public array $prices = ['NGN' => '', 'USD' => ''];
-
     public string $saveState = 'saved';
-
-    public string $priceError = '';
 
     /** @var array<int, string> */
     public array $checklist = [];
@@ -86,10 +77,6 @@ new class extends Component
             'title' => $item->itemable?->title ?? 'Item unavailable',
             'note' => $item->note ?? '',
         ])->all();
-        $this->prices = [
-            Currency::Ngn->value => $this->priceValue(Currency::Ngn),
-            Currency::Usd->value => $this->priceValue(Currency::Usd),
-        ];
     }
 
     #[Computed]
@@ -118,7 +105,7 @@ new class extends Component
     {
         $fields = ['title', 'slug', 'summary', 'description', 'topicId', 'level', 'access'];
 
-        if (in_array($name, $fields, true) || str_starts_with($name, 'selectedItems.') || str_starts_with($name, 'prices.')) {
+        if (in_array($name, $fields, true) || str_starts_with($name, 'selectedItems.')) {
             $this->saveDraft();
         }
     }
@@ -227,7 +214,6 @@ new class extends Component
             $this->playlist = $playlist;
             $this->slug = $playlist->slug;
             $this->status = $playlist->status->value;
-            $this->persistPrices();
             $this->saveState = 'saved';
         } catch (\Throwable $exception) {
             $this->saveState = 'error';
@@ -291,36 +277,6 @@ new class extends Component
         ];
     }
 
-    private function priceValue(Currency $currency): string
-    {
-        $price = $this->playlist->priceFor($currency);
-
-        return $price ? MoneyFormatter::toMajor($price->amount_minor, $currency) : '';
-    }
-
-    private function persistPrices(): void
-    {
-        $this->priceError = '';
-
-        try {
-            if ($this->access === AccessType::Paid->value) {
-                $values = [];
-
-                foreach (Currency::cases() as $currency) {
-                    $input = trim((string) ($this->prices[$currency->value] ?? ''));
-                    $values[$currency->value] = $input === ''
-                        ? null
-                        : MoneyFormatter::toMinor($input, $currency);
-                }
-
-                app(UpdatePrices::class)->handle($this->playlist, $values);
-            } else {
-                app(UpdatePrices::class)->handle($this->playlist, []);
-            }
-        } catch (\InvalidArgumentException $exception) {
-            $this->priceError = $exception->getMessage();
-        }
-    }
 };
 ?>
 
