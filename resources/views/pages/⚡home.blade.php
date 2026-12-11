@@ -12,8 +12,6 @@ new class extends Component
 
     public string $tagline = '';
 
-    public ?string $logoUrl = null;
-
     public string $assistantName = 'Beth';
 
     public string $assistantAvatar = '';
@@ -23,7 +21,6 @@ new class extends Component
         $platform = app(PlatformSettings::class);
         $this->platformName = $platform->name();
         $this->tagline = $platform->tagline();
-        $this->logoUrl = $platform->logoUrl();
         $this->assistantName = $platform->assistantName();
         $this->assistantAvatar = $platform->assistantAvatarUrl();
 

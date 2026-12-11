@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Praxcamp">
+  <rect width="512" height="512" fill="#4B3FE0"/>
+  <path transform="translate(51.2 51.2) scale(6.4)" fill="#FFFFFF" fill-rule="evenodd" d="
+M12 8 H36
+C48 8 56 16 56 28
+C56 40 48 48 36 48
+H28 V56
+C28 60 24 60 20 60
+H12
+C8 60 8 56 8 52
+V16
+C8 12 8 8 12 8 Z
+M36 16
+A12 12 0 1 1 36 40
+A12 12 0 1 1 36 16 Z
+M12 52
+V48 H16
+V40 H20
+V32 H28
+V40 H24
+V48 H20
+V56 H12 Z
+"/>
+</svg>

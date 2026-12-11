@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BethStreamController;
+use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
@@ -12,6 +13,7 @@ require __DIR__.'/auth.php';
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
+Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
 
 Route::livewire('/', 'pages::home')->name('home');
 Route::livewire('/about', 'pages::about')->name('about');

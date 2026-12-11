@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Support\Notifications\NotificationPreferences;
+use App\Support\PlatformSettings;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Notification;
@@ -32,11 +33,13 @@ class WebPushNotification extends Notification implements ShouldQueue
 
     public function toWebPush(object $notifiable, Notification $notification): WebPushMessage
     {
+        $platform = app(PlatformSettings::class);
+
         return (new WebPushMessage)
             ->title($this->title)
             ->body($this->body)
-            ->icon('/icons/icon.svg')
-            ->badge('/icons/icon.svg')
+            ->icon($platform->appIconUrl(192))
+            ->badge($platform->appIconUrl(32))
             ->data(['url' => $this->url])
             ->options(['TTL' => 3600]);
     }

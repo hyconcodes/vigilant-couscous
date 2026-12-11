@@ -96,10 +96,9 @@ it('notifies the parent author when someone replies to a Step comment', function
 });
 
 it('ships the PWA manifest and service worker', function () {
-    expect(file_exists(public_path('manifest.webmanifest')))->toBeTrue()
-        ->and(file_exists(public_path('sw.js')))->toBeTrue();
+    expect(file_exists(public_path('sw.js')))->toBeTrue();
 
-    $manifest = json_decode(file_get_contents(public_path('manifest.webmanifest')), true);
+    $manifest = $this->get('/manifest.webmanifest')->json();
 
     expect($manifest['name'])->toBe('Praxcamp')
         ->and($manifest['display'])->toBe('standalone')

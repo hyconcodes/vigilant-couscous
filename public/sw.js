@@ -50,8 +50,8 @@ self.addEventListener('push', (event) => {
     const title = payload.title || 'Praxcamp';
     const options = {
         body: payload.body || 'Open Praxcamp to see what is new.',
-        icon: '/icons/icon.svg',
-        badge: '/icons/icon.svg',
+        icon: payload.icon || '/icons/icon-192.png',
+        badge: payload.badge || '/icons/favicon-32.png',
         tag: payload.tag || 'praxcamp',
         data: {
             url: payload.url || '/',

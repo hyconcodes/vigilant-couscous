@@ -2,7 +2,7 @@
     $platform = app(\App\Support\PlatformSettings::class);
     $canonical = $canonicalUrl ?? \App\Support\Seo\PageMeta::canonical();
     $robots = $robots ?? 'noindex, nofollow';
-    $ogImage = $ogImage ?? url('/icons/icon-512.png');
+    $ogImage = $ogImage ?? $platform->ogImageUrl();
 @endphp
 
 <!DOCTYPE html>
@@ -14,8 +14,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <link rel="manifest" href="/manifest.webmanifest">
-        <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
-        <link rel="apple-touch-icon" href="/icons/icon.svg">
+        <link rel="icon" href="{{ $platform->appIconUrl(32) }}" type="image/png" sizes="32x32">
+        <link rel="apple-touch-icon" href="{{ $platform->appIconUrl(180) }}">
         <link rel="preload" as="font" type="font/woff2" crossorigin
             href="{{ Vite::asset('resources/fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2') }}">
 

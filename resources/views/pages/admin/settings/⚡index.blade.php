@@ -3,6 +3,7 @@
 use App\Actions\Settings\UpdateSettings;
 use App\Enums\SettingKey;
 use App\Models\Setting;
+use App\Support\Branding\AppIconProcessor;
 use App\Support\PlatformSettings;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
@@ -32,7 +33,11 @@ new class extends Component
 
     public string $aiDailyAssistQuota = '';
 
-    public $logo = null;
+    public $logoLight = null;
+
+    public $logoDark = null;
+
+    public $appIcon = null;
 
     public function mount(): void
     {
@@ -56,7 +61,9 @@ new class extends Component
             'weekPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:168'],
             'aiDailyBuildQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'aiDailyAssistQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'logo' => ['nullable', 'image', 'max:2048'],
+            'logoLight' => ['nullable', 'image', 'max:2048'],
+            'logoDark' => ['nullable', 'image', 'max:2048'],
+            'appIcon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=512,min_height=512,ratio=1/1'],
         ]);
 
         $values = [
@@ -71,16 +78,16 @@ new class extends Component
             SettingKey::AiDailyAssistQuota->value => $this->intOrNull($this->aiDailyAssistQuota),
         ];
 
-        if ($this->logo) {
+        if ($this->logoLight) {
             try {
-                $newPath = $this->logo->store('branding', 'r2');
+                $newPath = $this->logoLight->store('branding', 'r2');
             } catch (\Throwable) {
                 $newPath = false;
             }
 
             if (! $newPath) {
-                $this->addError('logo', 'Upload failed. Check the Cloudflare R2 configuration.');
-                $this->dispatch('toast', type: 'error', message: 'Logo upload failed.');
+                $this->addError('logoLight', 'Upload failed. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Light logo upload failed.');
 
                 return;
             }
@@ -94,6 +101,64 @@ new class extends Component
                 } catch (\Throwable) {
                     // The new logo is already saved; a leftover old file is harmless.
                 }
+            }
+        }
+
+        if ($this->logoDark) {
+            try {
+                $darkPath = $this->logoDark->store('branding', 'r2');
+            } catch (\Throwable) {
+                $darkPath = false;
+            }
+
+            if (! $darkPath) {
+                $this->addError('logoDark', 'Upload failed. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Dark logo upload failed.');
+
+                return;
+            }
+
+            $oldDark = Setting::get(SettingKey::PlatformLogoDarkPath);
+            $values[SettingKey::PlatformLogoDarkPath->value] = $darkPath;
+
+            if (is_string($oldDark) && $oldDark !== '') {
+                try {
+                    Storage::disk('r2')->delete($oldDark);
+                } catch (\Throwable) {
+                    // A leftover old dark logo is harmless.
+                }
+            }
+        }
+
+        if ($this->appIcon) {
+            $processor = app(AppIconProcessor::class);
+
+            try {
+                $iconPaths = $processor->store($this->appIcon);
+            } catch (\Throwable $exception) {
+                report($exception);
+                $this->addError('appIcon', 'The app icon could not be generated. Upload a square PNG, JPG or WebP at least 512×512.');
+                $this->dispatch('toast', type: 'error', message: 'App icon upload failed.');
+
+                return;
+            }
+
+            $iconSettings = [
+                'pwa_icon_512' => SettingKey::PwaIcon512Path,
+                'pwa_icon_192' => SettingKey::PwaIcon192Path,
+                'favicon_32' => SettingKey::Favicon32Path,
+                'apple_touch_icon' => SettingKey::AppleTouchIconPath,
+                'maskable_icon' => SettingKey::MaskableIconPath,
+            ];
+
+            foreach ($iconSettings as $key => $settingKey) {
+                $oldPath = Setting::get($settingKey);
+
+                if (is_string($oldPath) && $oldPath !== '') {
+                    $processor->delete($oldPath);
+                }
+
+                $values[$settingKey->value] = $iconPaths[$key];
             }
         }
 
@@ -125,7 +190,9 @@ new class extends Component
 
         app(UpdateSettings::class)->handle(auth()->user(), $values);
 
-        $this->logo = null;
+        $this->logoLight = null;
+        $this->logoDark = null;
+        $this->appIcon = null;
         $this->assistantAvatar = null;
         $this->dispatch('toast', type: 'success', message: 'Settings saved.');
         $this->loadSettings();
@@ -167,8 +234,8 @@ new class extends Component
             try {
                 Storage::disk('r2')->delete($oldPath);
             } catch (\Throwable) {
-                $this->addError('logo', 'Could not delete the old logo. Check the Cloudflare R2 configuration.');
-                $this->dispatch('toast', type: 'error', message: 'Could not remove the logo.');
+                $this->addError('logoLight', 'Could not delete the old logo. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Could not remove the light logo.');
 
                 return;
             }
@@ -178,8 +245,67 @@ new class extends Component
             SettingKey::PlatformLogoPath->value => null,
         ]);
 
-        $this->logo = null;
-        $this->dispatch('toast', type: 'success', message: 'Logo removed.');
+        $this->logoLight = null;
+        $this->dispatch('toast', type: 'success', message: 'Light logo reset to the default.');
+        $this->loadSettings();
+    }
+
+    public function removeLogoDark(): void
+    {
+        $this->authorize('update', Setting::class);
+
+        $oldPath = Setting::get(SettingKey::PlatformLogoDarkPath);
+
+        if (is_string($oldPath) && $oldPath !== '') {
+            try {
+                Storage::disk('r2')->delete($oldPath);
+            } catch (\Throwable) {
+                $this->addError('logoDark', 'Could not delete the old dark logo. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Could not remove the dark logo.');
+
+                return;
+            }
+        }
+
+        app(UpdateSettings::class)->handle(auth()->user(), [
+            SettingKey::PlatformLogoDarkPath->value => null,
+        ]);
+
+        $this->logoDark = null;
+        $this->dispatch('toast', type: 'success', message: 'Dark logo reset to the default.');
+        $this->loadSettings();
+    }
+
+    public function removeAppIcon(): void
+    {
+        $this->authorize('update', Setting::class);
+
+        $processor = app(AppIconProcessor::class);
+
+        $keys = [
+            SettingKey::PwaIcon512Path,
+            SettingKey::PwaIcon192Path,
+            SettingKey::Favicon32Path,
+            SettingKey::AppleTouchIconPath,
+            SettingKey::MaskableIconPath,
+        ];
+
+        $values = [];
+
+        foreach ($keys as $key) {
+            $path = Setting::get($key);
+
+            if (is_string($path) && $path !== '') {
+                $processor->delete($path);
+            }
+
+            $values[$key->value] = null;
+        }
+
+        app(UpdateSettings::class)->handle(auth()->user(), $values);
+
+        $this->appIcon = null;
+        $this->dispatch('toast', type: 'success', message: 'App icon reset to the default.');
         $this->loadSettings();
     }
 
@@ -224,35 +350,89 @@ new class extends Component
     <form wire:submit="save" class="mt-8 space-y-6">
         <section class="card p-5 md:p-6">
             <h2 class="text-lg font-bold">Brand</h2>
-            <p class="mt-1 text-sm text-muted">The name and logo appear in the header, footer, page titles and emails.</p>
+            <p class="mt-1 text-sm text-muted">The name and logos appear in the header, page titles and emails. The app icon drives the favicon and installed PWA.</p>
 
-            <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center">
-                @if ($logo)
-                    <img src="{{ $logo->temporaryUrl() }}" alt="New logo preview" class="h-12 w-auto rounded-control object-contain">
-                @elseif (app(PlatformSettings::class)->logoUrl())
-                    <img src="{{ app(PlatformSettings::class)->logoUrl() }}" alt="{{ $platformName }}" class="h-12 w-auto rounded-control object-contain">
-                @else
-                    <span class="grid size-12 place-items-center rounded-control bg-brand-600 text-lg font-bold text-white" aria-hidden="true">
-                        {{ mb_substr($platformName, 0, 1) }}
-                    </span>
-                @endif
-
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
                 <div class="space-y-2">
-                    <label for="logo" class="block text-sm font-medium text-fg">Logo</label>
+                    <p class="text-sm font-medium text-fg">Light logo</p>
+                    @if ($logoLight)
+                        <img src="{{ $logoLight->temporaryUrl() }}" alt="New light logo preview" class="h-12 w-auto rounded-control object-contain">
+                    @else
+                        <img src="{{ app(PlatformSettings::class)->logoLightUrl() }}" alt="{{ $platformName }}" class="h-12 w-auto rounded-control object-contain">
+                    @endif
+                    <label for="logo-light" class="block text-sm font-medium text-fg">Upload light logo</label>
                     <input
-                        id="logo"
+                        id="logo-light"
                         type="file"
-                        wire:model="logo"
+                        wire:model="logoLight"
                         accept="image/jpeg,image/png,image/webp,image/svg+xml"
                         class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                     >
-                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 2 MB. Stored on Cloudflare R2.</p>
-                    @error('logo')
+                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 2 MB. Shown in light mode.</p>
+                    @error('logoLight')
                         <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
                     @if (app(PlatformSettings::class)->logoPath())
                         <button type="button" wire:click="removeLogo" class="text-sm font-medium text-danger-ink hover:underline">
-                            Remove logo
+                            Reset to default
+                        </button>
+                    @endif
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-sm font-medium text-fg">Dark logo</p>
+                    @if ($logoDark)
+                        <img src="{{ $logoDark->temporaryUrl() }}" alt="New dark logo preview" class="h-12 w-auto rounded-control object-contain">
+                    @else
+                        <img src="{{ app(PlatformSettings::class)->logoDarkUrl() }}" alt="{{ $platformName }}" class="h-12 w-auto rounded-control object-contain">
+                    @endif
+                    <label for="logo-dark" class="block text-sm font-medium text-fg">Upload dark logo</label>
+                    <input
+                        id="logo-dark"
+                        type="file"
+                        wire:model="logoDark"
+                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
+                    >
+                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 2 MB. Shown in dark mode.</p>
+                    @error('logoDark')
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+                    @enderror
+                    @if (is_string(Setting::get(SettingKey::PlatformLogoDarkPath)) && Setting::get(SettingKey::PlatformLogoDarkPath) !== '')
+                        <button type="button" wire:click="removeLogoDark" class="text-sm font-medium text-danger-ink hover:underline">
+                            Reset to default
+                        </button>
+                    @endif
+                </div>
+
+                <div class="space-y-2 sm:col-span-2">
+                    <p class="text-sm font-medium text-fg">App icon</p>
+                    <div class="flex items-center gap-4">
+                        @if ($appIcon)
+                            <img src="{{ $appIcon->temporaryUrl() }}" alt="New app icon preview" class="size-16 rounded-control object-cover">
+                        @else
+                            <img src="{{ app(PlatformSettings::class)->appIconUrl(192) }}" alt="{{ $platformName }} app icon" class="size-16 rounded-control object-cover">
+                        @endif
+                        <div class="min-w-0 flex-1 space-y-2">
+                            <label for="app-icon" class="block text-sm font-medium text-fg">Upload app icon</label>
+                            <input
+                                id="app-icon"
+                                type="file"
+                                wire:model="appIcon"
+                                accept="image/png,image/jpeg,image/webp"
+                                class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
+                            >
+                        </div>
+                    </div>
+                    <p class="text-xs text-muted">
+                        Square PNG, JPG or WebP, at least 512×512. The favicon, Apple touch icon, 192/512 PWA icons and maskable icon are generated automatically.
+                    </p>
+                    @error('appIcon')
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+                    @enderror
+                    @if (app(PlatformSettings::class)->appIconPath())
+                        <button type="button" wire:click="removeAppIcon" class="text-sm font-medium text-danger-ink hover:underline">
+                            Reset to default
                         </button>
                     @endif
                 </div>
@@ -371,9 +551,9 @@ new class extends Component
         </section>
 
         <div class="flex items-center gap-4">
-            <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save,logo">
-                <span wire:loading.remove wire:target="save,logo">Save settings</span>
-                <span wire:loading wire:target="save,logo">Saving…</span>
+            <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save,logoLight,logoDark,appIcon">
+                <span wire:loading.remove wire:target="save,logoLight,logoDark,appIcon">Save settings</span>
+                <span wire:loading wire:target="save,logoLight,logoDark,appIcon">Saving…</span>
             </x-ui.button>
             <p class="text-xs text-muted">Changes are logged in the audit log.</p>
         </div>

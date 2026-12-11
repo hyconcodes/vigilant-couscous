@@ -2,6 +2,7 @@
 
 namespace App\Support\Seo;
 
+use App\Support\PlatformSettings;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 
@@ -27,7 +28,7 @@ final class PageMeta
             'ogTitle' => $title,
             'ogDescription' => $description,
             'ogType' => $type,
-            'ogImage' => $image ?? url('/icons/icon-512.png'),
+            'ogImage' => $image ?? app(PlatformSettings::class)->ogImageUrl(),
             'ogUrl' => $canonical,
             'canonicalUrl' => $canonical,
             'robots' => $robots,

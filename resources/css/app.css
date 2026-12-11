@@ -213,6 +213,18 @@
 
 /* ---------- components ---------- */
 @layer components {
+  .brand-mark-dark {
+    display: none;
+  }
+
+  .dark .brand-mark-light {
+    display: none;
+  }
+
+  .dark .brand-mark-dark {
+    display: block;
+  }
+
   /* buttons: 48px on mobile, 44px from md up */
   .btn {
     @apply inline-flex h-12 w-full items-center justify-center gap-2 rounded-control bg-brand-600 px-5

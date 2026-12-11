@@ -7,6 +7,12 @@ enum SettingKey: string
     case PlatformName = 'platform_name';
     case PlatformTagline = 'platform_tagline';
     case PlatformLogoPath = 'platform_logo_path';
+    case PlatformLogoDarkPath = 'platform_logo_dark_path';
+    case PwaIcon512Path = 'pwa_icon_512_path';
+    case PwaIcon192Path = 'pwa_icon_192_path';
+    case Favicon32Path = 'favicon_32_path';
+    case AppleTouchIconPath = 'apple_touch_icon_path';
+    case MaskableIconPath = 'maskable_icon_path';
     case ContactEmail = 'contact_email';
     case FreePreviewsPerBuild = 'free_previews_per_build';
     case DayPassReminderHours = 'day_pass_reminder_hours';
@@ -21,7 +27,13 @@ enum SettingKey: string
         return match ($this) {
             self::PlatformName => 'Platform name',
             self::PlatformTagline => 'Tagline',
-            self::PlatformLogoPath => 'Logo',
+            self::PlatformLogoPath => 'Logo (light)',
+            self::PlatformLogoDarkPath => 'Logo (dark)',
+            self::PwaIcon512Path => 'PWA icon (512)',
+            self::PwaIcon192Path => 'PWA icon (192)',
+            self::Favicon32Path => 'Favicon (32)',
+            self::AppleTouchIconPath => 'Apple touch icon',
+            self::MaskableIconPath => 'Maskable icon (512)',
             self::ContactEmail => 'Contact email',
             self::FreePreviewsPerBuild => 'Free-preview Steps per Build',
             self::DayPassReminderHours => 'Day Pass reminder (hours before end)',
@@ -39,6 +51,12 @@ enum SettingKey: string
             self::PlatformName => 'Praxcamp',
             self::PlatformTagline => 'Learn tech from zero.',
             self::PlatformLogoPath => null,
+            self::PlatformLogoDarkPath => null,
+            self::PwaIcon512Path => null,
+            self::PwaIcon192Path => null,
+            self::Favicon32Path => null,
+            self::AppleTouchIconPath => null,
+            self::MaskableIconPath => null,
             self::ContactEmail => 'hello@praxcamp.app',
             self::FreePreviewsPerBuild => 2,
             self::DayPassReminderHours => 2,

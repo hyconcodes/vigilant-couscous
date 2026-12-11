@@ -5,13 +5,20 @@
     wire:navigate
     {{ $attributes->class('inline-flex min-w-0 items-center gap-2') }}
 >
-    @if ($platform->logoUrl())
+    @if ($platform->logoLightUrl())
         <img
-            src="{{ $platform->logoUrl() }}"
+            src="{{ $platform->logoLightUrl() }}"
             alt=""
             width="32"
             height="32"
-            class="h-8 w-auto shrink-0 rounded-control object-contain"
+            class="brand-mark-light h-8 w-auto shrink-0 object-contain"
+        >
+        <img
+            src="{{ $platform->logoDarkUrl() }}"
+            alt=""
+            width="32"
+            height="32"
+            class="brand-mark-dark h-8 w-auto shrink-0 object-contain"
         >
     @else
         <span class="grid size-8 shrink-0 place-items-center rounded-control bg-brand-600 text-sm font-bold text-white" aria-hidden="true">
