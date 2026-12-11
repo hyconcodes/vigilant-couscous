@@ -22,7 +22,7 @@ class JobPlanTask implements AiTask
 
     public function agent(): Agent
     {
-        return new JobPlanAgent($this->systemPrompt('job-plan.system.md'));
+        return new JobPlanAgent($this->noviceSystemPrompt('job-plan.system.md'));
     }
 
     public function prompt(array $input): string

@@ -20,7 +20,7 @@ class LearnerBuildTask implements AiTask
 
     public function agent(): Agent
     {
-        return new BuildDraftAgent($this->systemPrompt('build-draft-learner.system.md'));
+        return new BuildDraftAgent($this->noviceSystemPrompt('build-draft-learner.system.md'));
     }
 
     public function prompt(array $input): string

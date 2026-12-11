@@ -149,7 +149,16 @@ new class extends Component
                 return [
                     'topic_id' => $first['topic_id'],
                     'topic_name' => $first['topic_name'],
-                    'items' => $group->take(3)->values()->all(),
+                    'items' => $group
+                        ->sortBy(fn (array $item): int => match ($item['type']) {
+                            'course' => 0,
+                            'path' => 1,
+                            'playlist' => 2,
+                            default => 3,
+                        })
+                        ->take(3)
+                        ->values()
+                        ->all(),
                     'count' => $group->count(),
                 ];
             })

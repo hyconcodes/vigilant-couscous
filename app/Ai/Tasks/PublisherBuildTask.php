@@ -20,7 +20,7 @@ class PublisherBuildTask implements AiTask
 
     public function agent(): Agent
     {
-        return new BuildDraftAgent($this->systemPrompt('build-draft-publisher.system.md'));
+        return new BuildDraftAgent($this->noviceSystemPrompt('build-draft-publisher.system.md'));
     }
 
     public function prompt(array $input): string

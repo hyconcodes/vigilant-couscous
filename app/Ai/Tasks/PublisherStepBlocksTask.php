@@ -20,7 +20,7 @@ class PublisherStepBlocksTask implements AiTask
 
     public function agent(): Agent
     {
-        return new StepBlocksAgent($this->systemPrompt('step-blocks.system.md'));
+        return new StepBlocksAgent($this->noviceSystemPrompt('step-blocks.system.md'));
     }
 
     public function prompt(array $input): string

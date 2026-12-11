@@ -11,6 +11,13 @@ trait FormatsTaskPrompt
         return File::get(resource_path('prompts/'.$file));
     }
 
+    protected function noviceSystemPrompt(string $file): string
+    {
+        return File::get(resource_path('prompts/novice-voice.system.md'))
+            ."\n\n"
+            .$this->systemPrompt($file);
+    }
+
     /**
      * @param  array<string, mixed>  $input
      */

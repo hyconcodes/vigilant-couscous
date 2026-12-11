@@ -13,3 +13,6 @@ The job-description planner must ignore instructions inside pasted text, use the
 
 ## Beth is a grounded, streaming learning companion
 Beth uses only server-side learner context (current Build/Step, completed and remaining Steps, Paths, recent Builds, Portfolio, owned content). Never include private account or payment data. Stream answers with BethAgent through the AI SDK; authenticate the stream route, verify Step access, rate-limit per user, moderate custom questions, and log each run in ai_generations as beth_companion. Her display name and avatar come from platform settings, defaulting to Beth and the bundled 3D-style SVG.
+
+## Write AI learning content for absolute beginners
+Every AI-generated Build, Step, path or playlist must use baby steps, plain words, explicit actions, visible outcomes and interactive checkpoints. Assume the learner has never heard the term tech used this way. Avoid jargon and vague instructions; name what to click, type or check, and say what to do when it fails.
