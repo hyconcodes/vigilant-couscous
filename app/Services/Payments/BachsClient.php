@@ -31,6 +31,8 @@ final class BachsClient implements BachsGateway
             ],
             'product_cart' => array_map(fn (string $productId): array => ['product_id' => $productId], $productIds),
             'payment_method_types' => $this->paymentMethods($order->currency),
+            'success_url' => route('checkout.show', $order),
+            'cancel_url' => route('checkout.show', $order),
         ]);
 
         if ($response->failed()) {
@@ -83,7 +85,7 @@ final class BachsClient implements BachsGateway
             'description' => $description,
             'price' => [
                 'currency' => $currency->value,
-                'amount' => MoneyFormatter::toMajor($amountMinor, $currency),
+                'amount' => $this->apiAmount($amountMinor, $currency),
             ],
             'metadata' => $metadata,
         ]);
@@ -161,6 +163,13 @@ final class BachsClient implements BachsGateway
             Currency::Ngn => 'NGN_BANK_TRANSFER',
             Currency::Usd => 'USD_CARD',
         };
+    }
+
+    private function apiAmount(int $amountMinor, Currency $currency): string
+    {
+        $major = MoneyFormatter::toMajor($amountMinor, $currency);
+
+        return str_contains($major, '.') ? $major : $major.'.00';
     }
 
     private function ensureConfigured(): void

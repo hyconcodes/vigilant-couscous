@@ -90,8 +90,15 @@ new class extends Component
         </a>
         <a href="{{ route('admin.plans.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
-                <h2 class="text-lg font-bold">Passes</h2>
+                <h2 class="text-lg font-bold">Plans and prices</h2>
                 <p class="mt-1 text-sm text-muted">Edit Day Pass and Week Pass duration and NGN price.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.passes.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Passes</h2>
+                <p class="mt-1 text-sm text-muted">See active and queued passes, grant access or revoke a pass.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>

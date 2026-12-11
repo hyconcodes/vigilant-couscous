@@ -11,7 +11,7 @@
     @if ($avatarUrl)
         <img
             src="{{ $avatarUrl }}"
-            alt="{{ $user->name }}"
+            alt="{{ $user->displayName() }}"
             class="h-full w-full rounded-full object-cover"
             loading="lazy"
             decoding="async"

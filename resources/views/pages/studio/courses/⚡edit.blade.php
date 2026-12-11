@@ -364,7 +364,7 @@ new class extends Component
 
                                 <div class="min-w-0 flex-1">
                                     <p class="truncate text-sm font-semibold">{{ $item->title }}</p>
-                                    <p class="text-xs text-muted">{{ $item->owner?->name }} · {{ $item->topic?->name }}</p>
+                                    <p class="text-xs text-muted">{{ $item->owner?->displayName() }} · {{ $item->topic?->name }}</p>
                                 </div>
 
                                 <x-ui.access-badge :item="$item" />
@@ -390,7 +390,7 @@ new class extends Component
                                 >
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate text-sm font-semibold">{{ $item->title }}</span>
-                                        <span class="block text-xs text-muted">{{ $item->owner?->name }} · {{ $item->topic?->name }}</span>
+                                        <span class="block text-xs text-muted">{{ $item->owner?->displayName() }} · {{ $item->topic?->name }}</span>
                                     </span>
                                     <x-ui.access-badge :item="$item" />
                                     <span class="text-sm font-medium text-brand-fg">Add</span>

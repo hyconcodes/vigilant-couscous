@@ -9,8 +9,9 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['user_id', 'plan_id', 'currency', 'total_minor', 'status', 'gateway', 'gateway_reference', 'gateway_checkout_url', 'failure_reason', 'paid_at', 'expires_at'])]
+#[Fillable(['user_id', 'plan_id', 'currency', 'total_minor', 'amount_minor', 'status', 'gateway', 'gateway_reference', 'gateway_checkout_url', 'failure_reason', 'paid_at', 'expires_at'])]
 class Order extends Model
 {
     use HasFactory;
@@ -23,6 +24,7 @@ class Order extends Model
         return [
             'currency' => Currency::class,
             'total_minor' => 'integer',
+            'amount_minor' => 'integer',
             'status' => OrderStatus::class,
             'paid_at' => 'datetime',
             'expires_at' => 'datetime',
@@ -51,6 +53,11 @@ class Order extends Model
 
     public function formattedTotal(): string
     {
-        return MoneyFormatter::format($this->total_minor, $this->currency);
+        return MoneyFormatter::format($this->amount_minor ?? $this->total_minor, $this->currency);
+    }
+
+    public function pass(): HasOne
+    {
+        return $this->hasOne(Pass::class);
     }
 }

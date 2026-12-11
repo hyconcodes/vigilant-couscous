@@ -1,7 +1,10 @@
 <?php
 
+use App\Actions\Payments\StartPassCheckout;
+use App\Enums\Currency;
 use App\Models\Plan;
 use App\Support\Seo\PageMeta;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -24,7 +27,13 @@ new class extends Component
         return Plan::query()->active()->orderBy('sort_order')->get();
     }
 
-    public function choose(int $planId): void
+    #[Computed]
+    public function activePass()
+    {
+        return auth()->user()?->activePass();
+    }
+
+    public function choose(int $planId, StartPassCheckout $checkout): void
     {
         if (! auth()->check()) {
             $this->redirect(route('register'), navigate: true);
@@ -32,7 +41,18 @@ new class extends Component
             return;
         }
 
-        $this->dispatch('toast', type: 'info', message: 'Pass checkout opens soon. Your account is ready when it does.');
+        $plan = Plan::query()->active()->findOrFail($planId);
+
+        try {
+            $order = $checkout->handle(auth()->user(), $plan, Currency::Ngn);
+
+            $this->redirect(route('checkout.show', $order), navigate: true);
+        } catch (ValidationException $exception) {
+            $this->dispatch('toast', type: 'warning', message: collect($exception->errors())->flatten()->first());
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->dispatch('toast', type: 'error', message: 'Checkout could not start. Please try again.');
+        }
     }
 };
 ?>
@@ -45,6 +65,9 @@ new class extends Component
             Pick a short window and give it your full attention. A pass unlocks every published Build, Course,
             Playlist and Path while it lasts.
         </p>
+        @auth
+            <x-ui.pass-status :pass="$this->activePass" />
+        @endauth
     </div>
 
     <div class="mt-8 grid gap-4 sm:grid-cols-2">

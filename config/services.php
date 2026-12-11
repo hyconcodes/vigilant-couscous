@@ -41,7 +41,7 @@ return [
         'webhook_secret' => env('BACHS_WEBHOOK_SECRET'),
         'payment_methods' => array_values(array_filter(array_map(
             'trim',
-            explode(',', (string) env('BACHS_PAYMENT_METHODS', 'NGN_BANK_TRANSFER,USD_CARD,CRYPTO')),
+            explode(',', (string) env('BACHS_PAYMENT_METHODS', 'NGN_CARD,NGN_BANK_TRANSFER')),
         ))),
     ],
 

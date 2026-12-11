@@ -4,6 +4,7 @@ use App\Contracts\HasAccess;
 use App\Enums\AccessType;
 use App\Enums\SettingKey;
 use App\Models\Build;
+use App\Models\Pass;
 use App\Models\Setting;
 use App\Models\Step;
 use App\Models\User;
@@ -25,6 +26,34 @@ it('lets an owner open their own pass-only content', function () {
     $build = Build::factory()->for($owner, 'owner')->create(['access' => AccessType::Pass]);
 
     expect(app(HasAccess::class)->canAccessContent($owner, $build))->toBeTrue();
+});
+
+it('lets a learner with an active pass open pass-only content', function () {
+    $learner = User::factory()->create();
+    $build = Build::factory()->published()->passOnly()->create();
+
+    Pass::factory()->for($learner)->create([
+        'starts_at' => now()->subHour(),
+        'ends_at' => now()->addHours(2),
+    ]);
+
+    expect(app(HasAccess::class)->canAccessContent($learner->fresh(), $build))->toBeTrue();
+});
+
+it('does not let expired or revoked passes open content', function () {
+    $build = Build::factory()->published()->passOnly()->create();
+
+    $expired = User::factory()->create();
+    Pass::factory()->for($expired)->expired()->create();
+
+    $revoked = User::factory()->create();
+    Pass::factory()->for($revoked)->revoked()->create([
+        'starts_at' => now()->subHour(),
+        'ends_at' => now()->addHour(),
+    ]);
+
+    expect(app(HasAccess::class)->canAccessContent($expired->fresh(), $build))->toBeFalse()
+        ->and(app(HasAccess::class)->canAccessContent($revoked->fresh(), $build))->toBeFalse();
 });
 
 it('opens free-preview Steps up to the configured cap', function () {

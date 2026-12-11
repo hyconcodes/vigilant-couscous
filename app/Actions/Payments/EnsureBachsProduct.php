@@ -1,0 +1,33 @@
+<?php
+
+namespace App\Actions\Payments;
+
+use App\Models\Plan;
+use App\Models\PlanPrice;
+use App\Services\Payments\BachsGateway;
+
+final class EnsureBachsProduct
+{
+    public function handle(PlanPrice $price, Plan $plan): string
+    {
+        if (is_string($price->gateway_product_id) && $price->gateway_product_id !== '') {
+            return $price->gateway_product_id;
+        }
+
+        $productId = app(BachsGateway::class)->createProduct(
+            'Praxcamp '.$plan->name,
+            $plan->description ?: $plan->name.' access to every published item.',
+            $price->currency,
+            $price->amount_minor,
+            [
+                'plan_slug' => $plan->slug,
+                'plan_id' => (string) $plan->id,
+                'currency' => $price->currency->value,
+            ],
+        );
+
+        $price->forceFill(['gateway_product_id' => $productId])->save();
+
+        return $productId;
+    }
+}

@@ -72,7 +72,7 @@
                         <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Pricing
                         </a>
-                        <x-ui.pass-status class="ml-1" />
+                        <x-ui.pass-status :pass="auth()->user()->activePass()" class="ml-1" />
                         <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Portfolio
                         </a>

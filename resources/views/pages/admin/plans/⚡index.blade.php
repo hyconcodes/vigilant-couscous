@@ -96,10 +96,17 @@ new class extends Component
 
             $plan->save();
 
-            PlanPrice::query()->updateOrCreate(
-                ['plan_id' => $plan->id, 'currency' => Currency::Ngn->value],
-                ['amount_minor' => $ngn],
-            );
+            $price = PlanPrice::query()->firstOrNew([
+                'plan_id' => $plan->id,
+                'currency' => Currency::Ngn->value,
+            ]);
+
+            if ($price->exists && ($price->amount_minor !== $ngn || $plan->wasChanged('name'))) {
+                $price->gateway_product_id = null;
+            }
+
+            $price->amount_minor = $ngn;
+            $price->save();
 
             $audit->handle(auth()->user(), $plan->wasRecentlyCreated ? 'plan.created' : 'plan.updated', $plan, [
                 'name' => $plan->name,

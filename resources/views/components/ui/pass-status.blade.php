@@ -3,7 +3,7 @@
 @php
     $href ??= route('account.billing');
     $isActive = $pass && $pass->ends_at && $pass->ends_at->isFuture();
-    $remainingMinutes = $isActive ? now()->diffInMinutes($pass->ends_at, false) : 0;
+    $remainingMinutes = $isActive ? now()->diffInMinutes($pass->ends_at, true) : 0;
     $endingSoon = $isActive && $remainingMinutes <= 180;
 @endphp
 

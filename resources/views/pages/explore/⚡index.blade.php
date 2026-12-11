@@ -218,7 +218,7 @@ new class extends Component
             'topic_model' => $item->topic,
             'level_value' => $item->level?->value,
             'level_label' => $item->level?->label(),
-            'owner_name' => $item->owner?->name ?? 'Praxcamp',
+            'owner_name' => $item->owner?->displayName() ?? 'Praxcamp Team',
             'owner' => $item->owner,
             'cover_path' => $item->cover_path,
             'minutes' => ContentLink::totalMinutes($item),

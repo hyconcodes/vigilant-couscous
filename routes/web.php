@@ -1,15 +1,21 @@
 <?php
 
+use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethStreamController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
+
+Route::post('/webhooks/bachs', BachsWebhookController::class)
+    ->withoutMiddleware([VerifyCsrfToken::class])
+    ->name('webhooks.bachs');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
@@ -43,6 +49,7 @@ Route::post('/logout', function (Request $request) {
 Route::middleware('auth')->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/account/billing', 'pages::account.billing.index')->name('account.billing');
+    Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
     Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
     Route::livewire('/generate', 'pages::generate.show')->name('generate');
     Route::post('/beth/stream', BethStreamController::class)->name('beth.stream');
@@ -72,6 +79,7 @@ Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
     Route::livewire('/plans', 'pages::admin.plans.index')->name('plans.index');
+    Route::livewire('/passes', 'pages::admin.passes.index')->name('passes.index');
     Route::livewire('/reviews', 'pages::admin.reviews.index')->name('reviews.index');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');

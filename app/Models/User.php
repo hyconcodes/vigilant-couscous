@@ -105,6 +105,26 @@ class User extends Authenticatable
         return $this->hasMany(Order::class);
     }
 
+    public function passes(): HasMany
+    {
+        return $this->hasMany(Pass::class);
+    }
+
+    public function activePass(): ?Pass
+    {
+        return $this->passes()->active()->latest('ends_at')->first();
+    }
+
+    public function queuedPass(): ?Pass
+    {
+        return $this->passes()->queued()->orderBy('starts_at')->first();
+    }
+
+    public function hasActivePass(): bool
+    {
+        return $this->activePass() !== null;
+    }
+
     public function publisherGuideAcknowledgement(): HasOne
     {
         return $this->hasOne(PublisherGuideAcknowledgement::class);
@@ -184,7 +204,7 @@ class User extends Authenticatable
 
     public function initials(): string
     {
-        $parts = preg_split('/\s+/', trim($this->name)) ?: [];
+        $parts = preg_split('/\s+/', trim($this->displayName())) ?: [];
 
         $initials = collect($parts)
             ->filter()
@@ -193,5 +213,15 @@ class User extends Authenticatable
             ->implode('');
 
         return $initials !== '' ? $initials : mb_strtoupper(mb_substr($this->username ?? 'P', 0, 1));
+    }
+
+    public function displayName(): string
+    {
+        return $this->isSuperadmin() ? 'Praxcamp Team' : $this->name;
+    }
+
+    public function displayUsername(): ?string
+    {
+        return $this->isSuperadmin() ? null : $this->username;
     }
 }

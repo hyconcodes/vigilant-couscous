@@ -11,6 +11,12 @@ use Livewire\Component;
 new class extends Component
 {
     #[Computed]
+    public function activePass()
+    {
+        return auth()->user()->activePass();
+    }
+
+    #[Computed]
     public function generated()
     {
         return AiGeneration::query()
@@ -73,7 +79,7 @@ new class extends Component
             <p class="mt-1 text-sm text-muted">Pick up where you left off. Your Showcases and Portfolio stay yours, always.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-            <x-ui.pass-status :show-empty="true" />
+            <x-ui.pass-status :pass="$this->activePass" :show-empty="true" />
             <x-ui.button href="{{ route('pricing') }}" wire:navigate variant="secondary" class="w-auto">See passes</x-ui.button>
         </div>
     </div>

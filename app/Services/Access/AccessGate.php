@@ -14,9 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 /**
  * The single server-side access check.
  *
- * Phase B only resolves free content, the learner's own content and staff.
- * Milestone 5 plugs an active-pass check into this class; nothing else needs
- * to change when passes are activated.
+ * Resolves free content, the learner's own content, staff, and an active pass.
  */
 final class AccessGate implements HasAccess
 {
@@ -30,7 +28,11 @@ final class AccessGate implements HasAccess
             return true;
         }
 
-        return $this->isFreeContent($content);
+        if ($this->isFreeContent($content)) {
+            return true;
+        }
+
+        return $user->hasActivePass();
     }
 
     public function canAccessStep(User $user, Step $step): bool

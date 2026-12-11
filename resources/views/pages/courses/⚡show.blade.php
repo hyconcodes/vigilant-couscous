@@ -88,7 +88,7 @@ new class extends Component
                         <a href="{{ route('builds.show', $build) }}" wire:navigate class="min-w-0 flex-1">
                             <h3 class="font-semibold">{{ $build->title }}</h3>
                             <p class="mt-1 text-sm text-muted">{{ $build->summary }}</p>
-                            <p class="mt-1 text-xs text-muted">{{ $build->owner?->name }} · {{ $build->topic?->name }}</p>
+                            <p class="mt-1 text-xs text-muted">{{ $build->owner?->displayName() }} · {{ $build->topic?->name }}</p>
                         </a>
                     @else
                         <div class="min-w-0 flex-1">

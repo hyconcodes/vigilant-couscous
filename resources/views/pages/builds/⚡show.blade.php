@@ -177,8 +177,10 @@ new class extends Component
                 <div class="mt-3 flex items-center gap-3">
                     <x-ui.avatar :user="$build->owner" size="size-10" />
                     <div class="min-w-0">
-                        <p class="truncate font-semibold">{{ $build->owner->name }}</p>
-                        <p class="truncate text-sm text-muted">&#64;{{ $build->owner->username }}</p>
+                        <p class="truncate font-semibold">{{ $build->owner->displayName() }}</p>
+                        @if ($build->owner->displayUsername())
+                            <p class="truncate text-sm text-muted">&#64;{{ $build->owner->displayUsername() }}</p>
+                        @endif
                     </div>
                 </div>
 
