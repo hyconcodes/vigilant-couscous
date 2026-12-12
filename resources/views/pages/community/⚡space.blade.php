@@ -112,7 +112,7 @@ new class extends Component
                 @foreach ($this->threads as $thread)
                     <article class="card p-4 md:p-5" wire:key="thread-{{ $thread->id }}">
                         <div class="flex items-start gap-3">
-                            <x-ui.avatar :user="$thread->user" size="size-10" />
+                            <x-ui.avatar :user="$thread->user" size="md" />
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if ($thread->is_pinned)

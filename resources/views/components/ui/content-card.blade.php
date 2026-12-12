@@ -38,7 +38,7 @@
 
         <div class="mt-4 flex items-center gap-2">
             @if ($item['owner'])
-                <x-ui.avatar :user="$item['owner']" size="size-7" />
+                <x-ui.avatar :user="$item['owner']" size="sm" />
             @endif
             <span class="truncate text-xs text-muted">By {{ $item['owner_name'] }}</span>
         </div>

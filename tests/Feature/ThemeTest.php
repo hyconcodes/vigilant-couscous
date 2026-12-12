@@ -8,7 +8,7 @@ use Livewire\Livewire;
 
 it('defaults new profiles to system', function () {
     $user = User::factory()->create();
-    $profile = $user->profile()->create();
+    $profile = $user->profile()->firstOrCreate();
 
     expect($profile->fresh()->theme)->toBe(ThemePreference::System);
 });

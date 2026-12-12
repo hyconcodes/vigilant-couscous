@@ -17,7 +17,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
-#[Fillable(['name', 'username', 'email', 'password', 'role', 'preferred_currency', 'country', 'banned_at', 'banned_reason', 'banned_by'])]
+#[Fillable(['name', 'username', 'email', 'email_verified_at', 'password', 'password_set_at', 'password_setup_sent_at', 'username_changed_at', 'role', 'preferred_currency', 'country', 'banned_at', 'banned_reason', 'banned_by'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -34,6 +34,9 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'password_set_at' => 'datetime',
+            'password_setup_sent_at' => 'datetime',
+            'username_changed_at' => 'datetime',
             'role' => Role::class,
             'preferred_currency' => Currency::class,
             'banned_at' => 'datetime',
@@ -43,6 +46,21 @@ class User extends Authenticatable
     public function profile(): HasOne
     {
         return $this->hasOne(Profile::class);
+    }
+
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    public function hasPassword(): bool
+    {
+        return $this->password !== null;
+    }
+
+    public function hasGoogleAccount(): bool
+    {
+        return $this->socialAccounts()->where('provider', 'google')->exists();
     }
 
     public function mentorApplication(): HasOne

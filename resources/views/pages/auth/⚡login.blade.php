@@ -55,7 +55,28 @@ new class extends Component
         <p class="text-muted">Welcome back. Pick up where you left off.</p>
     </div>
 
-    <form wire:submit="login" class="mt-8 space-y-4">
+    @error('google')
+        <x-ui.alert tone="danger" class="mt-6">{{ $message }}</x-ui.alert>
+    @enderror
+
+    <div class="mt-8">
+        <x-ui.google-button />
+
+        <p class="mt-3 text-center text-xs leading-relaxed text-muted">
+            By continuing you agree to the
+            <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
+            and
+            <a href="{{ route('privacy') }}" class="font-medium text-brand-fg hover:underline">Privacy Policy</a>.
+        </p>
+    </div>
+
+    <div class="mt-6 flex items-center gap-3" aria-hidden="true">
+        <span class="h-px flex-1 bg-line"></span>
+        <span class="text-xs font-semibold uppercase tracking-wide text-subtle">or</span>
+        <span class="h-px flex-1 bg-line"></span>
+    </div>
+
+    <form wire:submit="login" class="mt-6 space-y-4">
         <x-ui.field
             name="email"
             label="Email"

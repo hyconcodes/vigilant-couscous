@@ -61,6 +61,8 @@ References (read only what you need):
 10. **No money in Studio.** There are no mentor prices, earnings, wallets, ledgers, payouts or withdrawals. Do not add them.
 11. **Settings-driven values** (free-preview cap, reminder lead times, highlighted plan, quotas) are passed in from Livewire, never hardcoded in markup.
 12. **Pass expiry is gentle.** Never cut off mid-keystroke. Loaded content stays until the next navigation; Checkpoint responses always save; Showcases and Portfolio stay open.
+13. **Google is the primary sign-in.** The email form sits below an “or” divider. The consent line sits directly under the Google button. Creating a password is optional and never blocks learning.
+14. **Avatars come from our own storage.** Never hotlink Google or another provider URL. Google avatars are downloaded and served from our storage; the fallback is the gradient-initials avatar.
 13. **Autosave feedback.** Anywhere answers are autosaved (checkpoints, builder) show a quiet "Saved" / "Saving…" / "Offline, will retry" status.
 14. **Timestamps** use one component (`<x-time-ago>`): `now`, `5m`, `3h`, `2d`, `Nov 26`, `Nov 26, 2025`.
 15. **All colour through semantic tokens.** Components never pick a theme: no raw `bg-white`, `bg-black`, `text-black`, `gray-*`/`slate-*`, hex or `rgb()` in views, CSS or inline SVG. `text-white` only on `brand-600`, `danger` and inverted `fg` fills; `text-ink` only on coral and mint fills; generic text is `text-fg`; error text is `danger-ink`.
@@ -144,6 +146,8 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 - [ ] Access badge shows Free / Pass / nothing; no item shows a price.
 - [ ] Plan prices only via `x-money`; no hardcoded amounts.
 - [ ] Pass status, queue, expiry, paywall and billing states handled.
+- [ ] Google button uses the official mark, sits above the email form, and has the consent line beneath it.
+- [ ] Password setup is optional; create-password success, expired and used states exist.
 - [ ] Mobile (360/390/430) and desktop (1024/1280) layouts both verified; tablet checked.
 - [ ] **Light and dark** verified at 390 and 1280; `system` follows the device; theme persists across reload and `wire:navigate`.
 - [ ] No raw colours or old tokens; contrast checked in both themes.

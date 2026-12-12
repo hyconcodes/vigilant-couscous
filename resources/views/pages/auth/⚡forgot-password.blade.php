@@ -15,8 +15,8 @@ new class extends Component
 
         $status = Password::sendResetLink(['email' => $this->email]);
 
-        if ($status === Password::RESET_LINK_SENT) {
-            $this->dispatch('toast', type: 'success', message: __($status));
+        if ($status === Password::RESET_LINK_SENT || $status === Password::INVALID_USER || $status === Password::RESET_THROTTLED) {
+            $this->dispatch('toast', type: 'success', message: 'If an account matches that email, we sent a reset link.');
             $this->reset('email');
 
             return;

@@ -1,17 +1,32 @@
-@props(['user', 'size' => 'size-9'])
+@props(['user', 'size' => 'md'])
 
 @php
     $profile = $user->profile;
     $avatarUrl = $profile?->avatarUrl();
     $country = $user->country;
     $countryName = $country ? (config('countries')[$country] ?? null) : null;
+
+    $namedSizes = [
+        'sm' => ['class' => 'size-7', 'px' => 28],
+        'md' => ['class' => 'size-10', 'px' => 40],
+        'lg' => ['class' => 'size-14', 'px' => 56],
+        'xl' => ['class' => 'size-24', 'px' => 96],
+    ];
+
+    $boxClass = $namedSizes[$size]['class'] ?? $size;
+    $pixels = $namedSizes[$size]['px'] ?? null;
+
+    if ($pixels === null && preg_match('/^size-(\d+)$/', (string) $size, $matches)) {
+        $pixels = (int) $matches[1] * 4;
+    }
 @endphp
 
-<span class="relative inline-flex shrink-0 {{ $size }}">
+<span class="relative inline-flex shrink-0 {{ $boxClass }}">
     @if ($avatarUrl)
         <img
             src="{{ $avatarUrl }}"
             alt="{{ $user->displayName() }}"
+            @if ($pixels) width="{{ $pixels }}" height="{{ $pixels }}" @endif
             class="h-full w-full rounded-full object-cover"
             loading="lazy"
             decoding="async"

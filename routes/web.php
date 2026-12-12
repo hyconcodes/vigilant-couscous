@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethStreamController;
+use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ManifestController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
@@ -16,6 +17,24 @@ require __DIR__.'/auth.php';
 Route::post('/webhooks/bachs', BachsWebhookController::class)
     ->withoutMiddleware([VerifyCsrfToken::class])
     ->name('webhooks.bachs');
+
+Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
+    ->middleware('throttle:20,1')
+    ->name('auth.google.redirect');
+
+Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
+    ->middleware('throttle:20,1')
+    ->name('auth.google.callback');
+
+Route::livewire('/welcome/profile', 'pages::welcome.profile')
+    ->middleware('auth')
+    ->name('welcome.profile');
+
+Route::livewire('/account/create-password/{token}', 'pages::account.create-password')
+    ->name('account.create-password');
+
+Route::livewire('/terms', 'pages::legal.terms')->name('terms');
+Route::livewire('/privacy', 'pages::legal.privacy')->name('privacy');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
@@ -46,7 +65,7 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('home');
 })->middleware('auth')->name('logout');
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'profile.complete'])->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/account/billing', 'pages::account.billing.index')->name('account.billing');
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
@@ -60,7 +79,7 @@ Route::middleware('auth')->group(function (): void {
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
 });
 
-Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
+Route::middleware(['auth', 'profile.complete', 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
     Route::livewire('/', 'pages::studio.dashboard')->name('dashboard');
     Route::livewire('/builds/create', 'pages::studio.builds.create')->name('builds.create');
     Route::livewire('/builds/{build:id}/edit', 'pages::studio.builds.edit')->name('builds.edit');
@@ -74,7 +93,7 @@ Route::middleware(['auth', 'can:access-studio'])->prefix('studio')->name('studio
     Route::livewire('/guide', 'pages::studio.guide')->name('guide');
 });
 
-Route::middleware(['auth', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'profile.complete', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');

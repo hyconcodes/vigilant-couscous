@@ -24,7 +24,8 @@ Shell and global rules · 1-2 Landing, auth, quiz · 3 Home · 4 Explore · 5-8 
 ## 1-2 Landing, auth, quiz
 
 - **Landing:** two-column hero (copy left, a calm illustrated Showcase/step-rail composition right) on `.wash` (dark variant fades into `canvas`); headline "Learn tech from zero." with supporting line "Small steps, real projects, a portfolio you can share." and SEO title `Praxcamp: Learn Tech from Zero`; sections for Topics (7 tiles), How it works (3-step rail laid out horizontally), featured Courses (4-up), "Become a mentor" band with `Apply` secondary button, footer.
-- **Auth:** centered 440px card on `surface`, logo above; no split-screen imagery needed.
+- **Auth:** centered 440px card on `surface`, logo above; no split-screen imagery needed. Official Google button above the email form, consent line directly beneath it, then an “or” divider. Google is the primary action; email is secondary. Cancel and invalid-state messages sit above the form.
+- **Profile completion / create password:** centered 440px card, same surface, only the missing fields or password fields. No sidebar.
 - **Quiz:** centered card max 640px, progress segments above, one question per view, `Back` and `Continue` buttons side by side; keyboard: number keys select options, Enter continues. Result page shows the recommended Path large on the left and alternatives stacked on the right. A **never coded** answer makes the **Zero Path** the first recommendation, with an `x-ui.badge` **Start here** label (existing doc badge, no new colour).
 
 ## 3 Home
@@ -72,7 +73,7 @@ Pass checkout from `x-plan-card`; the return page `/checkout/{order}` is a cente
 
 ## 15 Settings and Billing
 
-Left sub-navigation (Appearance, Profile, Notifications, Billing, Mentor, Account), content in cards to the right (max 720px). Billing shows current pass, queued pass and receipts; no Currency, Payout or Purchases-of-items tabs. Appearance holds the Light / Dark / System segmented control (System default); the avatar menu repeats it as a quick row. Push settings explain per-event toggles and show a test-notification button.
+Left sub-navigation (Appearance, Profile, Notifications, Billing, Sign-in methods, Mentor, Account), content in cards to the right (max 720px). Sign-in methods shows the Google row with connected email and Connect/Disconnect, plus the Password row with Not set + Create a password or Set + Change password. Disconnect is disabled with the reason shown when it would leave no way to sign in. Billing shows current pass, queued pass and receipts; no Currency, Payout or Purchases-of-items tabs. Appearance holds the Light / Dark / System segmented control (System default); the avatar menu repeats it as a quick row. Push settings explain per-event toggles and show a test-notification button.
 
 ## 16 Studio dashboard and content
 

@@ -341,7 +341,7 @@ new class extends Component
 
                     <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-code-fg/75">
                         <span class="flex items-center gap-2">
-                            <x-ui.avatar :user="$featured['owner']" size="size-8" />
+                            <x-ui.avatar :user="$featured['owner']" size="sm" />
                             {{ $featured['owner_name'] }}
                         </span>
                         @if ($featured['level_label'])

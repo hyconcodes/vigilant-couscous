@@ -19,6 +19,7 @@ it('registers a learner and creates a profile', function () {
         ->set('email', 'amaka@example.com')
         ->set('password', 'password123')
         ->set('password_confirmation', 'password123')
+        ->set('termsAccepted', true)
         ->call('register')
         ->assertHasNoErrors()
         ->assertRedirect(route('me'));
@@ -46,8 +47,21 @@ it('rejects duplicate usernames and emails', function () {
         ->set('email', 'taken@example.com')
         ->set('password', 'password123')
         ->set('password_confirmation', 'password123')
+        ->set('termsAccepted', true)
         ->call('register')
         ->assertHasErrors(['username', 'email']);
+});
+
+it('rejects a reserved username', function () {
+    Livewire::test('pages::auth.register')
+        ->set('name', 'Tobi Ade')
+        ->set('username', 'admin')
+        ->set('email', 'tobi@example.com')
+        ->set('password', 'password123')
+        ->set('password_confirmation', 'password123')
+        ->set('termsAccepted', true)
+        ->call('register')
+        ->assertHasErrors('username');
 });
 
 it('normalizes the username to lowercase', function () {
@@ -57,6 +71,7 @@ it('normalizes the username to lowercase', function () {
         ->set('email', 'tobi@example.com')
         ->set('password', 'password123')
         ->set('password_confirmation', 'password123')
+        ->set('termsAccepted', true)
         ->call('register')
         ->assertHasNoErrors();
 

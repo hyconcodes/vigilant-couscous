@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsNotBanned;
+use App\Http\Middleware\EnsureProfileIsComplete;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,6 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(append: [
             EnsureAccountIsNotBanned::class,
+        ]);
+
+        $middleware->alias([
+            'profile.complete' => EnsureProfileIsComplete::class,
         ]);
 
         $middleware->validateCsrfTokens(except: [

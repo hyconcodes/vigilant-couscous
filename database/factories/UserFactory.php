@@ -39,6 +39,7 @@ class UserFactory extends Factory
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' => static::$password ??= Hash::make('password'),
+            'password_set_at' => now(),
             'role' => Role::Learner,
             'preferred_currency' => Currency::Ngn,
             'country' => 'NG',
@@ -72,8 +73,15 @@ class UserFactory extends Factory
 
     public function withProfile(): static
     {
+        return $this;
+    }
+
+    public function configure(): static
+    {
         return $this->afterCreating(function (User $user): void {
-            Profile::factory()->for($user)->create();
+            if (! $user->profile()->exists()) {
+                Profile::factory()->for($user)->create();
+            }
         });
     }
 }

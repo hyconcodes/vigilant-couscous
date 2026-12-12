@@ -175,7 +175,7 @@ new class extends Component
             @else
                 <h2 class="text-lg font-bold">Mentor</h2>
                 <div class="mt-3 flex items-center gap-3">
-                    <x-ui.avatar :user="$build->owner" size="size-10" />
+                    <x-ui.avatar :user="$build->owner" size="md" />
                     <div class="min-w-0">
                         <p class="truncate font-semibold">{{ $build->owner->displayName() }}</p>
                         @if ($build->owner->displayUsername())

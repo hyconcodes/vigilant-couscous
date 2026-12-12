@@ -118,7 +118,7 @@
                     @auth
                         <details class="relative">
                             <summary class="icon-btn list-none" aria-label="Open account menu">
-                                <x-ui.avatar :user="auth()->user()" size="size-9" />
+                                <x-ui.avatar :user="auth()->user()" size="md" />
                             </summary>
                             <div class="absolute right-0 z-50 mt-2 w-64 rounded-card border border-line bg-raised p-2 shadow-lift">
                                 <p class="px-3 py-2 text-sm font-semibold">{{ auth()->user()->name }}</p>

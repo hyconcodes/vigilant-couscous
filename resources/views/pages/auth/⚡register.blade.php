@@ -1,6 +1,7 @@
 <?php
 
 use App\Actions\Auth\RegisterUser;
+use App\Rules\NotReservedUsername;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -19,6 +20,8 @@ new class extends Component
 
     public string $password_confirmation = '';
 
+    public bool $termsAccepted = false;
+
     public function register(): void
     {
         $this->username = Str::lower(trim($this->username));
@@ -33,10 +36,12 @@ new class extends Component
                 'min:3',
                 'max:20',
                 'regex:/^[a-z0-9_]+$/',
+                new NotReservedUsername,
                 Rule::unique('users', 'username'),
             ],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
             'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'termsAccepted' => ['accepted'],
         ]);
 
         $user = app(RegisterUser::class)->handle($validated);
@@ -55,7 +60,28 @@ new class extends Component
         <p class="text-muted">Start with one Build. You can change your details later.</p>
     </div>
 
-    <form wire:submit="register" class="mt-8 space-y-4">
+    @error('google')
+        <x-ui.alert tone="danger" class="mt-6">{{ $message }}</x-ui.alert>
+    @enderror
+
+    <div class="mt-8">
+        <x-ui.google-button />
+
+        <p class="mt-3 text-center text-xs leading-relaxed text-muted">
+            By continuing you agree to the
+            <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
+            and
+            <a href="{{ route('privacy') }}" class="font-medium text-brand-fg hover:underline">Privacy Policy</a>.
+        </p>
+    </div>
+
+    <div class="mt-6 flex items-center gap-3" aria-hidden="true">
+        <span class="h-px flex-1 bg-line"></span>
+        <span class="text-xs font-semibold uppercase tracking-wide text-subtle">or</span>
+        <span class="h-px flex-1 bg-line"></span>
+    </div>
+
+    <form wire:submit="register" class="mt-6 space-y-4">
         <x-ui.field
             name="name"
             label="Name"
@@ -100,6 +126,19 @@ new class extends Component
             autocomplete="new-password"
             required
         />
+
+        <label class="flex items-start gap-2 text-sm text-muted">
+            <input type="checkbox" wire:model="termsAccepted" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600" required>
+            <span>
+                I agree to the
+                <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
+                and
+                <a href="{{ route('privacy') }}" class="font-medium text-brand-fg hover:underline">Privacy Policy</a>.
+            </span>
+        </label>
+        @error('termsAccepted')
+            <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+        @enderror
 
         <x-ui.button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="register">
             <span wire:loading.remove wire:target="register">Create account</span>

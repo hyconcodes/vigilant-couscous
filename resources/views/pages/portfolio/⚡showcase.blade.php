@@ -69,7 +69,7 @@ new class extends Component
 
     <div class="mt-4 flex flex-wrap items-center gap-3 text-sm text-muted">
         <span class="flex items-center gap-2">
-            <x-ui.avatar :user="$user" size="size-7" />
+            <x-ui.avatar :user="$user" size="sm" />
             {{ $user->name }}
         </span>
         @if ($showcase->build)

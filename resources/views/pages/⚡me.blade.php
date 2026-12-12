@@ -70,7 +70,7 @@ new class extends Component
             </p>
         </div>
 
-        <x-ui.avatar :user="auth()->user()" size="size-14" />
+        <x-ui.avatar :user="auth()->user()" size="lg" />
     </div>
 
     <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-5">

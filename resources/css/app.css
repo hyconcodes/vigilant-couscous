@@ -56,6 +56,10 @@
   --wash-a: rgb(222 219 251 / 0.95);
   --wash-b: rgb(221 246 238 / 0.95);
   --wash-c: rgb(221 246 251 / 0.8);
+
+  --google-bg: #ffffff;
+  --google-fg: #3c4043;
+  --google-border: #dadce0;
 }
 
 .dark {
@@ -102,6 +106,10 @@
   --wash-a: rgb(98 86 245 / 0.28);
   --wash-b: rgb(31 181 143 / 0.16);
   --wash-c: rgb(34 199 232 / 0.14);
+
+  --google-bg: #131314;
+  --google-fg: #e3e3e3;
+  --google-border: #8e918f;
 }
 
 /* ---------- expose themed tokens to Tailwind ---------- */
@@ -223,6 +231,42 @@
 
   .dark .brand-mark-dark {
     display: block;
+  }
+
+  .google-button {
+    display: inline-flex;
+    min-height: 48px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: 1px solid var(--google-border);
+    border-radius: 12px;
+    background: var(--google-bg);
+    color: var(--google-fg);
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0 1rem;
+    transition: box-shadow 150ms ease, opacity 150ms ease;
+  }
+
+  .google-button:hover {
+    box-shadow: var(--sh-soft);
+  }
+
+  .google-button:focus-visible {
+    outline: 2px solid var(--brand-fg);
+    outline-offset: 2px;
+  }
+
+  .google-button[aria-busy="true"] {
+    cursor: wait;
+    opacity: 0.7;
+  }
+
+  @media (min-width: 768px) {
+    .google-button {
+      min-height: 44px;
+    }
   }
 
   /* buttons: 48px on mobile, 44px from md up */

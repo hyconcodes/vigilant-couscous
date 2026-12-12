@@ -27,6 +27,9 @@ class ProfileFactory extends Factory
                 ['label' => 'Portfolio', 'url' => fake()->url()],
             ],
             'theme' => ThemePreference::System,
+            'terms_accepted_at' => now(),
+            'terms_version' => config('legal.terms_version'),
+            'avatar_source' => null,
         ];
     }
 }

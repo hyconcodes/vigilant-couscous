@@ -9,7 +9,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 3. Cards: course, build, path, playlist, showcase
 4. Learning: step rail, block renderer, code, checkpoint, video embed, step action bar
 5. Overlays: sheet, toast, confirm
-6. Forms: visibility picker, price editor, quiz option, field
+6. Forms: visibility picker, quiz option, field, Google button
 7. Passes: access badge, plan card, pass status, pass timer, paywall, order summary, billing
 8. Community: comment, thread row, activity row
 9. States: skeleton, empty, offline banner, save status
@@ -44,15 +44,21 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 ```
 Create `MoneyFormatter` if missing: no floats, whole naira without decimals when the amount is whole, dollars always two decimals.
 
+- **Google button** (`x-ui.google-button`): official four-colour G mark from `/brand/google-g.svg`, "Continue with Google", 48px mobile / 44px desktop, white official light button and `#131314` official dark button through `--google-*` tokens. Loading label "Connecting…", `aria-busy`, disabled/opacity state. Never recolour the mark. Use it above the email form, with the consent line directly below.
+
 - **Access badge** (on every sellable item):
 
 ```blade
-@props(['item', 'owned' => false, 'currency' => null])
-@php($price = $item->priceFor($currency ?? auth()->user()?->preferred_currency))
-@if($owned)  <span class="badge badge-doc">Owned</span>
-@elseif($item->access === 'free') <span class="badge badge-free">Free</span>
-@else <span class="badge badge-paid"><x-money :amount-minor="$price->amount_minor" :currency="$price->currency" /></span>
+@props(['item', 'user' => null])
+@php
+  $viewer = $user ?? auth()->user();
+  $isFree = ($item->access ?? null) === \App\Enums\AccessType::Free;
+  $canOpen = $viewer ? $viewer->canAccessContent($item) : $isFree;
+@endphp
+@if($isFree) <span class="badge badge-free">Free</span>
+@elseif(! $canOpen) <span class="badge badge-locked">{lock icon} Pass</span>
 @endif
+{{-- no price is ever shown --}}
 ```
 - **Label badges:** `x-badge.ai` (`badge-ai`, text "AI-generated" or "AI-assisted"), `x-badge.documented` (`badge-doc`, text "Learner-documented", icon = pencil/notebook, never a shield or check-seal), `x-badge.locked` (`badge-locked` + lock icon + "Locked"), `x-badge.preview` ("Free preview").
 - **Progress:**
@@ -105,7 +111,7 @@ All cards: `.card`, whole card is one link (`wire:navigate`), min tap height 44p
 | **Showcase card** | cover (screenshot or gradient), title, author avatar+name, date, `Learner-documented` badge, up to 3 skill chips |
 | **Explore content card** | `x-ui.content-card`: 16:9 cover, level badge top-left, access badge top-right, duration bottom-right, type/topic eyebrow, title, summary, mentor avatar+name. Use 3 per topic section. |
 | **Generated content card** | `x-ui.generated-content`: compact 80px cover, type chip, draft/published status, title, summary, generated date. Use on My learning and Generate so learner-created drafts never disappear. |
-| **Avatar with flag** | `x-ui.avatar` overlays the user's self-hosted SVG country flag at bottom-right. No country means no flag. Do not add flag logic per screen. |
+| **Avatar with flag** | `x-ui.avatar` overlays the user's self-hosted SVG country flag at bottom-right. Standard sizes are `sm` 28px, `md` 40px, `lg` 56px and `xl` 96px; explicit width/height and lazy loading. No country means no flag. Google avatars are served from our storage, never hotlinked. |
 
 `x-ui.cover` supports `fill` + `label` props for hero backgrounds: `fill` makes it an absolute full-bleed image/gradient, `label=false` hides the topic label. Hero overlays use `from-code` gradients and `text-code-fg`.
 

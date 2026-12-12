@@ -6,6 +6,7 @@ use App\Models\Profile;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 final class UpdateProfile
 {
@@ -16,6 +17,13 @@ final class UpdateProfile
     {
         return DB::transaction(function () use ($user, $data): Profile {
             $emailChanged = Str::lower($data['email']) !== $user->email;
+            $usernameChanged = Str::lower($data['username']) !== $user->username;
+
+            if ($usernameChanged && $user->username_changed_at !== null) {
+                throw ValidationException::withMessages([
+                    'username' => 'You can only change your username once.',
+                ]);
+            }
 
             $user->fill([
                 'name' => $data['name'],
@@ -23,6 +31,10 @@ final class UpdateProfile
                 'email' => Str::lower($data['email']),
                 'country' => Str::upper($data['country']),
             ]);
+
+            if ($usernameChanged) {
+                $user->username_changed_at = now();
+            }
 
             if ($emailChanged) {
                 $user->email_verified_at = null;

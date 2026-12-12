@@ -90,7 +90,7 @@ new class extends Component
                     @foreach ($this->feed as $activity)
                         @php($subject = $activity->subject)
                         <article class="card flex gap-3 p-4" wire:key="activity-{{ $activity->id }}">
-                            <x-ui.avatar :user="$activity->user" size="size-10" />
+                            <x-ui.avatar :user="$activity->user" size="md" />
 
                             <div class="min-w-0 flex-1">
                                 <p class="text-sm">

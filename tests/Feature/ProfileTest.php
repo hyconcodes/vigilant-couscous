@@ -70,6 +70,36 @@ it('rejects a username already in use', function () {
         ->assertHasErrors('username');
 });
 
+it('allows a username change only once', function () {
+    $user = User::factory()->withProfile()->create([
+        'username' => 'first_name',
+        'username_changed_at' => null,
+    ]);
+
+    $this->actingAs($user);
+
+    Livewire::test('pages::settings.index')
+        ->set('name', $user->name)
+        ->set('email', $user->email)
+        ->set('country', 'NG')
+        ->set('username', 'second_name')
+        ->call('saveProfile')
+        ->assertHasNoErrors();
+
+    expect($user->fresh()->username)->toBe('second_name')
+        ->and($user->fresh()->username_changed_at)->not->toBeNull();
+
+    Livewire::test('pages::settings.index')
+        ->set('name', $user->name)
+        ->set('email', $user->email)
+        ->set('country', 'NG')
+        ->set('username', 'third_name')
+        ->call('saveProfile')
+        ->assertHasErrors('username');
+
+    expect($user->fresh()->username)->toBe('second_name');
+});
+
 it('updates the password with the current password', function () {
     $user = User::factory()->create();
 

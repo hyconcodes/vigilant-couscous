@@ -39,8 +39,10 @@ new class extends Component
                 'token' => $this->token,
             ],
             function (User $user, string $password): void {
-                $user->forceFill(['password' => $password])
-                    ->setRememberToken(Str::random(60));
+                $user->forceFill([
+                    'password' => $password,
+                    'password_set_at' => now(),
+                ])->setRememberToken(Str::random(60));
                 $user->save();
 
                 event(new PasswordReset($user));

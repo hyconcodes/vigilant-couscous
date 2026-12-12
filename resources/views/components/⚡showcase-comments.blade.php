@@ -221,7 +221,7 @@ new class extends Component
             @foreach ($this->comments as $comment)
                 <article class="rounded-control border border-line bg-canvas p-4" wire:key="comment-{{ $comment->id }}">
                     <div class="flex flex-wrap items-center gap-2">
-                        <x-ui.avatar :user="$comment->user" size="size-8" />
+                        <x-ui.avatar :user="$comment->user" size="sm" />
                         <span class="text-sm font-semibold">{{ $comment->user->name }}</span>
                         @if ($comment->user->isMentor() || $comment->user->isSuperadmin())
                             <span class="chip">{{ $comment->user->role->label() }}</span>
@@ -252,7 +252,7 @@ new class extends Component
                             @foreach ($comment->replies as $reply)
                                 <div wire:key="reply-{{ $reply->id }}">
                                     <div class="flex flex-wrap items-center gap-2">
-                                        <x-ui.avatar :user="$reply->user" size="size-6" />
+                                        <x-ui.avatar :user="$reply->user" size="sm" />
                                         <span class="text-sm font-semibold">{{ $reply->user->name }}</span>
                                         @if ($reply->isAnswer())
                                             <x-ui.badge tone="free">Answer</x-ui.badge>

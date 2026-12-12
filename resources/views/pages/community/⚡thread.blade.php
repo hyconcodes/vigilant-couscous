@@ -94,7 +94,7 @@ new class extends Component
         <h1 class="text-[26px] font-bold leading-[1.2] tracking-[-0.01em]">{{ $thread->title }}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-3 text-sm text-muted">
             <span class="flex items-center gap-2">
-                <x-ui.avatar :user="$thread->user" size="size-7" />
+                <x-ui.avatar :user="$thread->user" size="sm" />
                 {{ $thread->user->name }}
             </span>
             <span aria-hidden="true">·</span>
@@ -120,7 +120,7 @@ new class extends Component
                 @foreach ($this->posts as $post)
                     <article class="card p-4" wire:key="post-{{ $post->id }}">
                         <div class="flex items-start gap-3">
-                            <x-ui.avatar :user="$post->user" size="size-9" />
+                            <x-ui.avatar :user="$post->user" size="md" />
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2 text-sm">
                                     <span class="font-semibold">{{ $post->user->name }}</span>

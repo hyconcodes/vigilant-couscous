@@ -1,9 +1,13 @@
 <?php
 
+use App\Actions\Auth\SendCreatePasswordLink;
 use App\Actions\Profile\UpdateProfile;
+use App\Rules\NotReservedUsername;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 
@@ -35,6 +39,18 @@ new class extends Component
     public string $new_password = '';
 
     public string $new_password_confirmation = '';
+
+    #[Computed]
+    public function googleAccount()
+    {
+        return auth()->user()->socialAccounts()->where('provider', 'google')->first();
+    }
+
+    #[Computed]
+    public function hasPassword(): bool
+    {
+        return auth()->user()->hasPassword();
+    }
 
     public function mount(): void
     {
@@ -80,6 +96,15 @@ new class extends Component
     public function saveProfile(): void
     {
         $user = auth()->user();
+
+        $this->username = Str::lower(trim($this->username));
+
+        if ($this->username !== $user->username && $user->username_changed_at !== null) {
+            $this->addError('username', 'You can only change your username once. This link is already set.');
+
+            return;
+        }
+
         $profile = $user->profile()->firstOrCreate();
 
         $this->authorize('update', $profile);
@@ -93,6 +118,7 @@ new class extends Component
                 'min:3',
                 'max:20',
                 'regex:/^[a-z0-9_]+$/',
+                new NotReservedUsername,
                 Rule::unique('users', 'username')->ignore($user->id),
             ],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')->ignore($user->id)],
@@ -129,6 +155,7 @@ new class extends Component
         if ($this->avatar) {
             $profile = $user->profile()->firstOrCreate();
             $oldPath = $profile->avatar_path;
+            $oldDisk = $profile->avatar_source === 'google' ? 'public' : 'r2';
 
             try {
                 $newPath = $this->avatar->store('avatars/'.$user->id, 'r2');
@@ -143,11 +170,14 @@ new class extends Component
                 return;
             }
 
-            $profile->forceFill(['avatar_path' => $newPath])->save();
+            $profile->forceFill([
+                'avatar_path' => $newPath,
+                'avatar_source' => 'upload',
+            ])->save();
 
             if ($oldPath) {
                 try {
-                    Storage::disk('r2')->delete($oldPath);
+                    Storage::disk($oldDisk)->delete($oldPath);
                 } catch (\Throwable) {
                     // The new avatar is already saved; a leftover old file is harmless.
                 }
@@ -168,15 +198,16 @@ new class extends Component
 
         if ($profile->avatar_path) {
             try {
-                Storage::disk('r2')->delete($profile->avatar_path);
+                $disk = $profile->avatar_source === 'google' ? 'public' : 'r2';
+                Storage::disk($disk)->delete($profile->avatar_path);
             } catch (\Throwable) {
-                $this->addError('avatar', 'Could not delete the old avatar. Check the Cloudflare R2 configuration.');
+                $this->addError('avatar', 'Could not delete the old avatar. Check the storage configuration.');
 
                 return;
             }
         }
 
-        $profile->forceFill(['avatar_path' => null])->save();
+        $profile->forceFill(['avatar_path' => null, 'avatar_source' => null])->save();
         $this->avatar = null;
         $this->dispatch('toast', type: 'success', message: 'Avatar removed.');
     }
@@ -189,10 +220,40 @@ new class extends Component
         ]);
 
         $user = auth()->user();
-        $user->forceFill(['password' => $validated['new_password']])->save();
+        $user->forceFill([
+            'password' => $validated['new_password'],
+            'password_set_at' => now(),
+        ])->save();
 
         $this->reset('current_password', 'new_password', 'new_password_confirmation');
         $this->dispatch('toast', type: 'success', message: 'Password updated.');
+    }
+
+    public function createPassword(SendCreatePasswordLink $sendLink): void
+    {
+        $sendLink->handle(auth()->user());
+
+        $this->dispatch(
+            'toast',
+            type: 'success',
+            message: 'If this account can use email sign-in, we sent a link. Check your inbox.',
+        );
+    }
+
+    public function disconnectGoogle(): void
+    {
+        $user = auth()->user();
+
+        if (! $user->hasPassword()) {
+            $this->dispatch('toast', type: 'error', message: 'Create a password first so you can still sign in.');
+
+            return;
+        }
+
+        $user->socialAccounts()->where('provider', 'google')->delete();
+        unset($this->googleAccount);
+
+        $this->dispatch('toast', type: 'success', message: 'Google disconnected.');
     }
 };
 ?>
@@ -203,11 +264,15 @@ new class extends Component
     <div class="space-y-2">
         <span class="chip">{{ auth()->user()->role->label() }}</span>
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Settings</h1>
-        <p class="text-muted">Your profile, account details and password.</p>
+        <p class="text-muted">Your profile, account details and sign-in methods.</p>
         <a href="{{ route('quiz.show') }}" wire:navigate class="inline-flex text-sm font-medium text-brand-fg hover:underline">
             Retake the onboarding quiz
         </a>
     </div>
+
+    @error('google')
+        <x-ui.alert tone="danger" class="mt-6">{{ $message }}</x-ui.alert>
+    @enderror
 
     <form wire:submit="saveProfile" class="mt-8 space-y-6">
         <section class="card p-5 md:p-6">
@@ -220,7 +285,7 @@ new class extends Component
                 @elseif ($profile?->avatarUrl())
                     <img src="{{ $profile->avatarUrl() }}" alt="{{ auth()->user()->name }}" class="size-16 rounded-full object-cover">
                 @else
-                    <x-ui.avatar :user="auth()->user()" size="size-16" />
+                    <x-ui.avatar :user="auth()->user()" size="lg" />
                 @endif
 
                 <div class="space-y-2">
@@ -251,9 +316,17 @@ new class extends Component
                     label="Username"
                     wire:model="username"
                     autocomplete="username"
-                    help="3–20 characters: lowercase letters, numbers or underscores."
+                    help="3–20 characters: lowercase letters, numbers or underscores. This is your public link: /u/username."
+                    :readonly="auth()->user()->username_changed_at !== null"
                     required
                 />
+                <p class="text-xs text-muted">
+                    @if (auth()->user()->username_changed_at)
+                        You have used your one username change. Your public link is /u/{{ auth()->user()->username }}.
+                    @else
+                        You can change your username once. Your public link will change to /u/your-new-name.
+                    @endif
+                </p>
                 <x-ui.field name="email" label="Email" type="email" wire:model="email" autocomplete="email" required />
 
                 <div class="relative" x-data="{ open: false, query: '' }">
@@ -380,18 +453,78 @@ new class extends Component
     </section>
 
     <section class="card mt-6 p-5 md:p-6">
-        <h2 class="text-lg font-bold">Password</h2>
-        <p class="mt-1 text-sm text-muted">Use at least 8 characters. You will stay logged in after changing it.</p>
+        <h2 class="text-lg font-bold">Sign-in methods</h2>
+        <p class="mt-1 text-sm text-muted">Google is the primary sign-in. A password is optional.</p>
 
-        <form wire:submit="updatePassword" class="mt-5 space-y-4">
-            <x-ui.field name="current_password" label="Current password" type="password" wire:model="current_password" autocomplete="current-password" required />
-            <x-ui.field name="new_password" label="New password" type="password" wire:model="new_password" autocomplete="new-password" required />
-            <x-ui.field name="new_password_confirmation" label="Confirm new password" type="password" wire:model="new_password_confirmation" autocomplete="new-password" required />
+        <div class="mt-5 divide-y divide-line">
+            <div class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div class="flex items-center gap-3">
+                    <img src="/brand/google-g.svg" alt="" width="20" height="20" aria-hidden="true">
+                    <div>
+                        <p class="font-semibold">Google</p>
+                        @if ($this->googleAccount)
+                            <p class="text-sm text-muted">{{ $this->googleAccount->email }}</p>
+                        @else
+                            <p class="text-sm text-muted">Not connected</p>
+                        @endif
+                    </div>
+                </div>
 
-            <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="updatePassword">
-                <span wire:loading.remove wire:target="updatePassword">Update password</span>
-                <span wire:loading wire:target="updatePassword">Updating…</span>
-            </x-ui.button>
-        </form>
+                @if ($this->googleAccount)
+                    <button
+                        type="button"
+                        wire:click="disconnectGoogle"
+                        wire:confirm="Disconnect Google from this account?"
+                        @disabled(! $this->hasPassword)
+                        class="text-sm font-medium text-danger-ink hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                    >
+                        Disconnect
+                    </button>
+                @else
+                    <x-ui.button href="{{ route('auth.google.redirect', ['intent' => 'link']) }}" variant="secondary" class="w-auto">
+                        Connect
+                    </x-ui.button>
+                @endif
+            </div>
+
+            @if ($this->googleAccount && ! $this->hasPassword)
+                <p class="py-2 text-xs text-muted">
+                    Create a password before disconnecting Google, otherwise you will have no way to sign in.
+                </p>
+            @endif
+
+            <div class="flex flex-wrap items-center justify-between gap-3 py-4">
+                <div>
+                    <p class="font-semibold">Password</p>
+                    <p class="text-sm text-muted">{{ $this->hasPassword ? 'Set' : 'Not set' }}</p>
+                </div>
+
+                @if ($this->hasPassword)
+                    <a href="#password" class="text-sm font-medium text-brand-fg hover:underline">Change password</a>
+                @else
+                    <button type="button" wire:click="createPassword" wire:loading.attr="disabled" wire:target="createPassword" class="text-sm font-medium text-brand-fg hover:underline">
+                        Create a password
+                    </button>
+                @endif
+            </div>
+        </div>
     </section>
+
+    @if ($this->hasPassword)
+        <section id="password" class="card mt-6 scroll-mt-20 p-5 md:p-6">
+            <h2 class="text-lg font-bold">Change password</h2>
+            <p class="mt-1 text-sm text-muted">Use at least 8 characters. You will stay logged in after changing it.</p>
+
+            <form wire:submit="updatePassword" class="mt-5 space-y-4">
+                <x-ui.field name="current_password" label="Current password" type="password" wire:model="current_password" autocomplete="current-password" required />
+                <x-ui.field name="new_password" label="New password" type="password" wire:model="new_password" autocomplete="new-password" required />
+                <x-ui.field name="new_password_confirmation" label="Confirm new password" type="password" wire:model="new_password_confirmation" autocomplete="new-password" required />
+
+                <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="updatePassword">
+                    <span wire:loading.remove wire:target="updatePassword">Update password</span>
+                    <span wire:loading wire:target="updatePassword">Updating…</span>
+                </x-ui.button>
+            </form>
+        </section>
+    @endif
 </div>

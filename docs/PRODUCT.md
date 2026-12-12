@@ -147,6 +147,21 @@ See section 8 for rules. Summary:
 - Superadmin can grant, revoke and refund passes with an audit note. Refunds revoke the pass; the refund policy is OPEN.
 - Copy: Day Pass ₦2,000 — “24 hours of full access. Learn anything, at any hour that suits you.” Button “Get Day Pass”. Week Pass ₦12,000 — “7 days of full access. Build the habit and finish a Build.” Badge “Best for building a habit”, button “Get Week Pass”. Footnote: “Passes don't renew automatically. Your Showcases and Portfolio stay yours, always.” Paywall: “Unlock with a pass” / “Get full access to every Path, Course and Build, at any hour you like.” Expired: “Your pass has ended. Pick up where you left off.”
 
+### 5.10 Authentication and sign-in
+- **Google is the primary sign-in.** One “Continue with Google” button serves sign-up and login. The email and password form sits below an “or” divider.
+- The consent line sits directly under the Google button: “By continuing you agree to the Terms and Privacy Policy.” Local `/terms` and `/privacy` pages exist.
+- Google uses `laravel/socialite` with scopes `openid`, `email`, `profile` only. No Google access or refresh tokens are stored, and `stateless()` is never used.
+- A new Google user gets: Google name, or an empty name that the profile-completion form must confirm (prefilled from the email local part); email verified only when Google says the email is verified; no password; an auto-generated username; terms accepted timestamp and version; and a downloaded local avatar.
+- A returning Google user logs in through `social_accounts`.
+- Account linking: a Google email is trusted only when Google marks it verified. If a local account has the same email and is verified, link and log in. If it is unverified, wipe its password, mark the email verified, link, log in, and write a security log entry. If Google does not mark the email verified, refuse and never link.
+- Usernames are public at `/u/{username}`. `GenerateUsername` lowercases the email local part, drops `+tags`, replaces dots/hyphens with underscores, keeps `a-z0-9_`, trims, truncates to 20, pads to at least 3, blocks reserved names, and appends a numeric suffix on collision with unique-index retry. A learner may change their username once in Settings, with a warning that the public link changes.
+- Required profile fields are computed, not stored as a boolean: name, username and `terms_accepted_at`. The `profile.complete` middleware redirects to `/welcome/profile`, which shows only missing fields, prefilled. Legal pages and logout are exempt. After completion, continue to the intended URL, otherwise the onboarding quiz for brand-new users.
+- **Password setup is optional.** A second `setup` password broker uses the same provider and token table, expires from `PASSWORD_SETUP_EXPIRE_MINUTES` (default 10080 minutes / 7 days), and throttles at 60 seconds. Links are single-use and die when used.
+- The automatic setup email is sent once after the account exists, nothing is missing, and both `password_set_at` and `password_setup_sent_at` are null. Settings > Sign-in methods can send a fresh link at any time. The existing Forgot password flow works for Google-only users and never reveals whether an email exists.
+- Avatar: a queued `DownloadAvatar` job accepts only HTTPS URLs on `googleusercontent.com` hosts, rejects other-host redirects and private IPs, enforces 2 MB and JPEG/PNG/WebP, resizes to 256×256 WebP, stores `avatars/{user_id}.webp` on the public disk, and sets `avatar_source = google`. Later Google logins refresh only if the source is still Google. User uploads set the source to `upload` and use R2. Google URLs are never hotlinked.
+- Settings > Sign-in methods shows Google with its connected email and Connect/Disconnect, plus Password with Not set/Create a password or Set/Change password. Disconnect is disabled, with the reason shown, when it would leave no sign-in method.
+- The redirect and callback routes are throttled. Cancel/`access_denied` and invalid OAuth state show a friendly login message. Tokens, codes and full OAuth payloads are never logged. Google secrets stay in `.env`. Admin and staff accounts are not special-cased.
+
 ---
 
 ## 6. Money
@@ -228,8 +243,9 @@ Every Step must end with at least one required `checkpoint`.
 
 ## 9. Data model (main tables; add `created_at/updated_at`, indexes and foreign keys)
 
-- `users`: name, username (unique), email, password, `role`, country (ISO alpha-2, set in Settings; drives the avatar flag and checkout currency), `banned_at`, `banned_reason`, `banned_by`. `preferred_currency` remains as a legacy column but is not user-selectable.
-- `profiles`: user_id, headline, bio, avatar_path, links (json), notification_preferences (json), mentor_bio, theme (`light|dark|system`, default `system`).
+- `users`: name, username (unique), username_changed_at, email, password nullable, password_set_at, password_setup_sent_at, `role`, country (ISO alpha-2, set in Settings; drives the avatar flag), `banned_at`, `banned_reason`, `banned_by`. `preferred_currency` remains as a legacy column but is not user-selectable.
+- `profiles`: user_id, headline, bio, avatar_path, avatar_source (`google|upload`), terms_accepted_at, terms_version, links (json), notification_preferences (json), mentor_bio, theme (`light|dark|system`, default `system`).
+- `social_accounts`: user_id, provider, provider_user_id, email; unique provider + provider_user_id and unique user_id + provider.
 - `mentor_applications`: user_id, pitch, expertise, sample_links (json), status, reviewed_by, reviewed_at, note.
 - `topics`: name, slug, parent_id.
 - `builds`: owner_id, origin (`mentor|ai_learner`), title, slug, summary, level, topic_id, cover_path, access (`free|pass`), status (`draft|pending_review|published|declined|unpublished`), visibility, ai_assisted, published_at.
@@ -259,7 +275,7 @@ Mentor usage report (superadmin, CSV export): per mentor and date range: unique 
 
 ## 10. Routes (Livewire full-page components)
 
-`/` landing · `/start` quiz · `/explore` · `/pricing` · `/paths/{slug}` · `/courses/{slug}` · `/playlists/{slug}` · `/builds/{slug}` · `/learn/{build}/{step?}` player · `/generate` · `/me` My learning · `/u/{username}` Portfolio · `/u/{username}/{showcase}` · `/community` · `/community/{space}` · `/community/{space}/{thread}` · `/notifications` · `/settings` · `/account/billing` · `/checkout/{order}` · `/studio` · `/studio/builds/{build}/edit` · `/admin/plans` · `/admin/passes` · `/admin/mentor-usage` · `/admin/revenue` · `/admin/...` (applications, content, reports, settings, users, AI usage). There is no `/studio/wallet` and no earnings or withdrawal route.
+`/` landing · `/start` quiz · `/explore` · `/pricing` · `/paths/{slug}` · `/courses/{slug}` · `/playlists/{slug}` · `/builds/{slug}` · `/learn/{build}/{step?}` player · `/generate` · `/me` My learning · `/u/{username}` Portfolio · `/u/{username}/{showcase}` · `/community` · `/community/{space}` · `/community/{space}/{thread}` · `/notifications` · `/settings` (includes Sign-in methods) · `/auth/google/redirect` · `/auth/google/callback` · `/welcome/profile` · `/account/create-password/{token}` · `/account/billing` · `/checkout/{order}` · `/terms` · `/privacy` · `/studio` · `/studio/builds/{build}/edit` · `/admin/plans` · `/admin/passes` · `/admin/mentor-usage` · `/admin/revenue` · `/admin/...` (applications, content, reports, settings, users, AI usage). There is no `/studio/wallet` and no earnings or withdrawal route.
 
 ## 11. Code conventions
 - Follow `AGENTS.md` (Laravel Boost). Check `composer.json`/`package.json` for the actual Laravel, Livewire and Tailwind versions before writing code.
@@ -275,6 +291,8 @@ Mentor usage report (superadmin, CSV export): per mentor and date range: unique 
 - Markdown: render with raw HTML stripped and unsafe links disabled. Embeds only from the allowlist, using privacy-friendly domains where available.
 - Uploads: validate type and size, randomize names, private disk with signed URLs for private files.
 - Rate-limit AI, comments, auth, push subscription and webhook endpoints.
+- Google OAuth: scopes `openid email profile` only; never store access or refresh tokens; trust the Google email only when verified; never log OAuth codes, tokens or full payloads.
+- Password setup links come only from the `setup` broker, are single-use and expire; avatars are downloaded only from allowlisted `googleusercontent.com` hosts and served from our storage.
 - Authorization on every read of Step content (free access or active pass), not only on the page.
 - Never log card, bank or crypto data, tokens or full payloads containing secrets.
 - Admin actions (approve/decline content, ban an account, unpublish, plan/price changes, grant/revoke/refund passes) write `audit_logs` and confirm in the UI.
@@ -282,7 +300,7 @@ Mentor usage report (superadmin, CSV export): per mentor and date range: unique 
 
 ## 13. Build order (milestones)
 0. **Theming foundation (before milestone 1 features):** light/dark/system semantic tokens, anti-flash head, theme switcher in Settings > Appearance and the avatar menu, persisted `profiles.theme`. **Done.**
-1. **Foundation:** auth, roles, policies, profile, mentor application + admin approval, `settings` (including platform name/logo), audit log, real landing, About and Contact pages.
+1. **Foundation:** auth, Google sign-in + optional password setup, roles, policies, profile completion, mentor application + admin approval, `settings` (including platform name/logo), audit log, real landing, About, Contact, Terms and Privacy pages.
 2. **Content core:** topics, block schema, Studio block builder, Builds/Steps, Courses, preview.
 3. **Learning loop:** Build player, progress, autosaved Checkpoints, enrollments, Q&A comments, `learning_events` heartbeats and completion events.
 4. **Discovery:** onboarding quiz, Paths, Playlists, Explore.
@@ -316,12 +334,12 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 10 | Mentor identity/tax and written agreements | OPEN (no in-app wallet or payout) |
 | 11 | Later additions to a purchased container: included or not | OPEN (default: included, same owner) |
 | 12 | Certificates / export of Showcases to PDF | OPEN (phase 2) |
-| 13 | Asset storage: all uploads and project assets (avatars, covers, logos) live on Cloudflare R2 | Decided (2026-12-04) |
+| 13 | Asset storage: all uploads and project assets (covers, logos, assistant avatar) live on Cloudflare R2; Google profile avatars are copied to the public disk at `avatars/{user_id}.webp` | Decided (2026-12-11) |
 | 14 | Platform name and logo come from admin settings; never hardcoded | Decided (2026-12-04) |
 | 15 | Milestone 1 includes real landing, About and Contact pages | Decided (2026-12-04) |
 | 16 | Bachs.io webhook signature algorithm | Provisional: **HMAC-SHA256 of the raw body**, isolated in one verifier; revisit if Bachs confirms a different algorithm (2026-12-05) |
 | 17 | Contact destination/support email | OPEN (provisional default `hello@praxcamp.app`) |
-| 18 | Username format, reserved names, email verification policy | OPEN (provisional defaults applied for milestone 1) |
+| 18 | Username format, reserved names, email verification policy | Decided: public username is lowercase `a-z0-9_`, 3–20 chars, reserved names blocked, generated from email with suffix retry, and changeable once in Settings (2026-12-11) |
 | 19 | AI provider and model choice | Decided: config-driven `AI_PROVIDER` / `AI_MODEL`; feature code never hardcodes a vendor or model (2026-12-08) |
 | 20 | Default daily AI quotas | Decided: 3 learner Build generations and 10 publisher assists per day; editable in Platform settings (2026-12-08) |
 | 21 | AI job-description planner | Decided: paste a job description and generate a private Build, Playlist or phased Path of Builds; never published automatically (2026-12-08) |
@@ -348,3 +366,6 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 42 | Week Pass price test | OPEN (recommended: test a lower Week Pass price after launch, tracked from seeded data) |
 | 43 | learning_events retention | OPEN (recommended: aggregate after 24 months, delete raw events after 36 months) |
 | 44 | Written mentor agreements | OPEN (recommended: publish a simple agreement covering content rights, review and external payment) |
+| 45 | Google sign-in | Decided: `laravel/socialite`, scopes `openid email profile` only, no stored Google tokens, session state (never `stateless()`), trust Google email only when verified, copy avatar to our storage (2026-12-11) |
+| 46 | Password setup link | Decided: optional, sent once after a complete Google account, resendable from Settings, single-use and valid 7 days from the `setup` broker. Deliberate choice instead of a permanent link (2026-12-11) |
+| 47 | Google account linking | Decided: link only when the Google email is verified; wipe an unverified local password and mark it verified; refuse unverified Google email; security-log the unverified takeover recovery (2026-12-11) |

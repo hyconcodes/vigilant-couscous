@@ -33,8 +33,10 @@ Shell on mobile: top bar 56px + content + bottom tab bar 64px (learner: Home, Ex
 - **Landing (logged out):** `.wash` hero (about 55% height, with a dark variant that fades into `canvas`): logo, headline "Learn tech from zero." (display), supporting line ("Small steps, real projects, a portfolio you can share."), primary `Get started`, text link `Log in`. SEO title `Praxcamp: Learn Tech from Zero`; meta description names web, apps, data, marketing, cybersecurity and AI, then "Build real projects, follow mentors, share your portfolio." Below: 3 topic chips rows (Web, Apps, Data, Marketing, Cybersecurity, Hardware, AI), 3 featured Course compact rows, a "How it works" rail, a **Pricing section** with `x-plan-card` Day Pass and Week Pass and a short FAQ ("Do passes renew? No."; "What stays free?"), footer links.
 - **Welcome (first run):** "Welcome to Praxcamp. Your first Build is free. When you're ready to give it your time, pick a pass and learn anything, at any hour you choose."
 - **Pricing:** two `x-plan-card`s (Day Pass ₦2,000, Week Pass ₦12,000 with the highlighted badge from settings), the no-renew footnote, FAQ, and `x-pass-status` when signed in. No currency toggle while only NGN exists.
-- **Register:** name, email, username (live availability, helper "You can't change this later"), password. One primary `Create account`. No social login row at launch.
-- **Login:** email, password, `Log in`, link `Forgot password?`.
+- **Register:** official Google button first with the consent line directly below, then an “or” divider, then name, email, username (live availability, helper "You can change this once later"), password, confirm password and the Terms consent checkbox. One primary `Create account`.
+- **Login:** official Google button first with the consent line directly below, then an “or” divider, then email, password, `Log in`, link `Forgot password?`. Cancel and invalid-state messages appear as a friendly alert above the form.
+- **Profile completion:** centered card, "Finish your profile", shows only missing fields (name, username, terms) prefilled. Google users with no name see the email local part as a surname-style prefill and must confirm it. One primary `Continue`.
+- **Create password:** centered card, email read-only, new password and confirmation with eye toggles. Expired/used state gives a friendly explanation and `Send a fresh link`.
 - **Verify email / reset:** simple centered title + sentence + one CTA. Resend with countdown.
 
 ## 2. Onboarding quiz and recommended Path
@@ -44,7 +46,7 @@ Result screen: celebratory wash, "Your starting Path" card (Path card, large) wi
 
 ## 3. Home
 Order: header (logo, bell, avatar, `x-pass-status` chip) → greeting line ("Hey, Tobi") → **Continue** card (current Build cover, title, Step X of Y, progress bar, primary `Continue`) → **Your Path** progress card (mini rail with phases) → "Generate from a job description" card (indigo tint, one line, `Try it`) → horizontal row "Recommended for you" (Course cards, snap scroll) → "Recently published" compact rows → Community strip (2 hot threads). Expired pass shows "Your pass has ended. Pick up where you left off."
-States: new user without enrollment shows the quiz result or a `Take the 1-minute quiz` card instead of Continue; skeletons for each section.
+States: new user without enrollment shows the quiz result or a `Take the 1-minute quiz` card instead of Continue; skeletons for each section. After the optional password email is sent, show a dismissible banner: "We emailed you a link to create a password. It's optional."
 
 ## 4. Explore
 Content first: page title, compact search, topic chips and level chips are visible immediately, then the featured hero (published Zero Path, else newest free Build) and topic sections with 3 cards each. Advanced filters (Type, Duration, Mentor, Sort) live in a **Filters sheet**; they never block the initial content. `View all` on a section switches to a filtered Results grid. Search or any active filter shows Results instead of the hero/sections. Empty: "No results" + `Clear filters`; no published content: "Nothing is published yet". Cards use `x-ui.content-card`.
@@ -91,7 +93,7 @@ Checkout from `x-plan-card`: selected pass, NGN total via `x-money`, coral `Pay`
 
 ## 15. Notifications and settings
 - **Notifications:** list with icon, one-line generic text, time-ago, unread dot; tap goes to the item. Empty state.
-- **Settings** (grouped cards): **Appearance** (`x-theme-switcher`: Light / Dark / System, System default), Profile, Notifications (push on/off + per-event toggles), Billing (current pass, queued pass, receipts), Become a mentor (applies, shows status), Privacy (Showcase defaults are not offered: visibility is chosen per Showcase), Log out. The avatar menu includes the same quick Light / Dark / System row. Signed-in choices sync to the account; guests persist locally.
+- **Settings** (grouped cards): **Appearance** (`x-theme-switcher`: Light / Dark / System, System default), Profile (username can change once; warn that `/u/username` changes), Sign-in methods (Google row with connected email and Connect/Disconnect; Password row with Not set + Create a password or Set + Change password; Disconnect disabled with the reason shown), Notifications (push on/off + per-event toggles), Billing (current pass, queued pass, receipts), Become a mentor (applies, shows status), Privacy (Showcase defaults are not offered: visibility is chosen per Showcase), Log out. The avatar menu includes the same quick Light / Dark / System row. Signed-in choices sync to the account; guests persist locally.
 - **Mentor application sheet:** pitch, expertise, sample links, `Submit`; status chip afterwards (Pending, Approved, Not approved with note).
 
 ## 16. Studio: dashboard and content list

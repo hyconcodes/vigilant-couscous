@@ -6,8 +6,12 @@ Before planning or editing, check every row for a glob matching the file's path 
 | --- | --- |
 | app/Ai/** | .ai/rules/ai.md |
 | app/** | .ai/rules/app.md |
+| app/Actions/Auth/** | .ai/rules/auth.md |
+| app/Http/Controllers/GoogleAuthController.php | .ai/rules/controllers.md |
 | resources/css/** | .ai/rules/css.md |
+| app/Jobs/DownloadAvatar.php | .ai/rules/jobs.md |
 | resources/views/layouts/** | .ai/rules/layouts.md |
+| app/Notifications/CreatePasswordNotification.php | .ai/rules/notifications.md |
 | app/Actions/Payments/** | .ai/rules/payments.md |
 | resources/** | .ai/rules/resources.md |
 | app/Services/Payments/** | .ai/rules/services-payments.md |

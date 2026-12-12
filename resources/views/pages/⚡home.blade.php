@@ -35,6 +35,22 @@ new class extends Component
     {
         return Plan::query()->active()->orderBy('sort_order')->get();
     }
+
+    #[Computed]
+    public function passwordSetupBanner(): ?string
+    {
+        $user = auth()->user();
+
+        if (! $user || $user->hasPassword() || ! $user->password_setup_sent_at) {
+            return null;
+        }
+
+        if ($user->password_setup_sent_at->lt(now()->subDays(7))) {
+            return null;
+        }
+
+        return 'password-setup-banner-'.$user->id.'-'.$user->password_setup_sent_at->timestamp;
+    }
 };
 ?>
 
@@ -102,6 +118,30 @@ new class extends Component
             </div>
         </div>
     </section>
+
+    @if ($this->passwordSetupBanner)
+        <section class="mx-auto max-w-[1200px] px-4 pt-6 md:px-6">
+            <div
+                class="card flex flex-wrap items-center justify-between gap-3 border border-brand-100 p-4"
+                x-data="{ dismissed: localStorage.getItem(@js($this->passwordSetupBanner)) === '1' }"
+                x-show="! dismissed"
+            >
+                <p class="text-sm text-muted">
+                    We emailed you a link to create a password. It's optional.
+                </p>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('settings') }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">Open Settings</a>
+                    <button
+                        type="button"
+                        class="text-sm font-medium text-muted hover:text-fg"
+                        @click="dismissed = true; localStorage.setItem(@js($this->passwordSetupBanner), '1')"
+                    >
+                        Dismiss
+                    </button>
+                </div>
+            </div>
+        </section>
+    @endif
 
     <section id="how" class="mx-auto max-w-[1200px] px-4 py-14 md:px-6 md:py-20">
         <div class="max-w-2xl space-y-3">

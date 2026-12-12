@@ -20,10 +20,14 @@ final class RegisterUser
                 'username' => Str::lower($data['username']),
                 'email' => Str::lower($data['email']),
                 'password' => $data['password'],
+                'password_set_at' => now(),
                 'role' => Role::Learner,
             ]);
 
-            $user->profile()->create();
+            $user->profile()->create([
+                'terms_accepted_at' => now(),
+                'terms_version' => config('legal.terms_version'),
+            ]);
 
             return $user;
         });

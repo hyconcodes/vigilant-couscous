@@ -51,7 +51,7 @@ new class extends Component
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
     <div class="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
-            <x-ui.avatar :user="$user" size="size-20" />
+            <x-ui.avatar :user="$user" size="xl" />
 
             <div class="space-y-1">
                 <span class="chip">Portfolio</span>
