@@ -14,6 +14,7 @@ enum SettingKey: string
     case AppleTouchIconPath = 'apple_touch_icon_path';
     case MaskableIconPath = 'maskable_icon_path';
     case ContactEmail = 'contact_email';
+    case GoogleLoginEnabled = 'google_login_enabled';
     case FreePreviewsPerBuild = 'free_previews_per_build';
     case DayPassReminderHours = 'day_pass_reminder_hours';
     case WeekPassReminderHours = 'week_pass_reminder_hours';
@@ -35,6 +36,7 @@ enum SettingKey: string
             self::AppleTouchIconPath => 'Apple touch icon',
             self::MaskableIconPath => 'Maskable icon (512)',
             self::ContactEmail => 'Contact email',
+            self::GoogleLoginEnabled => 'Allow Google sign-in',
             self::FreePreviewsPerBuild => 'Free-preview Steps per Build',
             self::DayPassReminderHours => 'Day Pass reminder (hours before end)',
             self::WeekPassReminderHours => 'Week Pass reminder (hours before end)',
@@ -58,6 +60,7 @@ enum SettingKey: string
             self::AppleTouchIconPath => null,
             self::MaskableIconPath => null,
             self::ContactEmail => 'hello@praxcamp.app',
+            self::GoogleLoginEnabled => false,
             self::FreePreviewsPerBuild => 2,
             self::DayPassReminderHours => 2,
             self::WeekPassReminderHours => 24,

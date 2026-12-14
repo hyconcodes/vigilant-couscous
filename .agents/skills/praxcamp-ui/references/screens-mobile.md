@@ -135,7 +135,7 @@ Current pass card with time left in `tabular-nums`, queued pass card, receipts l
 
 ## 20. Superadmin
 
-Desktop-first (see desktop file). On phones show a simple list-and-detail version of the queues: Mentor applications, Content, Reports, Passes. Each detail has `Approve`/`Reject` (confirm sheet, "This is logged"), and passes support grant/revoke/refund. Plans, Revenue and Mentor usage are read/edit screens; Settings and user management say "Best on a larger screen" and remain usable.
+Desktop-first (see desktop file). On phones show a simple list-and-detail version of the queues: Mentor applications, Content, Reports, Passes. Each detail has `Approve`/`Reject` (confirm sheet, "This is logged"), and passes support grant/revoke/refund. Plans, Revenue and Mentor usage are read/edit screens; Settings (including the Google sign-in toggle) and user management say "Best on a larger screen" and remain usable.
 
 ## 21. States and PWA shell
 

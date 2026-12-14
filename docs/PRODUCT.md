@@ -161,6 +161,7 @@ See section 8 for rules. Summary:
 - Avatar: a queued `DownloadAvatar` job accepts only HTTPS URLs on `googleusercontent.com` hosts, rejects other-host redirects and private IPs, enforces 2 MB and JPEG/PNG/WebP, resizes to 256×256 WebP, stores `avatars/{user_id}.webp` on the public disk, and sets `avatar_source = google`. Later Google logins refresh only if the source is still Google. User uploads set the source to `upload` and use R2. Google URLs are never hotlinked.
 - Settings > Sign-in methods shows Google with its connected email and Connect/Disconnect, plus Password with Not set/Create a password or Set/Change password. Disconnect is disabled, with the reason shown, when it would leave no sign-in method.
 - The redirect and callback routes are throttled. Cancel/`access_denied` and invalid OAuth state show a friendly login message. Tokens, codes and full OAuth payloads are never logged. Google secrets stay in `.env`. Admin and staff accounts are not special-cased.
+- The superadmin can turn Google sign-in on or off in Admin > Settings. When it is off, the Google buttons stay visible but show a toast telling the learner to use the normal registration or login. Keys are still required before the toggle can work.
 
 ---
 
@@ -267,7 +268,7 @@ Every Step must end with at least one required `checkpoint`.
 - `ai_generations`: user_id, kind, input (json), output (json), status, model, tokens_in, tokens_out, error.
 - `quiz_attempts`: user_id, answers (json), recommended_path_id.
 - Community: `follows`, `activities`, `comments` (commentable, parent_id, is_question, is_answer, status), `spaces`, `threads`, `thread_posts`, `reports`.
-- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, assistant_name, assistant_avatar_path, free_previews_per_build, Day/Week Pass reminder lead times, highlighted plan, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
+- Platform: `settings` (key/value: platform_name, platform_logo_path, contact_email, google_login_enabled, assistant_name, assistant_avatar_path, free_previews_per_build, Day/Week Pass reminder lead times, highlighted plan, ai quotas), `audit_logs` (admin actions), web-push subscriptions table from the package.
 
 Learning events rules: heartbeat every 30 seconds ONLY while the Step page is visible and the user was active in the last 2 minutes; never store content, only ids and seconds; retention period is OPEN.
 
@@ -369,3 +370,4 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 45 | Google sign-in | Decided: `laravel/socialite`, scopes `openid email profile` only, no stored Google tokens, session state (never `stateless()`), trust Google email only when verified, copy avatar to our storage (2026-12-11) |
 | 46 | Password setup link | Decided: optional, sent once after a complete Google account, resendable from Settings, single-use and valid 7 days from the `setup` broker. Deliberate choice instead of a permanent link (2026-12-11) |
 | 47 | Google account linking | Decided: link only when the Google email is verified; wipe an unverified local password and mark it verified; refuse unverified Google email; security-log the unverified takeover recovery (2026-12-11) |
+| 48 | Google sign-in availability | Decided: superadmin toggle in Admin > Settings; off by default; when off buttons stay visible and show a toast to use email registration/login (2026-12-14) |

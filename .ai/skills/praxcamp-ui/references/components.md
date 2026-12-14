@@ -43,7 +43,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 ```
 Create `MoneyFormatter` if missing: no floats, whole naira without decimals when the amount is whole, dollars always two decimals.
 
-- **Google button** (`x-ui.google-button`): official four-colour G mark from `/brand/google-g.svg`, "Continue with Google", 48px mobile / 44px desktop, white official light button and `#131314` official dark button through `--google-*` tokens. Loading label "Connecting…", `aria-busy`, disabled/opacity state. Never recolour the mark. Use it above the email form, with the consent line directly below.
+- **Google button** (`x-ui.google-button`): official four-colour G mark from `/brand/google-g.svg`, "Continue with Google", 48px mobile / 44px desktop, white official light button and `#131314` official dark button through `--google-*` tokens. Loading label "Connecting…", `aria-busy`, disabled/opacity state. Never recolour the mark. Use it above the email form, with the consent line directly below. When `google_login_enabled` is off, render a button that dispatches the toast "Google sign-in is coming soon. Please use the normal registration or login."
 
 - **Access badge** (on every sellable item):
 

@@ -114,7 +114,7 @@ Publish sheet: readiness checklist (title, summary, level, topic, at least 1 Ste
 Current pass card with time left in `tabular-nums`, queued pass card, receipts list, and a renew action. **No wallet, ledger or withdrawal screen.**
 
 ## 20. Superadmin
-Desktop-first (see desktop file). On phones show a simple list-and-detail version of the queues: Mentor applications, Content, Reports, Passes. Each detail has `Approve`/`Reject` (confirm sheet, "This is logged"), and passes support grant/revoke/refund. Plans, Revenue and Mentor usage are read/edit screens; Settings and user management say "Best on a larger screen" and remain usable.
+Desktop-first (see desktop file). On phones show a simple list-and-detail version of the queues: Mentor applications, Content, Reports, Passes. Each detail has `Approve`/`Reject` (confirm sheet, "This is logged"), and passes support grant/revoke/refund. Plans, Revenue and Mentor usage are read/edit screens; Settings (including the Google sign-in toggle) and user management say "Best on a larger screen" and remain usable.
 
 ## 21. States and PWA shell
 - **Loading:** skeletons shaped like content; control-level `wire:loading`. **Empty:** `x-empty` with one action. **Error:** inline for forms; failed loads show a card "Couldn't load. Try again" with retry; payments name the reason. **Offline:** amber banner; cached shell opens; network actions are disabled with a label; pass-gated Step content is never cached, so an offline Step shows only what is already on screen.

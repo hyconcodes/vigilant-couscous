@@ -76,6 +76,11 @@ final class PlatformSettings
         return is_string($email) && filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
     }
 
+    public function googleLoginEnabled(): bool
+    {
+        return (bool) Setting::get(SettingKey::GoogleLoginEnabled, false);
+    }
+
     public function assistantName(): string
     {
         $name = trim((string) Setting::get(SettingKey::AssistantName));

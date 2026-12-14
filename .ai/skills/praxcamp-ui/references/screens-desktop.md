@@ -90,7 +90,7 @@ Current pass card with time left in `tabular-nums`, queued pass card, receipts t
 - **Passes:** grant, revoke or refund a pass with confirm and audit note; show queued passes.
 - **Revenue:** read-only totals by plan and period.
 - **Mentor usage:** table by mentor/date range with unique learners, active minutes, Steps completed, Builds completed, Q&A answers; `Export CSV`.
-- **Settings:** free-preview cap, reminder lead times, highlighted plan, AI quotas; each change shows the old and new value and says "This is logged."
+- **Settings:** Google sign-in on/off, free-preview cap, reminder lead times, highlighted plan, AI quotas; each change shows the old and new value and says "This is logged."
 - **Users and AI usage:** filterable tables; AI usage shows counts, failures, and token totals.
 Destructive or access-affecting actions always confirm in a modal and write the audit log.
 

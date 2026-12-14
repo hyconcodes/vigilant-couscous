@@ -19,6 +19,8 @@ new class extends Component
 
     public string $contactEmail = '';
 
+    public bool $googleLoginEnabled = false;
+
     public string $assistantName = 'Beth';
 
     public $assistantAvatar = null;
@@ -54,6 +56,7 @@ new class extends Component
             'platformName' => ['required', 'string', 'max:60'],
             'platformTagline' => ['required', 'string', 'max:120'],
             'contactEmail' => ['nullable', 'email', 'max:255'],
+            'googleLoginEnabled' => ['boolean'],
             'assistantName' => ['required', 'string', 'max:40'],
             'assistantAvatar' => ['nullable', 'image', 'max:4096'],
             'freePreviewsPerBuild' => ['nullable', 'integer', 'min:0', 'max:20'],
@@ -70,6 +73,7 @@ new class extends Component
             SettingKey::PlatformName->value => $this->platformName,
             SettingKey::PlatformTagline->value => $this->platformTagline,
             SettingKey::ContactEmail->value => $this->contactEmail !== '' ? $this->contactEmail : null,
+            SettingKey::GoogleLoginEnabled->value => $this->googleLoginEnabled,
             SettingKey::AssistantName->value => $this->assistantName,
             SettingKey::FreePreviewsPerBuild->value => $this->intOrNull($this->freePreviewsPerBuild),
             SettingKey::DayPassReminderHours->value => $this->intOrNull($this->dayPassReminderHours),
@@ -314,6 +318,7 @@ new class extends Component
         $this->platformName = (string) Setting::get(SettingKey::PlatformName);
         $this->platformTagline = (string) Setting::get(SettingKey::PlatformTagline);
         $this->contactEmail = (string) (Setting::get(SettingKey::ContactEmail) ?? '');
+        $this->googleLoginEnabled = app(PlatformSettings::class)->googleLoginEnabled();
         $this->assistantName = app(PlatformSettings::class)->assistantName();
         $this->freePreviewsPerBuild = $this->stringValue(Setting::get(SettingKey::FreePreviewsPerBuild) ?? SettingKey::FreePreviewsPerBuild->default());
         $this->dayPassReminderHours = $this->stringValue(Setting::get(SettingKey::DayPassReminderHours) ?? SettingKey::DayPassReminderHours->default());
@@ -449,6 +454,25 @@ new class extends Component
                     help="Where the Contact form sends messages."
                 />
             </div>
+        </section>
+
+        <section class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Sign-in</h2>
+            <p class="mt-1 text-sm text-muted">Control whether learners can use Google sign-in.</p>
+
+            <label class="mt-5 flex items-start gap-3 text-sm">
+                <input type="checkbox" wire:model="googleLoginEnabled" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
+                <span>
+                    <span class="block font-semibold text-fg">Allow Google sign-in</span>
+                    <span class="mt-0.5 block text-muted">
+                        Requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET. When off, the Google button stays visible and shows a friendly message to use email registration or login.
+                    </span>
+                </span>
+            </label>
+
+            @error('googleLoginEnabled')
+                <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p>
+            @enderror
         </section>
 
         <section class="card p-5 md:p-6">
