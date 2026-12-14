@@ -10,7 +10,7 @@ function apply(mode, animate = false) {
   el.style.colorScheme = dark ? 'dark' : 'light';
   let meta = document.querySelector('meta[name="theme-color"]');
   if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
-  meta.content = dark ? '#0E1020' : '#FFFFFF';
+  meta.content = dark ? '#11100F' : '#FFFFFF';
 }
 document.addEventListener('alpine:init', () => {
   window.Alpine.store('theme', {

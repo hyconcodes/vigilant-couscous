@@ -4,9 +4,9 @@
     $tone = $data['tone'] ?? 'note';
 
     [$classes, $label] = match ($tone) {
-        'tip' => ['bg-mint-soft text-mint-ink', 'Tip'],
+        'tip' => ['bg-success-soft text-success-ink', 'Tip'],
         'warning' => ['bg-amber-soft text-amber-ink', 'Warning'],
-        default => ['bg-cyan-soft text-cyan-ink', 'Note'],
+        default => ['bg-chip text-fg-soft', 'Note'],
     };
 @endphp
 

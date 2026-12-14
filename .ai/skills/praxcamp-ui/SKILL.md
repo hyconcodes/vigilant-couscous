@@ -5,7 +5,7 @@ description: UI and design system for Praxcamp, a Laravel + Livewire + Tailwind 
 
 # Praxcamp UI
 
-Design system for a calm, structured learning workbench: **two themes from one semantic token set**, **indigo** as the working colour, **mint** for progress and free, **coral** only where money moves, and a code panel that stays dark in both themes. Mobile-first PWA that scales up to a real desktop layout.
+Design system for a calm, structured learning workbench: **two themes from one semantic token set**, **red** as the single working colour, **green** for progress and free, **ink** for money actions, and a code panel that stays dark in both themes. Mobile-first PWA that scales up to a real desktop layout.
 
 Stack facts: Laravel monolith, **Livewire + Tailwind + Alpine**, no SPA. Check `package.json` for the Tailwind major version before writing config (v4 uses `@theme`/`@theme inline` in CSS; v3 uses `tailwind.config.js` + `darkMode: 'class'`) and `composer.json` for the Livewire version. Product rules live in `docs/PRODUCT.md`; this skill only covers how things look and behave.
 
@@ -29,19 +29,20 @@ References (read only what you need):
 
 ## Design DNA
 
-**Quiet canvas, one working colour, progress you can see, coral means money moves, two themes from one system.**
+**Warm stone neutrals, one red working colour, green for progress, ink for money actions, two themes from one system.**
 
-- **Canvas:** `canvas` (#FFFFFF light / #171A2E dark) for cards, inputs and sheets; `surface` (#F7F8FC / #0E1020) for the app background; `raised` (#FFFFFF / #22263F) for menus, modals and popovers. The code panel is dark (`code` / `code-fg`) in both themes.
+- **Canvas:** `canvas` (#FFFFFF light / #1B1A18 dark) for cards, inputs and sheets; `surface` (#F7F6F3 / #11100F) for the app background; `raised` (#FFFFFF / #272522) for menus, modals and popovers. The code panel is dark (`code` / `code-fg`) in both themes.
 - **Colour roles:**
   - `brand-600` is a **fill**: primary buttons and `chip-on`, with white text. Never use it as text.
+  - `brand-700` is the primary hover fill. `brand-500` is for the logo, large shapes, icons and decoration only, never body text.
   - `brand-fg` is **text/icon**: links, active nav, focus rings.
-  - `mint`: progress, completed steps, Free badges. Never a button background.
-  - `spark` coral: **only** Get Day Pass, Get Week Pass and Pay. If coral appears, money is moving. `text-ink` on coral, never white.
-  - The `-soft` / `-ink` pairs (`mint`, `cyan`, `amber`, `danger`, `spark`) flip with the theme; use them for tints and text on tints.
-  - `danger-ink` is error text; `danger` is a destructive fill with white text; `danger-bright` is dots/icons/borders only.
+  - `success`: progress, completed steps, Free badges. Never a button background.
+  - `ink`: money actions only. `.btn-commit` is the inverted ink button (`bg-fg text-canvas`) for Get Day Pass, Get Week Pass and Pay. No coloured glow.
+  - The `-soft` / `-ink` pairs (`success`, `info`, `amber`, `danger`) flip with the theme; use them for tints and text on tints. Info is neutral: `bg-chip text-fg-soft`.
+  - `danger-ink` is error text; `danger` is a destructive fill with white text; `danger-bright` is dots/icons/borders only. Errors always pair an icon with the text, never brand red.
 - **Shapes:** controls 12px (`rounded-control`), cards 16px (`rounded-card`), sheets 24px (`rounded-sheet`), avatars circular, chips pill. Code blocks 12px.
 - **Depth:** cards use `shadow-soft`; floating surfaces use `shadow-lift`. Inputs use `border-edge`; `line` is only for decorative dividers, table rules and code-panel rings.
-- **The step rail:** a thin vertical rail with dots (done = mint filled with check, current = indigo ring, upcoming = hollow) is Praxcamp's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
+- **The step rail:** a thin vertical rail with dots (done = green filled with check, current = red `brand-fg` ring with `brand-50` fill, upcoming = hollow) is Praxcamp's signature. Use it for Steps, Path phases and Showcase timelines. Use numbers only where the content really is a sequence.
 - **Type:** Bricolage Grotesque for UI and headings (self-hosted, weights 400/500/600 for UI text, 700-800 for display and titles; never 200-300 for text), JetBrains Mono for code only. Headlines 28-32px on mobile landing/onboarding, 22-24px for screen titles, body 15-16px. Never below 12px. Use `tabular-nums` for every plan price, pass countdown, counter and "Step 3 of 8" style number. Use inline SVG icons, not arrow or check characters.
 - **Imagery:** covers are 16:9 with `rounded-card`; every cover has a gradient fallback tied to the topic. No grey boxes. User-uploaded images and cover gradients are not themed.
 - **One primary action:** a single full-width button on mobile (48px), auto-width on desktop (44px). Secondary actions are `btn-secondary` or text links.
@@ -50,8 +51,8 @@ References (read only what you need):
 ## Project rules (these override generic style advice)
 
 1. **Vocabulary.** UI copy uses only: Path, Course, Build, Step, Playlist, Showcase, Portfolio, Checkpoint, Studio, Mentor, and Zero Path (the starter Path for absolute beginners). Never "Learnlist", "Proof", "Secret Mission", camp metaphors, or any competitor name.
-2. **Access is always clear.** `x-access-badge` shows `Free` (mint) for free items, a `Pass` badge with a lock icon for pass-only items the user cannot open, and nothing when the user has an active pass. NO item shows a price.
-3. **Coral means money moves.** Coral is only for **Get Day Pass**, **Get Week Pass** and **Pay**. No withdrawal action exists. Everything else is indigo.
+2. **Access is always clear.** `x-access-badge` shows `Free` (`success-soft`) for free items, a `Pass` badge with a lock icon for pass-only items the user cannot open, and nothing when the user has an active pass. NO item shows a price.
+3. **Money actions use inverted ink.** `.btn-commit` (`bg-fg text-canvas`, hover opacity 90%) is only for **Get Day Pass**, **Get Week Pass** and **Pay**. No withdrawal action exists. Everything else uses brand red.
 4. **Plan prices render only through `<x-money>`.** Amounts are integer kobo. Prices live in the plans tables, never hardcoded in markup. Hide currency UI while only NGN exists.
 5. **Honest proof labels.** Every Showcase shows **Learner-documented**. AI-written text also shows **AI-assisted write-up**. Never use "Verified", "Certified" or a green shield for self-reported work.
 6. **AI content is labelled.** `AI-generated` on learner-generated Builds, `AI-assisted` on publisher drafts until a human has edited and published. AI never has a publish button of its own.
@@ -65,9 +66,19 @@ References (read only what you need):
 14. **Avatars come from our own storage.** Never hotlink Google or another provider URL. Google avatars are downloaded and served from our storage; the fallback is the gradient-initials avatar.
 13. **Autosave feedback.** Anywhere answers are autosaved (checkpoints, builder) show a quiet "Saved" / "Saving…" / "Offline, will retry" status.
 14. **Timestamps** use one component (`<x-time-ago>`): `now`, `5m`, `3h`, `2d`, `Nov 26`, `Nov 26, 2025`.
-15. **All colour through semantic tokens.** Components never pick a theme: no raw `bg-white`, `bg-black`, `text-black`, `gray-*`/`slate-*`, hex or `rgb()` in views, CSS or inline SVG. `text-white` only on `brand-600`, `danger` and inverted `fg` fills; `text-ink` only on coral and mint fills; generic text is `text-fg`; error text is `danger-ink`.
+15. **All colour through semantic tokens.** Components never pick a theme: no raw `bg-white`, `bg-black`, `text-black`, `gray-*`/`slate-*`, hex or `rgb()` in views, CSS or inline SVG. `text-white` only on `brand-600`, `brand-700` and `danger` fills; `text-ink` only on amber and success fills; `text-canvas` on an inverted `fg` fill; generic text is `text-fg`; error text is `danger-ink`. Never use brand red for errors, and never use `brand-500` as text.
 16. **Every layout includes the theme head first.** `@include('partials.theme-head')` is the first thing inside `<head>` on every layout, before styles or content.
 17. **The theme switcher lives in Settings > Appearance and the avatar menu.** Modes Light / Dark / System, default System, current mode visible, 44px options. Guests persist locally; signed-in users persist `profiles.theme`.
+
+### Colour rules (brand red)
+
+1. Brand red is for primary actions, active states, focus and the logo.
+2. The money signal is the inverted ink button (`btn-commit`, `bg-fg text-canvas`) used only for Get Day Pass, Get Week Pass and Pay.
+3. Errors always show an icon plus text and use danger tokens. Never brand red, so error and brand never get confused.
+4. `brand-500` is never body text and never text on white (3.83:1). Text red is `brand-fg`.
+5. White text only on `brand-600`/`brand-700` and danger fills. `text-ink` only on amber and success fills.
+6. No cool blue or violet hues anywhere in brand surfaces, covers, charts or illustrations.
+7. Logo: the mark is `brand-500` on light and dark canvases; app icons are a white mark on a `brand-600` square.
 
 ## Theming (light and dark)
 
@@ -75,7 +86,7 @@ References (read only what you need):
 - The source of truth is `:root` / `.dark` CSS variables mapped through `@theme inline`; components consume tokens and should not use `dark:` overrides. `dark:` is only for the rare case a token cannot express.
 - Include `resources/views/partials/theme-head.blade.php` first in `<head>` to avoid a flash; it reads the server preference, then `localStorage`, then the OS.
 - `resources/js/theme.js` registers the Alpine store: `$store.theme.set(mode)` updates the DOM instantly and persists. Signed-in persistence goes through the `UpdateThemePreference` action from a Livewire method; the server value wins on load.
-- `<meta name="theme-color">` follows the active theme (`#0E1020` dark, `#FFFFFF` light); the PWA manifest `theme_color` stays `#FFFFFF`.
+- `<meta name="theme-color">` follows the active theme (`#11100F` dark, `#FFFFFF` light); the PWA manifest `theme_color` stays `#FFFFFF` and `background_color` is `#F7F6F3`.
 - `html.theme-transition` animates background-color, color, border-color and box-shadow for 200ms, only when reduced motion is not requested.
 - Every screen, illustration, chart, empty-state art, logo and code panel must work in both themes. Code panels stay dark in both and must pass 4.5:1 on `code`.
 - User-uploaded images and topic cover gradients are not themed.
@@ -122,7 +133,7 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 ## Accessibility (non-negotiable)
 
 - Tap targets at least 44x44px (extend hit area with padding where the visual is smaller).
-- Text contrast at least 4.5:1 in both themes. Use `text-muted` for secondary text; `text-subtle` is icons/decoration only. White text is allowed only on `brand-600` and `danger`; use `text-ink` on coral and mint backgrounds. Input/control borders use `border-edge` (about 3:1).
+- Text contrast at least 4.5:1 in both themes. Use `text-muted` for secondary text; `text-subtle` is icons/decoration only. White text is allowed only on `brand-600`, `brand-700` and `danger` fills; use `text-ink` on amber and success backgrounds and `text-canvas` on the inverted ink money button. Input/control borders use `border-edge` (about 3:1). Errors always show an icon plus text in danger tokens, never brand red.
 - State is never colour alone: done = check icon, locked = lock icon, current = ring + "Current" for screen readers, errors = icon + text.
 - Sheets/modals trap focus, close on Escape and backdrop tap, and return focus. Toasts use `aria-live="polite"`.
 - Visible focus ring on everything focusable (`:focus-visible`, 2px `brand-fg`). Desktop must be fully keyboard-usable (player: arrow keys for prev/next step).
@@ -131,7 +142,7 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 
 ## Anti-patterns
 
-- Coral on anything that is not a money action; more than one primary button on a screen.
+- Brand red on anything that is not a primary action, active state, focus or logo; brand red for errors; `brand-500` as text; more than one primary button on a screen.
 - Green shields, "Verified" or certificate styling on self-reported work.
 - A phone layout stretched to desktop width, or a desktop table crammed onto a phone (use stacked cards on mobile).
 - Showing a price on a Build, Course, Playlist or Path. Prices belong only to pass plans.
@@ -142,7 +153,7 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 ## Pre-delivery checklist
 
 - [ ] Only tokens and existing components used; vocabulary rules respected.
-- [ ] One primary action per screen; coral only for Get Day Pass, Get Week Pass or Pay.
+- [ ] One primary action per screen; money actions use the inverted ink `btn-commit` only for Get Day Pass, Get Week Pass or Pay.
 - [ ] Access badge shows Free / Pass / nothing; no item shows a price.
 - [ ] Plan prices only via `x-money`; no hardcoded amounts.
 - [ ] Pass status, queue, expiry, paywall and billing states handled.
@@ -150,7 +161,7 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 - [ ] Password setup is optional; create-password success, expired and used states exist.
 - [ ] Mobile (360/390/430) and desktop (1024/1280) layouts both verified; tablet checked.
 - [ ] **Light and dark** verified at 390 and 1280; `system` follows the device; theme persists across reload and `wire:navigate`.
-- [ ] No raw colours or old tokens; contrast checked in both themes.
+- [ ] No raw colours or old tokens; contrast checked in both themes. Error UI uses danger plus an icon and never brand red.
 - [ ] Loading skeleton, empty, error, offline states exist.
 - [ ] Free, free-preview, locked, active pass, queued pass, expired and awaiting-payment states handled where relevant.
 - [ ] Showcases labelled learner-documented; AI content labelled; visibility has no default.

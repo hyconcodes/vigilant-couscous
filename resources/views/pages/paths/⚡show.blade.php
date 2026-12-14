@@ -130,8 +130,8 @@ new class extends Component
                         @php($content = $item->itemable)
                         @php($url = ContentLink::url($content))
                         @php($completed = in_array($item->id, $progress['completed_ids'], true))
-                        <div @class(['flex flex-col gap-2 rounded-control border p-3 sm:flex-row sm:items-center', 'border-mint-soft bg-mint-soft/40' => $completed, 'border-line bg-canvas' => ! $completed]) wire:key="path-item-{{ $item->id }}">
-                            <span @class(['grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold', 'bg-mint text-ink' => $completed, 'bg-chip text-muted' => ! $completed]) aria-hidden="true">
+                        <div @class(['flex flex-col gap-2 rounded-control border p-3 sm:flex-row sm:items-center', 'border-success-soft bg-success-soft/40' => $completed, 'border-line bg-canvas' => ! $completed]) wire:key="path-item-{{ $item->id }}">
+                            <span @class(['grid size-6 shrink-0 place-items-center rounded-full text-xs font-bold', 'bg-success text-ink' => $completed, 'bg-chip text-muted' => ! $completed]) aria-hidden="true">
                                 {{ $completed ? '✓' : $loop->iteration }}
                             </span>
 

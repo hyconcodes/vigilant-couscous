@@ -112,7 +112,7 @@ new class extends Component
                     </li>
                 </ol>
 
-                <div class="mt-5 rounded-control bg-mint-soft px-3 py-2 text-sm font-medium text-mint-ink">
+                <div class="mt-5 rounded-control bg-success-soft px-3 py-2 text-sm font-medium text-success-ink">
                     Checkpoint: paste the link to your page
                 </div>
             </div>
@@ -214,8 +214,8 @@ new class extends Component
                                 <p class="font-bold">{{ $assistantName }}</p>
                                 <p class="text-xs text-muted">Learning companion</p>
                             </div>
-                            <span class="ml-auto inline-flex items-center gap-1 text-xs font-medium text-mint-ink">
-                                <span class="size-1.5 rounded-full bg-mint"></span>
+                            <span class="ml-auto inline-flex items-center gap-1 text-xs font-medium text-success-ink">
+                                <span class="size-1.5 rounded-full bg-success"></span>
                                 Online
                             </span>
                         </div>
@@ -239,7 +239,7 @@ new class extends Component
                     </div>
 
                     <div class="pointer-events-none absolute -right-8 -top-8 size-48 rounded-full bg-brand-100/60 blur-2xl" aria-hidden="true"></div>
-                    <div class="pointer-events-none absolute -bottom-10 -left-6 size-40 rounded-full bg-mint-soft/80 blur-2xl" aria-hidden="true"></div>
+                    <div class="pointer-events-none absolute -bottom-10 -left-6 size-40 rounded-full bg-success-soft/80 blur-2xl" aria-hidden="true"></div>
                 </div>
             </div>
         </div>

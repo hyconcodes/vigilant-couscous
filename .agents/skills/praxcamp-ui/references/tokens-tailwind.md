@@ -12,7 +12,7 @@
 8. Motion
 9. Theming mechanics
 
-Palette idea: deep **indigo** for focus and thinking, warm **coral** reserved for money moments, **mint** for progress. Components consume semantic tokens; their values change between light and dark. To rebrand, change the token values in `:root` / `.dark`, not individual components.
+Palette idea: warm stone neutrals, one **red** working colour, **green** for progress, **ink** for money actions. Components consume semantic tokens; their values change between light and dark. To rebrand, change the token values in `:root` / `.dark`, not individual components.
 
 ## 1. Palette and semantic tokens
 
@@ -20,51 +20,51 @@ These tokens live as CSS variables on `:root` (light) and `.dark`, and are expos
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `canvas` | `#FFFFFF` | `#171A2E` | cards, sheets, inputs |
-| `surface` | `#F7F8FC` | `#0E1020` | app background |
-| `raised` | `#FFFFFF` | `#22263F` | menus, modals, popovers, sheets |
-| `chip` | `#EEF0F8` | `#262A45` | chips, icon buttons, skeletons, tracks |
-| `line` | `#E2E5F1` | `#2E3350` | decorative dividers |
-| `edge` | `#8A8FAE` | `#656B90` | input/control borders (about 3:1) |
-| `fg` | `#0E1020` | `#F4F5FA` | primary text (replaces generic `text-ink`) |
-| `fg-soft` | `#3A3F5C` | `#D3D6E8` | strong secondary text (was `ink-700`) |
-| `muted` | `#565B7C` | `#AEB3CE` | secondary text, placeholders |
-| `subtle` | `#6B7194` | `#8E93B2` | icons/decoration only |
-| `code` | `#171A2E` | `#090A15` | code panel background (dark in both themes) |
-| `code-fg` | `#C3C7DB` | `#C3C7DB` | code panel text |
-| `scrim` | `rgb(14 16 32/.45)` | `rgb(0 0 0/.6)` | overlay backdrop |
-| `brand-50` | `#EEEDFE` | `#1F1D4D` | tint backgrounds |
-| `brand-100` | `#DEDBFB` | `#2C2870` | hover tint, rings |
-| `brand-600` | `#4B3FE0` | `#6256F5` | **fill:** primary button (white text) |
-| `brand-700` | `#3B30C4` | `#5146E6` | primary hover |
-| `brand-fg` | `#4B3FE0` | `#AEA8FF` | **text/icon:** links, active nav, focus |
-| `spark-soft` | `#FFE9E2` | `#3A1E18` | price highlight tint |
-| `spark-ink` | `#B83A1D` | `#FF9C84` | coral text on soft/canvas |
-| `mint-soft` | `#DDF6EE` | `#10372E` | Free badge, success tint |
-| `mint-ink` | `#0B6B52` | `#6EE7C3` | text on mint-soft |
-| `cyan-soft` | `#DDF6FB` | `#0F3440` | info tint |
-| `cyan-ink` | `#0B5F72` | `#7DE3F7` | text on cyan-soft |
+| `canvas` | `#FFFFFF` | `#1B1A18` | cards, sheets, inputs |
+| `surface` | `#F7F6F3` | `#11100F` | app background |
+| `raised` | `#FFFFFF` | `#272522` | menus, modals, popovers, sheets |
+| `chip` | `#F0EEEA` | `#2E2C29` | chips, icon buttons, skeletons, tracks |
+| `line` | `#E6E3DD` | `#3A3733` | decorative dividers |
+| `edge` | `#8A857D` | `#6F6A62` | input/control borders (about 3:1) |
+| `fg` | `#171715` | `#F6F5F2` | primary text (replaces generic `text-ink`) |
+| `fg-soft` | `#3F3D38` | `#DAD7D0` | strong secondary text (was `ink-700`) |
+| `muted` | `#5C5953` | `#B1ADA4` | secondary text, placeholders |
+| `subtle` | `#77736B` | `#8F8B82` | icons/decoration only |
+| `code` | `#1B1A18` | `#0B0A09` | code panel background (dark in both themes) |
+| `code-fg` | `#D6D3CC` | `#D6D3CC` | code panel text |
+| `scrim` | `rgb(23 23 21/.45)` | `rgb(0 0 0/.6)` | overlay backdrop |
+| `brand-50` | `#FFF0EE` | `#3A1511` | tint backgrounds |
+| `brand-100` | `#FFDAD5` | `#55201A` | hover tint, rings, selection |
+| `brand-500` | `#F43A28` | `#F43A28` | **shape/icon only:** logo, large shapes, icons, decoration; never body text |
+| `brand-600` | `#E51F0C` | `#E51F0C` | **fill:** primary button (white text) |
+| `brand-700` | `#C41A08` | `#C41A08` | primary hover |
+| `brand-fg` | `#C8190A` | `#FF8274` | **text/icon:** links, active nav, focus |
+| `success-soft` | `#E3F6EA` | `#12331F` | Free badge, success tint |
+| `success-ink` | `#14693A` | `#7BE0A4` | text on success-soft |
+| `info-soft` | `= chip` | `= chip` | neutral info tint |
+| `info-ink` | `= fg-soft` | `= fg-soft` | text on info-soft |
 | `amber-soft` | `#FFF1CC` | `#3A2D0C` | AI-assisted / caution tint |
 | `amber-ink` | `#7A4D00` | `#FFD36E` | text on amber-soft |
-| `danger-soft` | `#FDECEC` | `#3B1518` | error tint |
-| `danger-ink` | `#C4282D` | `#FF8A8E` | error text (replaces `text-danger`) |
-| `shadow-soft` | light card shadow | `0 0 0 1px rgb(255 255 255/.05), 0 8px 24px rgb(0 0 0/.35)` | cards |
-| `shadow-lift` | light floating shadow | `0 0 0 1px rgb(255 255 255/.07), 0 20px 48px rgb(0 0 0/.55)` | sheets, menus |
+| `danger-soft` | `#FCE8EE` | `#3B1420` | error tint |
+| `danger-ink` | `#B0123A` | `#FF8FAE` | error text |
+| `shadow-soft` | `0 6px 20px rgb(23 23 21/.06), 0 1px 3px rgb(23 23 21/.05)` | `0 0 0 1px rgb(255 255 255/.05), 0 8px 24px rgb(0 0 0/.35)` | cards |
+| `shadow-lift` | `0 18px 40px rgb(23 23 21/.14), 0 4px 10px rgb(23 23 21/.06)` | `0 0 0 1px rgb(255 255 255/.07), 0 20px 48px rgb(0 0 0/.55)` | sheets, menus |
 
-Static tokens (same in both themes, plain `@theme`): `ink` `#0E1020` (**only** text on coral and mint fills), `spark` `#FF6B4A`, `spark-hover` `#F2572F`, `mint` `#1FB58F`, `cyan` `#22C7E8`, `amber` `#F5B93A`, `danger` `#C4282D` (destructive fill, white text), `danger-bright` `#E5484D` (dots, icons, error borders), radii `control` 12px / `card` 16px / `sheet` 24px / `pill` 999px, `shadow-cta`, `shadow-commit`, topic cover gradients and avatar placeholder gradients.
+Static tokens (same in both themes, plain `@theme`): `ink` `#171715` (**only** text on amber and success fills), `success` `#22B86E`, `amber` `#F5B93A`, `danger` `#B0123A` (destructive fill, white text), `danger-bright` `#E03A62` (dots, icons, error borders), `ember` `#FF8A3D` (decoration only), radii `control` 12px / `card` 16px / `sheet` 24px / `pill` 999px, `shadow-cta` (red glow), topic cover gradients and avatar placeholder gradients.
 
-Removed: `brand-800`, `ink-900`, `ink-700`, `ink-300`. Use `brand-fg`, `code`, `fg-soft`, `code-fg`.
+Removed: the previous accent roles, the old info pair, the old success pair, `shadow-commit`, `brand-800`, `ink-900`, `ink-700`, `ink-300`. Use `success*`, `info*`, `brand-fg`, `code`, `fg-soft`, `code-fg`.
 
 Semantic pairs to use as written:
-- Free badge: `bg-mint-soft text-mint-ink`
+- Free badge: `bg-success-soft text-success-ink`
 - Paid badge: `bg-fg text-canvas` (inverts by theme)
 - AI badge: `bg-amber-soft text-amber-ink`
 - Learner-documented label: `bg-brand-50 text-brand-fg`
 - Locked: `bg-chip text-muted` with a lock icon
 - Error: `bg-danger-soft text-danger-ink` with an icon
+- Info/note: `bg-chip text-fg-soft`
 - Primary fill: `bg-brand-600 text-white`
 - Destructive fill: `bg-danger text-white`
-- Money action: `bg-spark text-ink` (coral)
+- Money action: `bg-fg text-canvas` (inverted ink, `.btn-commit`)
 - Links, active nav, focus: `text-brand-fg` / `var(--brand-fg)`
 - Inputs: `border-edge bg-canvas text-fg placeholder:text-muted`
 
@@ -74,49 +74,59 @@ Light theme:
 
 | Pair | Ratio | Verdict |
 |---|---|---|
-| `fg` / `canvas` | 18.86:1 | OK |
-| `fg` / `surface` | 17.77:1 | OK |
-| `muted` / `canvas` | 6.60:1 | OK |
-| `muted` / `surface` | 6.22:1 | OK |
-| `subtle` / `canvas` | 4.76:1 | OK on white only; icons |
-| `brand-fg` / `canvas` | 6.80:1 | OK |
-| `brand-fg` / `brand-50` | 5.89:1 | OK |
-| white / `brand-600` | 6.80:1 | OK |
-| white / `danger` | 5.69:1 | OK |
-| `ink` / `spark` | 6.69:1 | OK (white on coral fails) |
-| `ink` / `mint` | 7.24:1 | OK (white on mint fails) |
-| `mint-ink` / `mint-soft` | 5.71:1 | OK |
-| `spark-ink` / `spark-soft` | 4.92:1 | OK |
-| `cyan-ink` / `cyan-soft` | 6.44:1 | OK |
+| `fg` / `canvas` | 17.95:1 | OK |
+| `fg` / `surface` | 16.61:1 | OK |
+| `muted` / `canvas` | 6.98:1 | OK |
+| `muted` / `surface` | 6.46:1 | OK |
+| `subtle` / `canvas` | 4.72:1 | OK; icons only |
+| `brand-fg` / `canvas` | 5.83:1 | OK |
+| `brand-fg` / `surface` | 5.40:1 | OK |
+| `brand-fg` / `brand-50` | 5.27:1 | OK |
+| white / `brand-600` | 4.63:1 | OK |
+| white / `brand-700` | 6.00:1 | OK |
+| white / `danger` | 7.01:1 | OK |
+| `ink` / `success` | 6.97:1 | OK (white on success fails) |
+| `ink` / `amber` | 10.16:1 | OK (white on amber fails) |
+| `success-ink` / `success-soft` | 5.99:1 | OK |
 | `amber-ink` / `amber-soft` | 6.47:1 | OK |
-| `danger-ink` / `danger-soft` | 4.98:1 | OK |
-| `code-fg` / `code` | 10.23:1 | OK |
-| `edge` / `canvas` | 3.17:1 | OK for control borders |
+| `danger-ink` / `danger-soft` | 5.98:1 | OK |
+| `code-fg` / `code` | 11.63:1 | OK |
+| `edge` / `canvas` | 3.66:1 | OK for control borders |
+| `brand-500` / `canvas` | 3.83:1 | Large shapes/icons only, never text |
+| `brand-500` / `surface` | 3.54:1 | Large shapes/icons only, never text |
+| `brand-600` / `canvas` | 4.63:1 | Fill only |
+| `danger-bright` / `canvas` | 4.24:1 | OK for dots/icons/borders |
+| inverted button (`canvas` on `fg`) | 17.95:1 | OK |
 
 Dark theme:
 
 | Pair | Ratio | Verdict |
 |---|---|---|
-| `fg` / `canvas` | 15.76:1 | OK |
-| `fg` / `surface` | 17.32:1 | OK |
-| `muted` / `canvas` | 8.29:1 | OK |
-| `muted` / `surface` | 9.10:1 | OK |
-| `subtle` / `canvas` | 5.69:1 | OK; icons |
-| `brand-fg` / `canvas` | 8.05:1 | OK |
-| `brand-fg` / `brand-50` | 7.34:1 | OK |
-| white / `brand-600` | 5.04:1 | OK |
-| white / `danger` | 5.69:1 | OK |
-| `ink` / `spark` | 6.69:1 | OK |
-| `ink` / `mint` | 7.24:1 | OK |
-| `mint-ink` / `mint-soft` | 8.63:1 | OK |
-| `spark-ink` / `spark-soft` | 7.50:1 | OK |
-| `cyan-ink` / `cyan-soft` | 8.96:1 | OK |
+| `fg` / `canvas` | 15.95:1 | OK |
+| `fg` / `surface` | 17.43:1 | OK |
+| `muted` / `canvas` | 7.77:1 | OK |
+| `muted` / `surface` | 8.49:1 | OK |
+| `subtle` / `canvas` | 5.12:1 | OK; icons only |
+| `brand-fg` / `canvas` | 7.20:1 | OK |
+| `brand-fg` / `surface` | 7.87:1 | OK |
+| `brand-fg` / `brand-50` | 6.71:1 | OK |
+| white / `brand-600` | 4.63:1 | OK |
+| white / `brand-700` | 6.00:1 | OK |
+| white / `danger` | 7.01:1 | OK |
+| `ink` / `success` | 6.97:1 | OK |
+| `ink` / `amber` | 10.16:1 | OK |
+| `success-ink` / `success-soft` | 8.58:1 | OK |
 | `amber-ink` / `amber-soft` | 9.48:1 | OK |
-| `danger-ink` / `danger-soft` | 7.10:1 | OK |
-| `code-fg` / `code` | 11.74:1 | OK |
-| `edge` / `canvas` | 3.32:1 | OK for control borders |
+| `danger-ink` / `danger-soft` | 7.49:1 | OK |
+| `code-fg` / `code` | 13.23:1 | OK |
+| `edge` / `canvas` | 3.24:1 | OK for control borders |
+| `brand-500` / `canvas` | 4.54:1 | Shapes/icons only, never text |
+| `brand-500` / `surface` | 4.96:1 | Shapes/icons only, never text |
+| `brand-600` / `canvas` | 3.75:1 | Fill only |
+| `danger-bright` / `canvas` | 4.10:1 | OK for dots/icons/borders |
+| inverted button (`canvas` on `fg`) | 15.95:1 | OK |
 
-`text-white` is allowed only on `brand-600`, `danger` and inverted `fg` fills. `text-ink` is allowed only on coral (`spark`) and mint fills. Generic text is `text-fg`.
+`text-white` is allowed only on `brand-600`, `brand-700` and `danger` fills. `text-ink` is allowed only on amber and success fills. `text-canvas` may sit on an inverted `fg` fill (money action). Generic text is `text-fg`.
 
 ## 3. Tailwind v4 (`@theme` and `@theme inline`)
 
@@ -127,7 +137,7 @@ Copy `assets/app-ui.css`. It contains:
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root { color-scheme: light; --canvas: #fff; /* themed values */ }
-.dark { color-scheme: dark; --canvas: #171a2e; /* dark values */ }
+.dark { color-scheme: dark; --canvas: #1b1a18; /* dark values */ }
 
 @theme inline {
   --color-canvas: var(--canvas);
@@ -137,7 +147,7 @@ Copy `assets/app-ui.css`. It contains:
 }
 
 @theme {
-  /* static tokens, fonts, radii, shadow-cta, shadow-commit */
+  /* static tokens, fonts, radii, shadow-cta */
 }
 ```
 
@@ -215,8 +225,8 @@ Nothing below 12px. Use classes wrapped in components; arbitrary `text-[30px]` i
 
 ## 7. Shadows, washes, cover gradients
 
-- Cards: `shadow-soft`. Floating (sheets, menus, toasts): `shadow-lift`. Brand CTA: `shadow-cta` (indigo glow, subtle). Commit CTA: `shadow-commit` (coral glow, subtle).
-- Hero wash (landing, onboarding, Showcase header): `.wash` uses `--wash-a/b/c`, which are pale indigo/mint/cyan in light and low-alpha brand glows in dark; it always fades into `var(--canvas)`.
+- Cards: `shadow-soft`. Floating (sheets, menus, toasts): `shadow-lift`. Brand CTA: `shadow-cta` (red glow, subtle). There is no `shadow-commit`; the money action is the inverted ink button.
+- Hero wash (landing, onboarding, Showcase header): `.wash` uses `--wash-a/b/c`, which are pale red/amber/green in light and low-alpha red/amber/green glows in dark; it always fades into `var(--canvas)`.
 - Topic cover fallbacks (`.cover-web`, `.cover-app`, `.cover-data`, `.cover-marketing`, `.cover-cyber`, `.cover-hardware`, `.cover-ai`): static two-colour gradients; the topic icon sits on top. Pick by topic slug; default `.cover-web`.
 - Avatar placeholder: static gradient + initial; choose from the five `.ph-*` classes by `user_id % 5`.
 - User-uploaded images and these gradients are not themed.
@@ -226,8 +236,8 @@ Nothing below 12px. Use classes wrapped in components; arbitrary `text-[30px]` i
 - Press: `active:scale-[.98]` over 120ms.
 - Sheets: slide up 260ms ease-out, backdrop fade 200ms.
 - Toasts: fade + 8px rise, 4s, then fade.
-- Step done: check draws in 200ms, rail dot fills mint, progress bar eases over 300ms.
-- Build completed: one soft mint wash pulse and a check; no confetti library, no looping animation.
+- Step done: check draws in 200ms, rail dot fills `success`, progress bar eases over 300ms.
+- Build completed: one soft `success` wash pulse and a check; no confetti library, no looping animation.
 - Theme changes: `html.theme-transition` transitions background-color, color, border-color and box-shadow for 200ms, only inside `prefers-reduced-motion: no-preference`.
 - Always wrap decorative motion in `motion-safe:`; feedback must work without it.
 
@@ -235,11 +245,11 @@ Nothing below 12px. Use classes wrapped in components; arbitrary `text-[30px]` i
 
 Modes are `light`, `dark`, `system`; default is `system`. Dark mode is the class `dark` on `<html>` plus `color-scheme: dark`.
 
-- **Anti-flash:** include `resources/views/partials/theme-head.blade.php` as the **first** thing inside `<head>` of every layout, before styles or content. It reads the server value first, then `localStorage['praxcamp-theme']`, applies the class and updates `<meta name="theme-color">` (`#0E1020` dark, `#FFFFFF` light).
+- **Anti-flash:** include `resources/views/partials/theme-head.blade.php` as the **first** thing inside `<head>` of every layout, before styles or content. It reads the server value first, then `localStorage['praxcamp-theme']`, applies the class and updates `<meta name="theme-color">` (`#11100F` dark, `#FFFFFF` light).
 - **Alpine store:** `resources/js/theme.js` registers `Alpine.store('theme', { mode, dark, set(mode) })`. Livewire already bundles Alpine; never import Alpine again. `set()` updates the DOM, `color-scheme`, `theme-color`, `localStorage` and animates via `html.theme-transition`.
 - **Persistence:** guests use `localStorage` only. Logged-in users store `profiles.theme` (enum `ThemePreference`) through the `UpdateThemePreference` action from a Livewire method; the server value wins on page load and is mirrored into `localStorage`. Validate light/dark/system and reject anything else.
 - **Switcher:** `x-theme-switcher` is a segmented control (Light / Dark / System) with icons and text labels, `role="radiogroup"`, 44px options, current option visible, default System. It appears in Settings > Appearance and as a quick row in the avatar menu.
 - **Navigation:** after `livewire:navigated`, re-apply the stored mode (the store script does this).
-- **Manifest:** PWA `theme_color` stays `#FFFFFF` because manifests cannot adapt; the `<meta name="theme-color">` is updated by the scripts.
+- **Manifest:** PWA `theme_color` is `#FFFFFF` and `background_color` is `#F7F6F3` because manifests cannot adapt; the `<meta name="theme-color">` is updated by the scripts.
 - **Adding a token:** `:root` value, `.dark` override, then `@theme inline` mapping. Components must not know which theme is active.
 - **Testing:** check every screen in light and dark at 390px and 1280px, including `system` following the device setting, reload and `wire:navigate`.

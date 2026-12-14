@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
   <title id="title">Beth, the Praxcamp learning companion</title>
-  <desc id="desc">A stylized 3D-style portrait of Beth with short curly hair, round glasses and a purple hoodie.</desc>
+  <desc id="desc">A stylized 3D-style portrait of Beth with short curly hair, round glasses and a red hoodie.</desc>
 
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#141733"/>
-      <stop offset="0.55" stop-color="#1d1b45"/>
-      <stop offset="1" stop-color="#101225"/>
+      <stop offset="0" stop-color="#1b1a18"/>
+      <stop offset="0.55" stop-color="#2a211c"/>
+      <stop offset="1" stop-color="#11100f"/>
     </linearGradient>
-    <radialGradient id="purpleGlow" cx="0.2" cy="0.15" r="0.8">
-      <stop offset="0" stop-color="#6256f5" stop-opacity="0.55"/>
-      <stop offset="1" stop-color="#6256f5" stop-opacity="0"/>
+    <radialGradient id="brandGlow" cx="0.2" cy="0.15" r="0.8">
+      <stop offset="0" stop-color="#f43a28" stop-opacity="0.4"/>
+      <stop offset="1" stop-color="#f43a28" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="cyanGlow" cx="0.9" cy="0.85" r="0.7">
-      <stop offset="0" stop-color="#22c7e8" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#22c7e8" stop-opacity="0"/>
+    <radialGradient id="amberGlow" cx="0.9" cy="0.85" r="0.7">
+      <stop offset="0" stop-color="#f5b93a" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#f5b93a" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="skin" x1="0.2" y1="0" x2="0.8" y2="1">
       <stop offset="0" stop-color="#f1c19b"/>
@@ -31,35 +31,35 @@
       <stop offset="1" stop-color="#120a09"/>
     </linearGradient>
     <linearGradient id="hoodie" x1="0.2" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#7a6cff"/>
-      <stop offset="0.55" stop-color="#5647e8"/>
-      <stop offset="1" stop-color="#3a2fb8"/>
+      <stop offset="0" stop-color="#ff8274"/>
+      <stop offset="0.55" stop-color="#e51f0c"/>
+      <stop offset="1" stop-color="#c41a08"/>
     </linearGradient>
     <linearGradient id="hoodieLight" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="lens" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#e7fbff" stop-opacity="0.22"/>
-      <stop offset="1" stop-color="#22c7e8" stop-opacity="0.06"/>
+      <stop offset="0" stop-color="#fff0ee" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#f43a28" stop-opacity="0.06"/>
     </linearGradient>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="14"/>
     </filter>
     <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
-      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#05060f" flood-opacity="0.45"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#0b0a09" flood-opacity="0.45"/>
     </filter>
   </defs>
 
   <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect width="512" height="512" rx="112" fill="url(#purpleGlow)"/>
-  <rect width="512" height="512" rx="112" fill="url(#cyanGlow)"/>
+  <rect width="512" height="512" rx="112" fill="url(#brandGlow)"/>
+  <rect width="512" height="512" rx="112" fill="url(#amberGlow)"/>
 
   <!-- shoulder / hoodie -->
   <g filter="url(#shadow)">
     <path d="M68 512c4-92 54-148 118-172h140c64 24 114 80 118 172z" fill="url(#hoodie)"/>
     <path d="M68 512c4-92 54-148 118-172h140c64 24 114 80 118 172z" fill="url(#hoodieLight)"/>
-    <path d="M188 358c18 26 42 40 68 40s50-14 68-40l-22-16h-92z" fill="#2d248f" opacity="0.55"/>
+    <path d="M188 358c18 26 42 40 68 40s50-14 68-40l-22-16h-92z" fill="#7a1408" opacity="0.55"/>
   </g>
 
   <!-- neck -->
@@ -109,7 +109,7 @@
   <circle cx="296" cy="234" r="3.4" fill="#ffffff" opacity="0.9"/>
 
   <!-- glasses -->
-  <g fill="none" stroke="#11152c" stroke-width="7">
+  <g fill="none" stroke="#171715" stroke-width="7">
     <rect x="182" y="214" width="76" height="54" rx="26"/>
     <rect x="254" y="214" width="76" height="54" rx="26"/>
     <path d="M258 238h-22"/>
@@ -131,10 +131,10 @@
   <path d="M238 302c10 6 26 6 36 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.45"/>
 
   <!-- cheek light -->
-  <ellipse cx="196" cy="274" rx="20" ry="10" fill="#ff9f88" opacity="0.18"/>
-  <ellipse cx="316" cy="274" rx="20" ry="10" fill="#ff9f88" opacity="0.14"/>
+  <ellipse cx="196" cy="274" rx="20" ry="10" fill="#ff8a3d" opacity="0.18"/>
+  <ellipse cx="316" cy="274" rx="20" ry="10" fill="#ff8a3d" opacity="0.14"/>
 
-  <!-- cyan rim light -->
-  <path d="M330 388c30 16 54 50 60 92" stroke="#22c7e8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.25"/>
-  <path d="M150 144c22-22 50-34 80-38" stroke="#aea8ff" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.35"/>
+  <!-- warm rim light -->
+  <path d="M330 388c30 16 54 50 60 92" stroke="#f5b93a" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.25"/>
+  <path d="M150 144c22-22 50-34 80-38" stroke="#ff8274" stroke-width="5" stroke-linecap="round" fill="none" opacity="0.35"/>
 </svg>

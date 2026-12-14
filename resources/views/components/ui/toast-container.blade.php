@@ -27,10 +27,10 @@
                 class="grid size-9 shrink-0 place-items-center rounded-full"
                 aria-hidden="true"
                 x-bind:class="{
-                    'bg-mint-soft text-mint-ink': $store.toasts.current?.type === 'success',
+                    'bg-success-soft text-success-ink': $store.toasts.current?.type === 'success',
                     'bg-danger-soft text-danger-ink': $store.toasts.current?.type === 'error',
                     'bg-amber-soft text-amber-ink': $store.toasts.current?.type === 'warning',
-                    'bg-cyan-soft text-cyan-ink': $store.toasts.current?.type === 'info',
+                    'bg-chip text-fg-soft': $store.toasts.current?.type === 'info',
                 }"
             >
                 <svg x-show="$store.toasts.current?.type === 'success'" class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">

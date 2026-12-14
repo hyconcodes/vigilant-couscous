@@ -103,7 +103,7 @@ new class extends Component
         @if ($order->status === OrderStatus::Pending)
             <div class="mt-6 space-y-3">
                 @if ($order->gateway_checkout_url)
-                    <x-ui.button href="{{ $order->gateway_checkout_url }}" class="w-auto">
+                    <x-ui.button href="{{ $order->gateway_checkout_url }}" variant="commit" class="w-auto">
                         Pay now with Bachs
                     </x-ui.button>
                 @endif

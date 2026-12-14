@@ -49,7 +49,7 @@ Result screen: celebratory wash, "Your starting Path" card (Path card, large) wi
 
 ## 3. Home
 
-Order: header (logo, bell, avatar, `x-pass-status` chip) → greeting line ("Hey, Tobi") → **Continue** card (current Build cover, title, Step X of Y, progress bar, primary `Continue`) → **Your Path** progress card (mini rail with phases) → "Generate from a job description" card (indigo tint, one line, `Try it`) → horizontal row "Recommended for you" (Course cards, snap scroll) → "Recently published" compact rows → Community strip (2 hot threads). Expired pass shows "Your pass has ended. Pick up where you left off."
+Order: header (logo, bell, avatar, `x-pass-status` chip) → greeting line ("Hey, Tobi") → **Continue** card (current Build cover, title, Step X of Y, progress bar, primary `Continue`) → **Your Path** progress card (mini rail with phases) → "Generate from a job description" card (brand-50 tint, one line, `Try it`) → horizontal row "Recommended for you" (Course cards, snap scroll) → "Recently published" compact rows → Community strip (2 hot threads). Expired pass shows "Your pass has ended. Pick up where you left off."
 States: new user without enrollment shows the quiz result or a `Take the 1-minute quiz` card instead of Continue; skeletons for each section. After the optional password email is sent, show a dismissible banner: "We emailed you a link to create a password. It's optional."
 
 ## 4. Explore
@@ -89,7 +89,7 @@ Progress screen: skeleton of the outline filling in, status text ("Drafting your
 
 ## 11. Finish: Showcase editor
 
-Celebration moment (mint wash pulse + check, "Build finished. Nice."). Then a single scroll with sections: **Title**, **Summary** (AI draft with `AI-assisted write-up` badge, editable), **What you practiced** (skill chips, add/remove), **Challenges and how you solved them** (editable), **Evidence** (links, screenshots). Sticky bottom: `Choose who can see it` → **visibility picker** (no default) → `Publish Showcase` (disabled until a visibility is chosen). Footer note: "Learner-documented: this is your own account of your work." AI draft in progress shows a skeleton; failed draft falls back to an empty editable form.
+Celebration moment (green wash pulse + check, "Build finished. Nice."). Then a single scroll with sections: **Title**, **Summary** (AI draft with `AI-assisted write-up` badge, editable), **What you practiced** (skill chips, add/remove), **Challenges and how you solved them** (editable), **Evidence** (links, screenshots). Sticky bottom: `Choose who can see it` → **visibility picker** (no default) → `Publish Showcase` (disabled until a visibility is chosen). Footer note: "Learner-documented: this is your own account of your work." AI draft in progress shows a skeleton; failed draft falls back to an empty editable form.
 
 ## 12. Portfolio and Showcase page
 
@@ -104,7 +104,7 @@ Celebration moment (mint wash pulse + check, "Build finished. Nice."). Then a si
 
 ## 14. Checkout and purchase states
 
-Checkout from `x-plan-card`: selected pass, NGN total via `x-money`, coral `Pay`. Redirect/modal to Bachs.io per their docs. Return screen `/checkout/{order}`: **awaiting confirmation** (neutral, polls, never claims success), **success** (mint check, pass end date, `Start learning`), **failed** (reason, `Try again`, `Contact support`), **already active** (new pass queued), **gateway not configured**. Receipts listed under Settings > Billing.
+Checkout from `x-plan-card`: selected pass, NGN total via `x-money`, inverted ink `Pay`. Redirect/modal to Bachs.io per their docs. Return screen `/checkout/{order}`: **awaiting confirmation** (neutral, polls, never claims success), **success** (green check, pass end date, `Start learning`), **failed** (reason, `Try again`, `Contact support`), **already active** (new pass queued), **gateway not configured**. Receipts listed under Settings > Billing.
 
 ## 15. Notifications and settings
 
@@ -141,7 +141,7 @@ Desktop-first (see desktop file). On phones show a simple list-and-detail versio
 
 - **Loading:** skeletons shaped like content; control-level `wire:loading`. **Empty:** `x-empty` with one action. **Error:** inline for forms; failed loads show a card "Couldn't load. Try again" with retry; payments name the reason. **Offline:** amber banner; cached shell opens; network actions are disabled with a label; pass-gated Step content is never cached, so an offline Step shows only what is already on screen.
 - **Manifest:** `display: standalone`, `theme_color` #FFFFFF (manifests cannot adapt), `background_color` #F7F8FC, name "Praxcamp", maskable icon.
-- **Head:** viewport with `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-capable`, apple touch icon. The theme-head partial sets `<meta name="theme-color">` to `#0E1020` in dark and `#FFFFFF` in light; both themes are supported.
+- **Head:** viewport with `viewport-fit=cover`, `theme-color`, `apple-mobile-web-app-capable`, apple touch icon. The theme-head partial sets `<meta name="theme-color">` to `#11100F` in dark and `#FFFFFF` in light; both themes are supported.
 - **Install prompt:** dismissible card after the first completed Step (never on first load). On iPhone show "Share → Add to Home Screen" instructions, since iOS web push only works for installed web apps.
 - **Push pre-prompt sheet:** after the first completed Step or first comment ("Get notified when someone answers your question"), then the browser prompt. If denied, never re-ask automatically; settings shows how to enable.
 - **Service worker:** cache the shell and static assets; never cache Livewire responses, pass-gated Step content, or private files.

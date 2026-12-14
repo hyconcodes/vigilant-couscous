@@ -284,7 +284,7 @@ new class extends Component
     </div>
 
     <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
-        <aside class="order-2 lg:order-1">
+        <aside class="order-2 min-w-0 lg:order-1">
             <div class="card p-4">
                 <h2 class="text-sm font-bold uppercase tracking-wide text-subtle">Steps</h2>
 
@@ -320,7 +320,7 @@ new class extends Component
             </div>
         </aside>
 
-        <main class="order-1 lg:order-2">
+        <main class="order-1 min-w-0 lg:order-2">
             <article class="card p-5 md:p-7">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="chip">Step {{ $current->position }}</span>
@@ -352,7 +352,7 @@ new class extends Component
             </article>
 
             @if ($buildCompleted)
-                <section class="card mt-4 border border-mint-soft p-5">
+                <section class="card mt-4 border border-success-soft p-5">
                     <h2 class="text-lg font-bold">Build finished. Nice.</h2>
                     <p class="mt-1 text-sm text-muted">
                         Your progress is saved. You can review any Step, and your Portfolio will grow from here.

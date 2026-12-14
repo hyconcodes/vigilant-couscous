@@ -12,7 +12,7 @@ final class AppIconProcessor
 {
     public const DISK = 'r2';
 
-    private const BRAND_INDIGO = [75, 63, 224];
+    private const BRAND_RED = [229, 31, 12];
 
     /**
      * @return array{
@@ -75,7 +75,7 @@ final class AppIconProcessor
         imagefill($canvas, 0, 0, $transparent);
 
         if ($padding > 0) {
-            [$r, $g, $b] = self::BRAND_INDIGO;
+            [$r, $g, $b] = self::BRAND_RED;
             imagefilledrectangle($canvas, 0, 0, $size, $size, imagecolorallocate($canvas, $r, $g, $b));
             $inner = (int) round($size * (1 - $padding));
             $offset = (int) round(($size - $inner) / 2);

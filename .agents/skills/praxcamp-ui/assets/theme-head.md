@@ -14,6 +14,6 @@
   el.style.colorScheme = dark ? 'dark' : 'light';
   var m = document.querySelector('meta[name="theme-color"]');
   if (!m) { m = document.createElement('meta'); m.name = 'theme-color'; document.head.appendChild(m); }
-  m.content = dark ? '#0E1020' : '#FFFFFF';
+  m.content = dark ? '#11100F' : '#FFFFFF';
 })();
 </script>

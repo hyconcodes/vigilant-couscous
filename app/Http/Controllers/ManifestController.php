@@ -17,7 +17,7 @@ final class ManifestController extends Controller
             'scope' => '/',
             'display' => 'standalone',
             'orientation' => 'portrait-primary',
-            'background_color' => '#0E1020',
+            'background_color' => '#F7F6F3',
             'theme_color' => '#FFFFFF',
             'icons' => [
                 [

@@ -9,7 +9,7 @@
 
 @if ($isActive)
     <a href="{{ $href }}" wire:navigate @class(['inline-flex items-center gap-2 rounded-pill border px-3 py-1.5 text-xs font-semibold tabular-nums', 'border-line bg-chip text-fg' => ! $endingSoon, 'border-amber-soft bg-amber-soft text-amber-ink' => $endingSoon])>
-        <span class="size-1.5 rounded-full {{ $endingSoon ? 'bg-amber-ink' : 'bg-mint' }}" aria-hidden="true"></span>
+        <span class="size-1.5 rounded-full {{ $endingSoon ? 'bg-amber-ink' : 'bg-success' }}" aria-hidden="true"></span>
         {{ $pass->plan?->name ?? 'Pass' }} · {{ $pass->ends_at->diffForHumans(null, true) }} left
         @if ($endingSoon)
             · Ending soon

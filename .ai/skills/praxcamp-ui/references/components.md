@@ -24,7 +24,7 @@ Blade components live in `resources/views/components/`. Snippets are **reference
 <button type="{{ $type }}" {{ $attributes->class([
   'btn' => $variant === 'primary',
   'btn btn-secondary' => $variant === 'secondary',
-  'btn btn-commit' => $variant === 'commit',   {{-- money moves: Get Day Pass, Get Week Pass, Pay --}}
+  'btn btn-commit' => $variant === 'commit',   {{-- money actions: inverted ink button for Get Day Pass, Get Week Pass, Pay --}}
   'btn btn-danger' => $variant === 'danger',
   'btn btn-ghost' => $variant === 'ghost',
 ]) }} wire:loading.attr="disabled" wire:loading.class="opacity-60">
@@ -118,7 +118,7 @@ Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:
 
 ## 4. Learning
 
-- **Step rail** (`x-step-rail :steps :current`): `<ol class="rail">` with `<li class="rail-item" data-state="done|current|todo">`. Done = mint dot with check icon, current = indigo ring (also `aria-current="step"`), upcoming = hollow. Each item: title, minutes, lock icon if not entitled, "Free preview" chip if applicable. Clicking a locked item opens the buy sheet.
+- **Step rail** (`x-step-rail :steps :current`): `<ol class="rail">` with `<li class="rail-item" data-state="done|current|todo">`. Done = green dot with check icon, current = red `brand-fg` ring with `brand-50` fill (also `aria-current="step"`), upcoming = hollow. Each item: title, minutes, lock icon if not entitled, "Free preview" chip if applicable. Clicking a locked item opens the buy sheet.
 - **Block renderer** (`x-block`): switches on block type. `text` receives **server-rendered, sanitized HTML** (never raw user HTML).
 
 ```blade
@@ -133,7 +133,7 @@ Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:
 @endswitch
 ```
 - **Code block:** header row (filename or language, **Copy** button, 44px hit area) + `<pre class="ink-panel" tabindex="0" role="region" aria-label="Code: {{ $lang }}"><code>...</code></pre>`. Copy uses Alpine + `navigator.clipboard` with a "Copied" state announced politely. Long lines scroll horizontally; never wrap code on mobile.
-- **Callout:** tone `tip` (`bg-mint-soft text-mint-ink`), `note` (`bg-cyan-soft text-cyan-ink`), `warning` (`bg-amber-soft text-amber-ink`), each with an icon and a visible label.
+- **Callout:** tone `tip` (`bg-success-soft text-success-ink`), `note` (`bg-chip text-fg-soft`), `warning` (`bg-amber-soft text-amber-ink`), each with an icon and a visible label.
 - **Checkpoint:** a `card` with `ring-1 ring-brand-100`, label "Checkpoint", the prompt, and an input by kind: `reflect` textarea, `short_answer` field, `link` URL field, `confirm` checkbox ("I did this"), optional screenshot upload. Autosave with `wire:model.live.debounce.800ms`; show **Required** until answered, then a check icon. Render `x-save-status` beneath.
 - **Video embed** (`x-block.video`): click-to-load facade (poster + play button), loads the iframe only after tap; fallback "Open video" link. Allowlisted hosts only.
 - **Step action bar:** mobile = sticky bar above the safe area (above the tab bar is hidden in the player): `Previous` icon button · progress text `Step 3 of 8` · primary `Mark step done` (becomes `Next step` after done; `Finish Build` on the last Step). Desktop = same actions at the end of the content column plus keyboard arrows.
@@ -180,17 +180,17 @@ The publish button is `disabled` until `visibility` is set.
 
 ## 7. Passes and access
 
-- **`x-access-badge`:** `Free` (mint) for free Builds; `Pass` + lock icon for pass-only content the viewer cannot open; nothing when the viewer has an active pass. No item shows a price.
-- **`x-plan-card`:** name, `x-money` price, one-line benefit, optional highlight badge (`Best for building a habit`), and one coral purchase button (`Get Day Pass` / `Get Week Pass`). Footnote: "Passes don't renew automatically. Your Showcases and Portfolio stay yours, always." Marketing cards may use coral because they buy a pass; the rule is money action only.
+- **`x-access-badge`:** `Free` (`success-soft`) for free Builds; `Pass` + lock icon for pass-only content the viewer cannot open; nothing when the viewer has an active pass. No item shows a price.
+- **`x-plan-card`:** name, `x-money` price, one-line benefit, optional highlight badge (`Best for building a habit`), and one inverted ink purchase button (`btn-commit`: `Get Day Pass` / `Get Week Pass`). Footnote: "Passes don't renew automatically. Your Showcases and Portfolio stay yours, always." Money actions are the only place the inverted ink button appears.
 - **`x-pass-status`:** states: none; active with time left in `tabular-nums`; ending soon in amber; expired in muted with a renew action. Shown as a header chip on mobile, the top bar on desktop and the Home hero.
 - **`x-pass-timer`:** accessible countdown using `tabular-nums`; announces only at thresholds, never every second.
 - **`x-paywall-sheet`:** title "Unlock with a pass"; body "Get full access to every Path, Course and Build, at any hour you like."; two plan cards; no per-item price.
-- **Order summary:** plan, total in kobo, "Pay with Bachs.io" coral button, terms link. States: awaiting confirmation ("We're confirming your payment…" + Check again), success (mint check, Start learning), failed (reason + Try again), already active (new pass queued), gateway not configured.
+- **Order summary:** plan, total in kobo, "Pay with Bachs.io" inverted ink button (`btn-commit`), terms link. States: awaiting confirmation ("We're confirming your payment…" + Check again), success (green check, Start learning), failed (reason + Try again), already active (new pass queued), gateway not configured.
 - **Billing page:** current pass with time left, queued pass, receipts and a renew action. No payout account, wallet or withdrawal panel.
 
 ## 8. Community
 
-- **Comment:** avatar, name, role chip (Mentor), time-ago, body, actions (Reply, Report). A comment marked as a question shows a "Question" chip; an accepted answer shows a mint "Answer" chip with a check icon.
+- **Comment:** avatar, name, role chip (Mentor), time-ago, body, actions (Reply, Report). A comment marked as a question shows a "Question" chip; an accepted answer shows a green "Answer" chip with a check icon.
 - **Thread row:** title, space chip, reply count, last activity time-ago, author avatar.
 - **Activity row:** avatar, sentence ("Ada finished Build: HTML basics"), time-ago, optional Showcase card preview. Only shows activities the viewer is allowed to see.
 
