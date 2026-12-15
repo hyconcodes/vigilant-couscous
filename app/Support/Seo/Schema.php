@@ -59,4 +59,55 @@ final class Schema
             'datePublished' => $showcase->published_at?->toIso8601String(),
         ];
     }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function organization(): array
+    {
+        $platform = app(PlatformSettings::class);
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'Organization',
+            'name' => $platform->name(),
+            'url' => url('/'),
+            'logo' => $platform->ogImageUrl(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function website(): array
+    {
+        $platform = app(PlatformSettings::class);
+
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'WebSite',
+            'name' => $platform->name(),
+            'url' => url('/'),
+        ];
+    }
+
+    /**
+     * @param  list<array{q: string, a: string}>  $items
+     * @return array<string, mixed>
+     */
+    public static function faq(array $items): array
+    {
+        return [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn (array $item): array => [
+                '@type' => 'Question',
+                'name' => $item['q'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $item['a'],
+                ],
+            ], $items),
+        ];
+    }
 }

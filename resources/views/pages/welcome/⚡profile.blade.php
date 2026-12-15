@@ -101,8 +101,9 @@ new class extends Component
 
         $newUser = (bool) session()->pull('auth.new_user', false);
         $intended = session()->pull('url.intended');
+        $hasGoal = session()->has('pending_goal');
 
-        $this->redirect($intended ?: ($newUser ? route('quiz.show') : route('me')), navigate: true);
+        $this->redirect($intended ?: (($newUser || $hasGoal) ? route('quiz.show') : route('me')), navigate: true);
     }
 };
 ?>

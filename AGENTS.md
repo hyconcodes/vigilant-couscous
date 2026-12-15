@@ -7,6 +7,7 @@ Praxcamp (praxcamp.app) is a tech learning platform: **Learn tech from zero.** S
 
 - **Product source of truth:** `docs/PRODUCT.md`. Before any feature task, read sections 1-4 (what Praxcamp is, principles, glossary, roles) and the section for the feature you are touching. If an item is marked OPEN, ask the owner instead of guessing, then log the answer in section 15.
 - **UI work:** load the `praxcamp-ui` skill first (palette, tokens, components, mobile and desktop layouts). Use only the glossary vocabulary (Path, Course, Build, Step, Playlist, Showcase, Portfolio, Checkpoint, Studio, Mentor, Zero Path); never name or imitate other learning platforms, and do not add camp metaphors.
+- **Public pages:** use server-rendered Blade on the shared public layout. Social proof renders only from real records. Never reuse another product's copy or visuals. The goal box makes no AI call before sign-up.
 - **Light and dark UI:** support light and dark mode with semantic tokens from the `praxcamp-ui` skill; never use raw colours or `dark:` overrides.
 - **Fonts:** Bricolage Grotesque for UI and headings, JetBrains Mono for code. Fonts are self-hosted only; keep the latin, latin-ext and vietnamese faces because ₦ and Yoruba/Igbo letters depend on them.
 - **Passes:** access is sold only as time-boxed passes (Day Pass ₦2,000 / 24h, Week Pass ₦12,000 / 7 days; prices are editable data). No renewals. A new pass queues after the active pass. Free content, free-preview Steps, and learners' own Showcases, Portfolio and saved responses stay open.

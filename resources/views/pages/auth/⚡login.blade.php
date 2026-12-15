@@ -44,7 +44,7 @@ new class extends Component
         RateLimiter::clear($key);
         session()->regenerate();
 
-        $this->redirectIntended(route('me'), navigate: true);
+        $this->redirectIntended(session()->has('pending_goal') ? route('quiz.show') : route('me'), navigate: true);
     }
 };
 ?>

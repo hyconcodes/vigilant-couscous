@@ -23,6 +23,10 @@ new class extends Component
 
     public string $device = '';
 
+    public string $statedGoal = '';
+
+    public bool $showStatedGoal = false;
+
     public bool $completed = false;
 
     /** @var list<int> */
@@ -31,6 +35,8 @@ new class extends Component
     public function mount(): void
     {
         $this->level = Level::Beginner->value;
+        $this->statedGoal = (string) session('pending_goal', '');
+        $this->showStatedGoal = $this->statedGoal !== '';
     }
 
     #[Computed]
@@ -73,6 +79,7 @@ new class extends Component
     public function submit(): void
     {
         $this->validate([
+            'statedGoal' => ['nullable', 'string', 'max:160'],
             'goal' => ['required', 'in:get_job,build_project,change_career,curious'],
             'level' => ['required', 'in:'.implode(',', Level::values())],
             'topics' => ['required', 'array', 'min:1', 'max:3'],
@@ -86,6 +93,8 @@ new class extends Component
         $main = $recommendations->first();
 
         app(SaveQuizAttempt::class)->handle(auth()->user(), $answers, $main);
+
+        session()->forget('pending_goal');
 
         $this->recommendationIds = $recommendations->pluck('id')->map(fn ($id) => (int) $id)->all();
         $this->completed = true;
@@ -110,6 +119,7 @@ new class extends Component
     private function answers(): array
     {
         return [
+            'stated_goal' => trim($this->statedGoal) !== '' ? trim($this->statedGoal) : null,
             'goal' => $this->goal,
             'level' => $this->level,
             'topics' => $this->topics,
@@ -150,6 +160,28 @@ new class extends Component
         </div>
 
         <div class="card mt-6 p-5 md:p-7">
+            @if ($showStatedGoal)
+                <div class="mb-5 rounded-control border border-brand-100 bg-brand-50 p-4">
+                    <label for="stated-goal" class="block text-sm font-semibold text-brand-fg">
+                        Your goal from the homepage
+                    </label>
+                    <input
+                        id="stated-goal"
+                        type="text"
+                        wire:model="statedGoal"
+                        maxlength="160"
+                        class="field mt-2 border-brand-100 bg-canvas"
+                        @if ($errors->has('statedGoal')) aria-invalid="true" aria-describedby="stated-goal-error" @endif
+                    >
+                    <p class="mt-1.5 text-xs text-brand-fg/80">
+                        Edit it if you like. It will be saved with your answers.
+                    </p>
+                    @error('statedGoal')
+                        <p id="stated-goal-error" class="mt-1.5 text-xs font-medium text-danger-ink" role="alert">{{ $message }}</p>
+                    @enderror
+                </div>
+            @endif
+
             <div wire:key="quiz-step-{{ $step }}">
             @if ($step === 0)
                 <h1 class="text-2xl font-bold tracking-[-0.01em]">What do you want to do?</h1>

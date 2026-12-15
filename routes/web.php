@@ -4,6 +4,10 @@ use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethStreamController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ManifestController;
+use App\Http\Controllers\Marketing\GoalCaptureController;
+use App\Http\Controllers\Marketing\HomeController;
+use App\Http\Controllers\Marketing\PageController;
+use App\Http\Controllers\Marketing\SelectPlanController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
@@ -33,18 +37,28 @@ Route::livewire('/welcome/profile', 'pages::welcome.profile')
 Route::livewire('/account/create-password/{token}', 'pages::account.create-password')
     ->name('account.create-password');
 
-Route::livewire('/terms', 'pages::legal.terms')->name('terms');
-Route::livewire('/privacy', 'pages::legal.privacy')->name('privacy');
+Route::post('/goal', GoalCaptureController::class)
+    ->middleware('throttle:20,1')
+    ->name('goal.capture');
+
+Route::post('/plans/{plan}/select', SelectPlanController::class)
+    ->middleware('throttle:20,1')
+    ->name('plans.select');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
 Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest');
 
-Route::livewire('/', 'pages::home')->name('home');
+Route::get('/', HomeController::class)->name('home');
+Route::get('/how-it-works', [PageController::class, 'howItWorks'])->name('how-it-works');
+Route::get('/become-a-mentor', [PageController::class, 'becomeMentor'])->name('become-a-mentor');
+Route::get('/contact', [PageController::class, 'contact'])->name('contact');
+Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
+Route::get('/terms', [PageController::class, 'terms'])->name('terms');
+Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
+
 Route::livewire('/about', 'pages::about')->name('about');
-Route::livewire('/contact', 'pages::contact')->name('contact');
 Route::livewire('/explore', 'pages::explore.index')->name('explore');
-Route::livewire('/pricing', 'pages::pricing.index')->name('pricing');
 Route::livewire('/community', 'pages::community.index')->name('community.index');
 Route::livewire('/community/{space:slug}', 'pages::community.space')->name('community.space');
 Route::livewire('/community/{space:slug}/{thread:slug}', 'pages::community.thread')->name('community.thread');

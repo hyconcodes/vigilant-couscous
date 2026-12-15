@@ -23,6 +23,7 @@ References (read only what you need):
 - `references/components.md`: component catalog with Blade/Tailwind recipes, including `x-theme-switcher`.
 - `references/screens-mobile.md`: every screen as a phone layout, plus PWA and push prompts.
 - `references/screens-desktop.md`: the same screens at tablet and desktop, plus the Studio builder and admin.
+- `references/screens-public.md`: public marketing pages, shell, goal box, copy and section layouts.
 - `assets/app-ui.css`: drop-in starter for `resources/css/app.css` (Tailwind v4, both themes).
 - `assets/theme-head.blade.php`: anti-flash partial for the first line of `<head>`.
 - `assets/theme.js`: Alpine theme store imported by the app.
@@ -69,6 +70,10 @@ References (read only what you need):
 15. **All colour through semantic tokens.** Components never pick a theme: no raw `bg-white`, `bg-black`, `text-black`, `gray-*`/`slate-*`, hex or `rgb()` in views, CSS or inline SVG. `text-white` only on `brand-600`, `brand-700` and `danger` fills; `text-ink` only on amber and success fills; `text-canvas` on an inverted `fg` fill; generic text is `text-fg`; error text is `danger-ink`. Never use brand red for errors, and never use `brand-500` as text.
 16. **Every layout includes the theme head first.** `@include('partials.theme-head')` is the first thing inside `<head>` on every layout, before styles or content.
 17. **The theme switcher lives in Settings > Appearance and the avatar menu.** Modes Light / Dark / System, default System, current mode visible, 44px options. Guests persist locally; signed-in users persist `profiles.theme`.
+18. **Public pages use server-rendered Blade and the shared public layout.** Use the public header, footer and section components; do not load the app’s full JavaScript bundle or add Livewire unless the page already needs it.
+19. **Social proof renders only from real records.** No learner counts, testimonials, ratings, logos or certificates until real records exist. Leave a commented extension point; never invent proof.
+20. **Never reuse another product’s copy or visuals.** Do not name, imitate or reference a competitor in code, comments, copy, commits or docs.
+21. **The goal box makes no AI call before sign-up.** It only strips, trims, validates and stores the goal in session, then redirects. No external request and no database write.
 
 ### Colour rules (brand red)
 
@@ -168,3 +173,4 @@ Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 word
 - [ ] Tap targets, contrast, focus handling, keyboard use, and reduced motion verified.
 - [ ] No setting values or prices hardcoded in markup.
 - [ ] New components added to `references/components.md`.
+- [ ] Public pages use the shared public layout, one h1, real-data-only proof, and no competitor copy or visuals.

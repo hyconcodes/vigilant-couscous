@@ -250,3 +250,16 @@ Rules for themed assets:
 - Code panels are `bg-code text-code-fg` in both themes and must pass 4.5:1.
 - User-uploaded images and topic cover gradients are not themed; small labels over covers may use `bg-code/35 text-code-fg`.
 - Test every screen in light and dark at 390px and 1280px, including system mode and reload.
+
+## 11. Public page components
+
+- `<x-layouts.public>`: server-rendered shell with theme head, SEO tags, JSON-LD stack, public header/footer and `@stack('head')` / `@stack('scripts')`.
+- `<x-public.section>` and `<x-public.section-header>`: 1120px container, 56/88px vertical rhythm, optional canvas or wash tone.
+- `<x-public.goal-box>`: real POST form, labelled input, inline error focus, Google fallback, hidden for signed-in visitors.
+- `<x-public.steps>`: four-up desktop steps; a connected rail on mobile. Supports a three-step variant.
+- `<x-public.feature-card>`: light card or inverted `bg-fg text-canvas` card.
+- `<x-public.plan-card>`: database price through `x-money`, highlighted badge, inverted ink purchase button, launch-disabled state.
+- `<x-public.faq>`: native `<details>` / `<summary>`, first item optionally open.
+- `<x-public.cta-band>`: wash card with the goal box.
+- `<x-public.theme-switcher>`: framework-free Light / Dark / System buttons using `data-theme-set` and `window.appTheme`. Never Alpine.
+- Mockups: `path-rail`, `mentor-chat`, `step-card`, `showcase-card`, all markup and tokens, no image files.

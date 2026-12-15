@@ -49,7 +49,7 @@ new class extends Component
         Auth::login($user);
         session()->regenerate();
 
-        $this->redirect(route('me'), navigate: true);
+        $this->redirect(session()->has('pending_goal') ? route('quiz.show') : route('me'), navigate: true);
     }
 };
 ?>

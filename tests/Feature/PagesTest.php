@@ -10,15 +10,14 @@ use Livewire\Livewire;
 
 it('renders the landing page with the configured platform name', function () {
     Setting::set(SettingKey::PlatformName, 'Praxcamp Test');
-    Setting::set(SettingKey::AssistantName, 'Ava');
 
     $this->get('/')
         ->assertOk()
         ->assertSee('Praxcamp Test')
-        ->assertSee('Ask Ava')
         ->assertSee('Learn tech from zero.')
-        ->assertSee('<title>Praxcamp: Learn Tech from Zero</title>', false)
-        ->assertSee('Small steps, real projects, a portfolio you can share.');
+        ->assertSee('<title>Praxcamp Test: Learn Tech from Zero</title>', false)
+        ->assertSee('Small steps, real projects, and a portfolio you can share.')
+        ->assertDontSee('Ask Ava');
 });
 
 it('uses the default Beth identity when no custom assistant is set', function () {
@@ -38,7 +37,7 @@ it('sends a contact message to the configured email', function () {
 
     expect(app(PlatformSettings::class)->contactEmail())->toBe('hello@praxcamp.app');
 
-    Livewire::test('pages::contact')
+    Livewire::test('contact-form')
         ->set('name', 'Tobi')
         ->set('email', 'tobi@example.com')
         ->set('message', 'I need help choosing my first Build.')
@@ -51,7 +50,7 @@ it('sends a contact message to the configured email', function () {
 it('blocks the contact form when no email is configured', function () {
     Setting::set(SettingKey::ContactEmail, null);
 
-    Livewire::test('pages::contact')
+    Livewire::test('contact-form')
         ->set('name', 'Tobi')
         ->set('email', 'tobi@example.com')
         ->set('message', 'I need help choosing my first Build.')

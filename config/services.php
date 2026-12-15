@@ -51,4 +51,8 @@ return [
         'redirect' => rtrim((string) env('APP_URL', 'http://localhost'), '/').'/auth/google/callback',
     ],
 
+    'whatsapp' => [
+        'channel_url' => env('WHATSAPP_CHANNEL_URL'),
+    ],
+
 ];

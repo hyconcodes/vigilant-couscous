@@ -23,6 +23,7 @@ final class PageMeta
         $canonical = self::canonical();
 
         View::share([
+            'brandName' => app(PlatformSettings::class)->name(),
             'pageTitle' => $title,
             'pageDescription' => $description,
             'ogTitle' => $title,

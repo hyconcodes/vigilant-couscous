@@ -1,4 +1,4 @@
-@props(['href' => null, 'label' => 'Continue with Google'])
+@props(['href' => null, 'label' => 'Continue with Google', 'public' => false])
 
 @php
     $enabled = app(\App\Support\PlatformSettings::class)->googleLoginEnabled();
@@ -17,6 +17,18 @@
         <span x-show="! loading">{{ $label }}</span>
         <span x-show="loading" x-cloak>Connecting…</span>
     </a>
+@elseif ($public)
+    <button
+        type="button"
+        {{ $attributes->class('google-button w-full') }}
+        data-google-unavailable
+    >
+        <img src="/brand/google-g.svg" alt="" width="18" height="18" aria-hidden="true">
+        <span>{{ $label }}</span>
+    </button>
+    <p data-google-note hidden class="mt-2 text-center text-xs text-muted" role="status">
+        Google sign-in is coming soon. Use the standard sign-up or log in.
+    </p>
 @else
     <button
         type="button"

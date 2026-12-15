@@ -90,6 +90,10 @@ final class GoogleAuthController extends Controller
             return redirect()->route('quiz.show');
         }
 
+        if ($request->session()->has('pending_goal')) {
+            return redirect()->route('quiz.show');
+        }
+
         return redirect()->intended(route('me'));
     }
 

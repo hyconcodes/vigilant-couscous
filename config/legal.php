@@ -8,6 +8,8 @@ return [
 
     'privacy_url' => env('LEGAL_PRIVACY_URL', '/privacy'),
 
+    'contact_email' => env('CONTACT_EMAIL'),
+
     'password_setup_expire_minutes' => (int) env('PASSWORD_SETUP_EXPIRE_MINUTES', 10080),
 
 ];

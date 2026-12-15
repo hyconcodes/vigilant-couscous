@@ -20,6 +20,13 @@ final class RobotsController extends Controller
             'Disallow: /checkout',
             'Disallow: /generate',
             'Disallow: /learn',
+            'Disallow: /api',
+            'Disallow: /account',
+            'Disallow: /auth',
+            'Disallow: /welcome',
+            'Disallow: /push',
+            'Disallow: /webhooks',
+            'Disallow: /notifications',
             '',
             'Sitemap: '.$sitemap,
         ];
