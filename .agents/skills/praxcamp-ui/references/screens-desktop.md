@@ -23,7 +23,7 @@ Shell and global rules · 1-2 Landing, auth, quiz · 3 Home · 4 Explore · 5-8 
 
 ## 1-2 Landing, auth, quiz
 
-- **Landing:** two-column hero (copy left, a calm illustrated Showcase/step-rail composition right) on `.wash` (dark variant fades into `canvas`); headline "Learn tech from zero." with supporting line "Small steps, real projects, a portfolio you can share." and SEO title `Praxcamp: Learn Tech from Zero`; sections for Topics (7 tiles), How it works (3-step rail laid out horizontally), featured Courses (4-up), "Become a mentor" band with `Apply` secondary button, footer.
+- **Landing:** two-column hero (copy left, a calm illustrated Showcase/step-rail composition right) on `.wash` (dark variant fades into `canvas`); headline "Learn tech from zero." with supporting line "Small steps, real projects, a portfolio you can share." and SEO title `Praxcamp: Learn Tech from Zero`; sections for Topics (7 tiles), How it works (3-step rail laid out horizontally), featured Courses (4-up), "Stuck mid-Step? Ask Beth." band with a primary action, footer.
 - **Auth:** centered 440px card on `surface`, logo above; no split-screen imagery needed. Official Google button above the email form, consent line directly beneath it, then an “or” divider. Google is the primary action; email is secondary. Cancel and invalid-state messages sit above the form.
 - **Profile completion / create password:** centered 440px card, same surface, only the missing fields or password fields. No sidebar.
 - **Quiz:** centered card max 640px, progress segments above, one question per view, `Back` and `Continue` buttons side by side; keyboard: number keys select options, Enter continues. Result page shows the recommended Path large on the left and alternatives stacked on the right. A **never coded** answer makes the **Zero Path** the first recommendation, with an `x-ui.badge` **Start here** label (existing doc badge, no new colour).
@@ -107,7 +107,7 @@ Current pass card with time left in `tabular-nums`, queued pass card, receipts t
 - **Passes:** grant, revoke or refund a pass with confirm and audit note; show queued passes.
 - **Revenue:** read-only totals by plan and period.
 - **Mentor usage:** table by mentor/date range with unique learners, active minutes, Steps completed, Builds completed, Q&A answers; `Export CSV`.
-- **Settings:** Google sign-in on/off, free-preview cap, reminder lead times, highlighted plan, AI quotas; each change shows the old and new value and says "This is logged."
+- **Settings:** Google sign-in on/off, public theme toggle (Xmas tree, two-cord electric lamp or sun/moon celestial), free-preview cap, reminder lead times, highlighted plan, AI quotas; each change shows the old and new value and says "This is logged."
 - **Users and AI usage:** filterable tables; AI usage shows counts, failures, and token totals.
 Destructive or access-affecting actions always confirm in a modal and write the audit log.
 

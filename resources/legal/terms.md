@@ -2,7 +2,7 @@
 
 ## 1. What the platform is
 
-The platform is a project-based learning service. Learners work through Builds made of small Steps, document their work in Showcases, and publish a Portfolio. Approved Mentors and the platform team publish learning content.
+The platform is a project-based learning service. Learners work through Builds made of small Steps, document their work in Showcases, and publish a Portfolio. The platform team publishes learning content.
 
 ## 2. Accounts
 
@@ -18,11 +18,11 @@ Payments are processed by a third-party payment provider. The platform does not 
 
 ## 4. Free content and previews
 
-Some Builds are free. Mentors may mark a limited number of Steps as free previews. Public Path overviews and public Showcases stay open. Your own Showcases, Portfolio and saved Checkpoint answers are never locked.
+Some Builds are free. The platform team may mark a limited number of Steps as free previews. Public Path overviews and public Showcases stay open. Your own Showcases, Portfolio and saved Checkpoint answers are never locked.
 
 ## 5. Content and conduct
 
-Do not upload harmful, illegal, hateful or misleading content. Do not attack the platform, other learners or third-party systems. Do not use the platform for medical, legal or financial advice. Mentors must follow the publisher guide and submit content for review where required.
+Do not upload harmful, illegal, hateful or misleading content. Do not attack the platform, other learners or third-party systems. Do not use the platform for medical, legal or financial advice. The platform team reviews content before it becomes public.
 
 The platform may remove content, restrict accounts or ban accounts that break these terms or put other people at risk.
 

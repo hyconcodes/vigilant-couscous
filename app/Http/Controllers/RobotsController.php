@@ -20,6 +20,7 @@ final class RobotsController extends Controller
             'Disallow: /checkout',
             'Disallow: /generate',
             'Disallow: /learn',
+            'Disallow: /mentor',
             'Disallow: /api',
             'Disallow: /account',
             'Disallow: /auth',

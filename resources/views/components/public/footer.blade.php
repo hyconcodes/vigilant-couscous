@@ -53,7 +53,6 @@
                         <li><a href="{{ route('register') }}" class="flex min-h-11 items-center text-sm text-muted transition hover:text-fg">Sign up</a></li>
                         <li><a href="{{ route('login') }}" class="flex min-h-11 items-center text-sm text-muted transition hover:text-fg">Log in</a></li>
                     @endauth
-                    <li><a href="{{ route('become-a-mentor') }}" class="flex min-h-11 items-center text-sm text-muted transition hover:text-fg">Become a mentor</a></li>
                 </ul>
             </div>
 

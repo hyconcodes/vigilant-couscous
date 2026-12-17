@@ -81,6 +81,17 @@ final class PlatformSettings
         return (bool) Setting::get(SettingKey::GoogleLoginEnabled, false);
     }
 
+    public function publicThemeToggle(): string
+    {
+        $value = Setting::get(SettingKey::PublicThemeToggle);
+
+        return match ($value) {
+            'lamp', 'bulb' => 'lamp',
+            'celestial' => 'celestial',
+            default => 'xmas',
+        };
+    }
+
     public function assistantName(): string
     {
         $name = trim((string) Setting::get(SettingKey::AssistantName));

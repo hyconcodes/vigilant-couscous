@@ -19,7 +19,6 @@ it('renders every public page with one h1 and unique metadata', function () {
         'home' => 'Praxcamp Test: Learn Tech from Zero',
         'how-it-works' => 'How it works: Praxcamp Test',
         'pricing' => 'Pricing: Praxcamp Test',
-        'become-a-mentor' => 'Become a mentor: Praxcamp Test',
         'terms' => 'Terms: Praxcamp Test',
         'privacy' => 'Privacy: Praxcamp Test',
         'contact' => 'Contact: Praxcamp Test',
@@ -36,7 +35,9 @@ it('renders every public page with one h1 and unique metadata', function () {
             ->and($html)->toContain('<link rel="canonical" href="https://public.test')
             ->and($html)->toContain('property="og:title"')
             ->and($html)->toContain('name="twitter:card"')
-            ->and($html)->toContain('<meta name="robots" content="index, follow">');
+            ->and($html)->toContain('<meta name="robots" content="index, follow">')
+            ->and($html)->not->toContain('Mentor')
+            ->and($html)->not->toContain('mentor');
     }
 });
 
@@ -48,7 +49,6 @@ it('adds organization, website and FAQ schema where the FAQ is visible', functio
 
     $this->get(route('pricing'))->assertSee('"@type":"FAQPage"', false);
     $this->get(route('how-it-works'))->assertSee('"@type":"FAQPage"', false);
-    $this->get(route('become-a-mentor'))->assertSee('"@type":"FAQPage"', false);
 });
 
 it('shows the right header actions for guests and signed-in visitors', function () {
@@ -63,11 +63,44 @@ it('shows the right header actions for guests and signed-in visitors', function 
         ->assertDontSee('Sign up');
 });
 
-it('never renders an AI mentor character or invented proof', function () {
+it('promotes Beth and does not promote mentor recruitment', function () {
     $this->get(route('home'))
-        ->assertDontSee('Ask Beth')
-        ->assertDontSee('learning companion')
+        ->assertSee('Beth')
+        ->assertSee('Stuck mid-Step? Ask Beth.')
+        ->assertDontSee('Become a mentor')
+        ->assertDontSee('Mentors when you are stuck')
+        ->assertDontSee('Ask a mentor')
         ->assertDontSee('certificate')
         ->assertDontSee('leaderboard')
         ->assertDontSee('Verified');
+});
+
+it('uses the public theme toggle selected by the admin', function () {
+    Setting::set(SettingKey::PublicThemeToggle, 'lamp');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-theme-variant="lamp"', false)
+        ->assertSee('data-theme-lamp', false)
+        ->assertDontSee('xmas-light', false);
+
+    Setting::set(SettingKey::PublicThemeToggle, 'xmas');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-theme-variant="xmas"', false)
+        ->assertSee('xmas-light', false);
+
+    Setting::set(SettingKey::PublicThemeToggle, 'celestial');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('data-theme-variant="celestial"', false)
+        ->assertSee('data-theme-celestial', false)
+        ->assertSee('celestial-sun', false)
+        ->assertSee('celestial-moon', false);
+});
+
+it('redirects the retired mentor recruitment page home', function () {
+    $this->get('/become-a-mentor')->assertRedirect(route('home'));
 });

@@ -21,7 +21,7 @@ final class HomeController extends Controller
 
         PageMeta::share(
             $brand.': Learn Tech from Zero',
-            $brand.' is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.',
+            $brand.' is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, get help from Beth, share your portfolio.',
         );
 
         $plans = Plan::query()->active()->orderBy('sort_order')->get();
@@ -55,12 +55,12 @@ final class HomeController extends Controller
                 'a' => 'Your first Build, free preview Steps, public Path overviews and public Showcases. Your own Showcases and Portfolio are never locked, even without a pass.',
             ],
             [
-                'q' => 'Can I learn on my phone?',
-                'a' => 'Yes. It is built to work well on a phone first. For serious coding later a laptop helps, even a shared one.',
+                'q' => 'Who helps when I am stuck?',
+                'a' => 'Beth, the learning companion, can explain the part you are on, break it down, or walk you through it step by step.',
             ],
             [
-                'q' => 'Who are the mentors?',
-                'a' => 'Approved mentors who enjoy teaching complete beginners.',
+                'q' => 'Can I learn on my phone?',
+                'a' => 'Yes. It is built to work well on a phone first. For serious coding later a laptop helps, even a shared one.',
             ],
         ];
 
@@ -74,7 +74,7 @@ final class HomeController extends Controller
             'steps' => [
                 ['title' => 'Tell us your goal', 'body' => 'A short quiz on what you want and where you are today.'],
                 ['title' => 'Follow your Path', 'body' => 'Beginners start on the Zero Path, one small step at a time.'],
-                ['title' => 'Build and get help', 'body' => 'Do real checkpoints. Ask a mentor when you are stuck.'],
+                ['title' => 'Build and get help', 'body' => 'Do real checkpoints. Ask Beth when you are stuck.'],
                 ['title' => 'Share your Showcase', 'body' => 'Turn what you built into a page you can show anyone.'],
             ],
             'available' => (bool) config('features.pass_checkout', true),

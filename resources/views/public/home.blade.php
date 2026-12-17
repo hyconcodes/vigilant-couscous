@@ -49,7 +49,7 @@
 
     <x-public.section tone="canvas">
         <x-public.section-header
-            title="A Path, a mentor, and proof of your work"
+            title="A Path, Beth, and proof of your work"
             lead="Everything you need to keep moving, without a giant lesson in the way."
         />
 
@@ -61,11 +61,11 @@
                 <x-public.mockups.path-rail />
             </x-public.feature-card>
 
-            <x-public.feature-card eyebrow="Help" title="Mentors when you are stuck" :inverted="true">
+            <x-public.feature-card eyebrow="Help" title="Beth, when you are stuck" :inverted="true">
                 <p class="mb-4 text-sm leading-relaxed">
-                    Ask a question on the Step you are on. An approved mentor answers in the same place.
+                    Highlight anything in the Step and ask Beth. She explains it in the context of what you are building.
                 </p>
-                <x-public.mockups.mentor-chat />
+                <x-public.mockups.beth-chat />
             </x-public.feature-card>
 
             <x-public.feature-card eyebrow="Small steps" title="Real projects, small steps" :inverted="true">
@@ -176,14 +176,14 @@
         <div class="rounded-card bg-fg p-6 text-canvas md:flex md:items-center md:justify-between md:gap-10 md:p-10">
             <div class="max-w-2xl">
                 <h2 class="text-[clamp(28px,3.5vw,40px)] font-bold leading-[1.1] tracking-[-0.02em]">
-                    Teach complete beginners
+                    Stuck mid-Step? Ask Beth.
                 </h2>
                 <p class="mt-3 text-sm leading-relaxed text-canvas/75 md:text-base">
-                    Share what you know in small, clear steps. Approved mentors publish Builds and answer learners’ questions.
+                    Beth is the learning companion inside every Step. Highlight a sentence, a command or a code snippet and ask her to explain it, break it down or walk you through it.
                 </p>
             </div>
-            <x-ui.button href="{{ route('become-a-mentor') }}" class="mt-6 w-auto shrink-0 md:mt-0">
-                Become a mentor
+            <x-ui.button href="{{ auth()->check() ? route('me') : route('register') }}" class="mt-6 w-auto shrink-0 md:mt-0">
+                {{ auth()->check() ? 'Continue learning' : 'Start learning with Beth' }}
             </x-ui.button>
         </div>
     </x-public.section>

@@ -21,6 +21,8 @@ new class extends Component
 
     public bool $googleLoginEnabled = false;
 
+    public string $publicThemeToggle = 'xmas';
+
     public string $assistantName = 'Beth';
 
     public $assistantAvatar = null;
@@ -57,6 +59,7 @@ new class extends Component
             'platformTagline' => ['required', 'string', 'max:120'],
             'contactEmail' => ['nullable', 'email', 'max:255'],
             'googleLoginEnabled' => ['boolean'],
+            'publicThemeToggle' => ['required', 'in:xmas,lamp,celestial'],
             'assistantName' => ['required', 'string', 'max:40'],
             'assistantAvatar' => ['nullable', 'image', 'max:4096'],
             'freePreviewsPerBuild' => ['nullable', 'integer', 'min:0', 'max:20'],
@@ -74,6 +77,7 @@ new class extends Component
             SettingKey::PlatformTagline->value => $this->platformTagline,
             SettingKey::ContactEmail->value => $this->contactEmail !== '' ? $this->contactEmail : null,
             SettingKey::GoogleLoginEnabled->value => $this->googleLoginEnabled,
+            SettingKey::PublicThemeToggle->value => $this->publicThemeToggle,
             SettingKey::AssistantName->value => $this->assistantName,
             SettingKey::FreePreviewsPerBuild->value => $this->intOrNull($this->freePreviewsPerBuild),
             SettingKey::DayPassReminderHours->value => $this->intOrNull($this->dayPassReminderHours),
@@ -319,6 +323,7 @@ new class extends Component
         $this->platformTagline = (string) Setting::get(SettingKey::PlatformTagline);
         $this->contactEmail = (string) (Setting::get(SettingKey::ContactEmail) ?? '');
         $this->googleLoginEnabled = app(PlatformSettings::class)->googleLoginEnabled();
+        $this->publicThemeToggle = app(PlatformSettings::class)->publicThemeToggle();
         $this->assistantName = app(PlatformSettings::class)->assistantName();
         $this->freePreviewsPerBuild = $this->stringValue(Setting::get(SettingKey::FreePreviewsPerBuild) ?? SettingKey::FreePreviewsPerBuild->default());
         $this->dayPassReminderHours = $this->stringValue(Setting::get(SettingKey::DayPassReminderHours) ?? SettingKey::DayPassReminderHours->default());
@@ -471,6 +476,77 @@ new class extends Component
             </label>
 
             @error('googleLoginEnabled')
+                <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p>
+            @enderror
+        </section>
+
+        <section class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Public theme toggle</h2>
+            <p class="mt-1 text-sm text-muted">
+                Choose the icon shown in the public navbar. Both switch light and dark mode; the Xmas tree sparkles when tapped.
+            </p>
+
+            <div class="mt-5 grid gap-3 sm:grid-cols-3">
+                <label @class([
+                    'flex cursor-pointer items-start gap-3 rounded-control border p-4',
+                    'border-brand-fg bg-brand-50' => $publicThemeToggle === 'xmas',
+                    'border-edge bg-canvas' => $publicThemeToggle !== 'xmas',
+                ])>
+                    <input type="radio" wire:model="publicThemeToggle" value="xmas" class="sr-only">
+                    <svg class="mt-0.5 size-8 shrink-0" viewBox="0 0 32 32" aria-hidden="true">
+                        <path d="M16 3 10 13h3l-5 8h4l-4 6h16l-4-6h4l-5-8h3z" class="fill-success" />
+                        <rect x="14" y="27" width="4" height="3" rx="1" class="fill-amber-ink" />
+                        <circle cx="16" cy="4" r="1.6" class="fill-amber" />
+                        <circle cx="10" cy="16" r="1.4" class="fill-amber" />
+                        <circle cx="22" cy="16" r="1.4" class="fill-brand-fg" />
+                        <circle cx="8" cy="22" r="1.4" class="fill-brand-fg" />
+                        <circle cx="24" cy="22" r="1.4" class="fill-amber" />
+                    </svg>
+                    <span>
+                        <span class="block font-semibold text-fg">Xmas tree</span>
+                        <span class="mt-0.5 block text-xs text-muted">Shining lights around the tree. Default for Christmas.</span>
+                    </span>
+                </label>
+
+                <label @class([
+                    'flex cursor-pointer items-start gap-3 rounded-control border p-4',
+                    'border-brand-fg bg-brand-50' => $publicThemeToggle === 'lamp',
+                    'border-edge bg-canvas' => $publicThemeToggle !== 'lamp',
+                ])>
+                    <input type="radio" wire:model="publicThemeToggle" value="lamp" class="sr-only">
+                    <svg class="mt-0.5 size-8 shrink-0 text-fg" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                        <path d="M16 2v4" class="stroke-edge" />
+                        <path d="M8 12h16l-3-6H11z" class="fill-fg stroke-fg" />
+                        <circle cx="16" cy="15" r="4" class="fill-amber opacity-50" stroke="none" />
+                        <path d="M11 12v12M21 12v12" class="stroke-edge" stroke-linecap="round" />
+                        <circle cx="11" cy="25" r="1.5" class="fill-amber" stroke="none" />
+                        <circle cx="21" cy="25" r="1.5" class="fill-brand-fg" stroke="none" />
+                    </svg>
+                    <span>
+                        <span class="block font-semibold text-fg">Electric lamp</span>
+                        <span class="mt-0.5 block text-xs text-muted">Pull the light cord for light, or the dark cord for dark.</span>
+                    </span>
+                </label>
+
+                <label @class([
+                    'flex cursor-pointer items-start gap-3 rounded-control border p-4',
+                    'border-brand-fg bg-brand-50' => $publicThemeToggle === 'celestial',
+                    'border-edge bg-canvas' => $publicThemeToggle !== 'celestial',
+                ])>
+                    <input type="radio" wire:model="publicThemeToggle" value="celestial" class="sr-only">
+                    <svg class="mt-0.5 size-8 shrink-0" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                        <circle cx="13" cy="17" r="5" class="fill-amber stroke-amber" />
+                        <path d="M13 7v2M13 25v2M3 17h2M21 17h2M6 10l1.5 1.5M18.5 21.5 20 23M6 24l1.5-1.5M18.5 12.5 20 11" class="stroke-amber" stroke-linecap="round" />
+                        <path d="M24 9a6 6 0 1 0 0 12 7 7 0 0 1 0-12Z" class="fill-fg stroke-fg" />
+                    </svg>
+                    <span>
+                        <span class="block font-semibold text-fg">Sun &amp; moon</span>
+                        <span class="mt-0.5 block text-xs text-muted">A smooth orbit from sunlight to moonlight.</span>
+                    </span>
+                </label>
+            </div>
+
+            @error('publicThemeToggle')
                 <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p>
             @enderror
         </section>

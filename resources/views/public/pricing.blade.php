@@ -48,7 +48,7 @@
                 <x-public.section-header title="Included in every pass" />
                 <ul class="mt-6 space-y-3 text-sm leading-relaxed text-muted">
                     <li class="flex gap-3"><span class="text-success-ink" aria-hidden="true">✓</span> Every published Path, Course and Build.</li>
-                    <li class="flex gap-3"><span class="text-success-ink" aria-hidden="true">✓</span> Mentor answers on every Step.</li>
+                    <li class="flex gap-3"><span class="text-success-ink" aria-hidden="true">✓</span> Beth help on every Step.</li>
                     <li class="flex gap-3"><span class="text-success-ink" aria-hidden="true">✓</span> Showcases and a public Portfolio.</li>
                     <li class="flex gap-3"><span class="text-success-ink" aria-hidden="true">✓</span> Community spaces.</li>
                 </ul>

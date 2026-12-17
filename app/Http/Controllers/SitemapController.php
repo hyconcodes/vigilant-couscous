@@ -29,7 +29,6 @@ final class SitemapController extends Controller
         $add(route('home'));
         $add(route('how-it-works'));
         $add(route('pricing'));
-        $add(route('become-a-mentor'));
         $add(route('about'));
         $add(route('contact'));
         $add(route('terms'));

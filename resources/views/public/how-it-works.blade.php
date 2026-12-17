@@ -23,7 +23,7 @@
             <x-public.steps :steps="[
                 ['title' => 'Tell us your goal', 'body' => 'A short quiz on what you want and where you are today. It points you at a starting Path instead of a giant list of everything.'],
                 ['title' => 'Follow your Path', 'body' => 'Beginners start on the Zero Path, one small step at a time. Each Step gives you the next action, not a wall of theory.'],
-                ['title' => 'Build and get help', 'body' => 'Do real checkpoints and save your answers as you go. Ask a mentor when you are stuck on the Step in front of you.'],
+                ['title' => 'Build and get help', 'body' => 'Do real checkpoints and save your answers as you go. Ask Beth to explain the part you are stuck on.'],
                 ['title' => 'Share your Showcase', 'body' => 'Turn what you built into a page you can show anyone. You choose whether it is public, unlisted or private.'],
             ]" />
 
@@ -51,15 +51,15 @@
 
     <x-public.section>
         <div class="grid gap-10 md:grid-cols-[0.9fr_1.1fr] md:items-center">
-            <x-public.mockups.mentor-chat />
+            <x-public.mockups.beth-chat />
 
             <div>
                 <x-public.section-header
-                    title="Help when you are stuck"
-                    lead="Mentor Q&amp;A lives on the Step, so the answer stays with the work."
+                    title="Beth, when you are stuck"
+                    lead="Beth is the learning companion inside every Step."
                 />
                 <p class="mt-4 text-sm leading-relaxed text-muted">
-                    Ask a question in the Step thread. An approved mentor can answer it, and other learners can follow the same answer later.
+                    Highlight a sentence, a command or a code snippet. Ask her to explain it, break it down or walk you through it step by step. She knows the Step you are on, your progress and your Portfolio.
                 </p>
             </div>
         </div>

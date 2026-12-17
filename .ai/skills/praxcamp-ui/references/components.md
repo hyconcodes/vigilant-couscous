@@ -261,5 +261,6 @@ Rules for themed assets:
 - `<x-public.faq>`: native `<details>` / `<summary>`, first item optionally open.
 - `<x-public.cta-band>`: wash card with the goal box.
 - `<x-public.theme-switcher>`: framework-free Light / Dark / System buttons using `data-theme-set` and `window.appTheme`. Never Alpine.
-- Mockups: `path-rail`, `mentor-chat`, `step-card`, `showcase-card`, all markup and tokens, no image files.
+- `<x-public.theme-toggle>`: navbar quick light/dark toggle. Xmas tree default with twinkling lights; two-cord electric lamp (pull one cord for light, the other for dark); or sun/moon celestial toggle with an orbit cross-fade. Chosen by `public_theme_toggle` in Admin → Settings.
+- Mockups: `path-rail`, `beth-chat`, `step-card`, `showcase-card`, all markup and tokens, no image files.
 

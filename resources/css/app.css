@@ -525,6 +525,70 @@
 }
 
 /* ---------- motion (decorative only) ---------- */
+.xmas-light {
+  opacity: 0.5;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: opacity 180ms ease, filter 180ms ease;
+}
+
+.lamp-cord {
+  transition: transform 220ms ease;
+}
+
+.lamp-cord.is-pulled {
+  transform: translateY(5px);
+}
+
+.lamp-cord.is-pushed {
+  transform: translateY(-2px);
+}
+
+[data-theme-lamp] .lamp-glow {
+  opacity: 0.12;
+  transition: opacity 220ms ease, filter 220ms ease;
+}
+
+[data-theme-lamp][data-lamp-on="true"] .lamp-glow {
+  opacity: 0.8;
+  filter: drop-shadow(0 0 5px var(--color-amber));
+}
+
+[data-theme-lamp] .lamp-ray {
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+[data-theme-lamp][data-lamp-on="true"] .lamp-ray {
+  opacity: 0.85;
+}
+
+.celestial-sun,
+.celestial-moon {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+[data-theme-celestial][data-theme="light"] .celestial-sun {
+  opacity: 1;
+  transform: none;
+}
+
+[data-theme-celestial][data-theme="light"] .celestial-moon {
+  opacity: 0;
+  transform: rotate(-120deg) scale(0.35);
+}
+
+[data-theme-celestial][data-theme="dark"] .celestial-sun {
+  opacity: 0;
+  transform: rotate(120deg) scale(0.35);
+}
+
+[data-theme-celestial][data-theme="dark"] .celestial-moon {
+  opacity: 1;
+  transform: none;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html.theme-transition,
   html.theme-transition *,
@@ -562,6 +626,92 @@
     }
     100% {
       box-shadow: 0 0 0 18px rgb(34 184 110 / 0);
+    }
+  }
+
+  [data-theme-toggle].is-celebrating {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--color-amber) 35%, transparent),
+      0 0 18px color-mix(in srgb, var(--color-amber) 45%, transparent);
+  }
+
+  [data-theme-lamp].is-pulling {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--color-amber) 35%, transparent),
+      0 0 18px color-mix(in srgb, var(--color-amber) 45%, transparent);
+  }
+
+  [data-theme-celestial].is-spinning {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--color-amber) 35%, transparent),
+      0 0 20px color-mix(in srgb, var(--color-amber) 45%, transparent);
+  }
+
+  [data-theme-celestial] .celestial-sun,
+  [data-theme-celestial] .celestial-moon {
+    transition:
+      opacity 600ms ease,
+      transform 800ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  [data-theme-toggle].is-celebrating .xmas-light {
+    animation: xmas-twinkle 700ms ease-in-out 2;
+  }
+
+  [data-theme-toggle].is-celebrating .xmas-light--2 {
+    animation-delay: 90ms;
+  }
+
+  [data-theme-toggle].is-celebrating .xmas-light--3 {
+    animation-delay: 180ms;
+  }
+
+  [data-theme-toggle].is-celebrating .xmas-light--4 {
+    animation-delay: 270ms;
+  }
+
+  [data-theme-toggle].is-celebrating .xmas-light--5 {
+    animation-delay: 360ms;
+  }
+
+  @keyframes xmas-twinkle {
+    0%,
+    100% {
+      opacity: 0.35;
+      filter: none;
+    }
+    50% {
+      opacity: 1;
+      filter: drop-shadow(0 0 5px var(--color-amber));
+    }
+  }
+
+  [data-theme-lamp].is-pulling .lamp-glow {
+    animation: lamp-flash 900ms ease-out 2;
+  }
+
+  [data-theme-lamp].is-pulling .lamp-ray {
+    animation: lamp-ray 700ms ease-out 2;
+  }
+
+  @keyframes lamp-flash {
+    0%,
+    100% {
+      opacity: 0.12;
+    }
+    50% {
+      opacity: 0.9;
+      filter: drop-shadow(0 0 8px var(--color-amber));
+    }
+  }
+
+  @keyframes lamp-ray {
+    0%,
+    100% {
+      opacity: 0.2;
+    }
+    50% {
+      opacity: 1;
     }
   }
 }

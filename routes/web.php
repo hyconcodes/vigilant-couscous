@@ -51,7 +51,7 @@ Route::get('/manifest.webmanifest', ManifestController::class)->name('manifest')
 
 Route::get('/', HomeController::class)->name('home');
 Route::get('/how-it-works', [PageController::class, 'howItWorks'])->name('how-it-works');
-Route::get('/become-a-mentor', [PageController::class, 'becomeMentor'])->name('become-a-mentor');
+Route::redirect('/become-a-mentor', '/', 301);
 Route::get('/contact', [PageController::class, 'contact'])->name('contact');
 Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');

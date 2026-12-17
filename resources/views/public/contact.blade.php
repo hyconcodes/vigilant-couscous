@@ -11,7 +11,7 @@
                     Tell us what you are trying to learn.
                 </h1>
                 <p class="mt-5 max-w-2xl text-[18px] leading-relaxed text-muted">
-                    Questions about a Build, a pass or becoming a Mentor? Send a message and we will get back to you.
+                    Questions about a Build, a pass or how Beth works? Send a message and we will get back to you.
                 </p>
             </div>
         </div>

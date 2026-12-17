@@ -75,6 +75,28 @@ it('rejects an out-of-range free preview cap', function () {
         ->assertHasErrors('freePreviewsPerBuild');
 });
 
+it('lets a superadmin choose the public theme toggle style', function () {
+    $admin = User::factory()->superadmin()->create();
+    $this->actingAs($admin);
+
+    Livewire::test('pages::admin.settings.index')
+        ->assertSet('publicThemeToggle', 'xmas')
+        ->set('publicThemeToggle', 'lamp')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Setting::get(SettingKey::PublicThemeToggle))->toBe('lamp')
+        ->and(app(PlatformSettings::class)->publicThemeToggle())->toBe('lamp');
+
+    Livewire::test('pages::admin.settings.index')
+        ->set('publicThemeToggle', 'celestial')
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Setting::get(SettingKey::PublicThemeToggle))->toBe('celestial')
+        ->and(app(PlatformSettings::class)->publicThemeToggle())->toBe('celestial');
+});
+
 it('forbids non-superadmins from settings', function () {
     $learner = User::factory()->create();
 

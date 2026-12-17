@@ -74,6 +74,8 @@ References (read only what you need):
 19. **Social proof renders only from real records.** No learner counts, testimonials, ratings, logos or certificates until real records exist. Leave a commented extension point; never invent proof.
 20. **Never reuse another product’s copy or visuals.** Do not name, imitate or reference a competitor in code, comments, copy, commits or docs.
 21. **The goal box makes no AI call before sign-up.** It only strips, trims, validates and stores the goal in session, then redirects. No external request and no database write.
+22. **Public pages promote Beth, not mentor recruitment.** The learning companion is the public help story. Do not promote mentors, mentor Q&A or “become a mentor” on public pages; the team and superadmin publish content, and mentor applications stay behind sign-in.
+23. **The public navbar theme toggle is admin-controlled.** Xmas tree is the default and sparkles when tapped; the superadmin can switch the public navbar control to a two-cord electric lamp or a sun/moon celestial toggle in Admin > Settings. The lamp's light cord turns light mode on and the dark cord turns dark mode on; the sun and moon orbit and cross-fade. The footer keeps the Light / Dark / System switcher.
 
 ### Colour rules (brand red)
 
@@ -115,7 +117,7 @@ References (read only what you need):
 
 Friendly, encouraging, plain words. Assume the reader is new. Headlines 2-6 words, body 1-2 sentences, CTA verbs: Start, Continue, Mark done, Buy, Publish, Save. Celebrate small wins ("Step done. Nice."). Use realistic local content in seeds and mockups: names like Tobi, Amaka, Chidi, Zainab; topics like HTML basics, Excel for data, Network security 101; prices in ₦ and $. No lorem ipsum. No camp metaphors (campfire, summit, tents); the name is a camp for learning, not a theme.
 
-**Brand copy.** Tagline: **"Learn tech from zero."** Supporting line: **"Small steps, real projects, a portfolio you can share."** The landing hero uses the tagline as the headline and the supporting line directly below it, then one concrete sentence about what the learner will build. Home SEO title: `Praxcamp: Learn Tech from Zero`. Every other public page follows `<Page>: Praxcamp`. Home meta description: `Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, follow mentors, share your portfolio.` Public pages need a unique title and description; this is a documented requirement, not permission to add new SEO features during a rename.
+**Brand copy.** Tagline: **"Learn tech from zero."** Supporting line: **"Small steps, real projects, a portfolio you can share."** The landing hero uses the tagline as the headline and the supporting line directly below it, then one concrete sentence about what the learner will build. Home SEO title: `Praxcamp: Learn Tech from Zero`. Every other public page follows `<Page>: Praxcamp`. Home meta description: `Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, get help from Beth, share your portfolio.` Public pages need a unique title and description; this is a documented requirement, not permission to add new SEO features during a rename.
 
 **Pass copy (use verbatim).**
 - Day Pass, ₦2,000: "24 hours of full access. Learn anything, at any hour that suits you." Button: "Get Day Pass".

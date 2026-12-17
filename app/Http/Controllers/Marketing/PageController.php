@@ -80,38 +80,6 @@ final class PageController extends Controller
         ]);
     }
 
-    public function becomeMentor(PlatformSettings $platform): View
-    {
-        $brand = $platform->name();
-
-        PageMeta::share(
-            'Become a mentor: '.$brand,
-            'Share what you know in small, clear Steps. Approved mentors publish Builds and answer learners\' questions.',
-        );
-
-        $faqs = [
-            [
-                'q' => 'How are mentors paid?',
-                'a' => '[CONFIRM: how mentors are paid]',
-            ],
-            [
-                'q' => 'Do I need to publish a full course?',
-                'a' => 'Start with one Build. You can add more after your first review.',
-            ],
-            [
-                'q' => 'Who reviews my content?',
-                'a' => 'A superadmin reviews every Build before it becomes public.',
-            ],
-        ];
-
-        return view('public.become-a-mentor', [
-            'brand' => $brand,
-            'faqs' => $faqs,
-            'applyUrl' => auth()->check() ? route('mentor.apply') : route('register'),
-            'schemas' => [Schema::faq($faqs)],
-        ]);
-    }
-
     public function contact(PlatformSettings $platform): View
     {
         $brand = $platform->name();
