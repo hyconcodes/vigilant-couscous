@@ -600,7 +600,7 @@ const handleSelection = (event) => {
     const widget = document.querySelector('[data-beth]');
     const target = event.target instanceof Element ? event.target : null;
 
-    if (!widget || (target && target.closest('[data-beth]'))) {
+    if (!widget || widget.dataset.highlightOpen !== '1' || (target && target.closest('[data-beth]'))) {
         return;
     }
 

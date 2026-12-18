@@ -9,9 +9,12 @@ use App\Support\PlatformSettings;
 use App\Support\Seo\PageMeta;
 use App\Support\Seo\Schema;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Str;
 
 final class PageController extends Controller
 {
+    private const LEGAL_LAST_UPDATED = '18 December 2026';
+
     public function howItWorks(PlatformSettings $platform): View
     {
         $brand = $platform->name();
@@ -99,29 +102,88 @@ final class PageController extends Controller
 
     public function terms(PlatformSettings $platform): View
     {
-        return $this->legal($platform, 'terms', 'Terms', 'Terms of use');
+        return $this->legal(
+            $platform,
+            'terms',
+            'Terms',
+            'Terms of Service',
+            'The rules for using Praxcamp, and what you and we agree to.',
+        );
     }
 
     public function privacy(PlatformSettings $platform): View
     {
-        return $this->legal($platform, 'privacy', 'Privacy', 'Privacy Policy');
+        return $this->legal(
+            $platform,
+            'privacy',
+            'Privacy',
+            'Privacy Policy',
+            'What Praxcamp collects, how we use it, and the choices you have.',
+        );
     }
 
-    private function legal(PlatformSettings $platform, string $file, string $title, string $heading): View
+    private function legal(PlatformSettings $platform, string $file, string $title, string $heading, string $description): View
     {
         $brand = $platform->name();
+        $markdown = $this->legalFile($file);
+        $bodyHtml = $this->legalHtml($markdown);
 
-        PageMeta::share(
-            $title.': '.$brand,
-            'The '.$title.' for using '.$brand.', buying passes, publishing content and sharing Showcases.',
-        );
+        PageMeta::share($title.': '.$brand, $description);
 
         return view('public.legal', [
             'brand' => $brand,
             'title' => $heading,
-            'bodyHtml' => MarkdownRenderer::toHtml($this->legalFile($file)),
-            'version' => $file === 'terms' ? (string) config('legal.terms_version') : null,
+            'description' => $description,
+            'bodyHtml' => $bodyHtml,
+            'toc' => $this->legalToc($markdown),
+            'lastUpdated' => self::LEGAL_LAST_UPDATED,
+            'contactEmail' => $this->contactEmail($platform),
         ]);
+    }
+
+    /**
+     * @return list<array{id: string, title: string}>
+     */
+    private function legalToc(string $markdown): array
+    {
+        preg_match_all('/^##\s+(.+)$/m', $markdown, $matches);
+
+        return collect($matches[1] ?? [])
+            ->map(fn (string $title): array => [
+                'id' => $this->legalAnchor($title),
+                'title' => trim($title),
+            ])
+            ->values()
+            ->all();
+    }
+
+    private function legalAnchor(string $title): string
+    {
+        $title = preg_replace('/^\d+\.\s*/', '', trim($title)) ?? $title;
+
+        return Str::slug($title);
+    }
+
+    private function legalHtml(string $markdown): string
+    {
+        $html = MarkdownRenderer::toHtml($markdown);
+        $used = [];
+
+        return preg_replace_callback('/<h2>(.*?)<\/h2>/s', function (array $match) use (&$used): string {
+            $title = trim(strip_tags($match[1]));
+            $base = $this->legalAnchor($title);
+            $id = $base;
+            $suffix = 2;
+
+            while (in_array($id, $used, true)) {
+                $id = $base.'-'.$suffix;
+                $suffix++;
+            }
+
+            $used[] = $id;
+
+            return '<h2 id="'.e($id).'">'.$match[1].'</h2>';
+        }, $html) ?? $html;
     }
 
     private function contactEmail(PlatformSettings $platform): ?string

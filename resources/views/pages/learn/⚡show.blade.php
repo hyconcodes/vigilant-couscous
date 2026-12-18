@@ -312,6 +312,7 @@ new class extends Component
     $doneCount = count(array_intersect($this->completedStepIds, $accessible->pluck('id')->all()));
 @endphp
 
+<div>
 @if (! $current)
     <div class="mx-auto max-w-[900px] px-4 py-8 md:px-6 md:py-12">
         <div class="flex flex-wrap items-center gap-2">
@@ -514,3 +515,4 @@ new class extends Component
     @endif
 </div>
 @endif
+</div>

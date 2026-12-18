@@ -53,68 +53,87 @@
             <div class="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-4 px-4 md:h-16 md:px-6">
                 <x-brand.logo />
 
-                <nav class="hidden items-center gap-1 md:flex" aria-label="Main">
+                <nav class="hidden items-center gap-0.5 lg:flex" aria-label="Main">
                     @auth
-                        <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        @php($navUser = auth()->user())
+                        <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Explore
                         </a>
-                        @if (auth()->user()->role === \App\Enums\Role::Learner || auth()->user()->isSuperadmin())
-                            <a href="{{ route('generate') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
-                                Generate
-                            </a>
-                        @endif
-                        <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Community
                         </a>
-                        <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('me') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             My learning
                         </a>
-                        <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Pricing
                         </a>
-                        <x-ui.pass-status :pass="auth()->user()->activePass()" class="ml-1" />
-                        <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
-                            Portfolio
-                        </a>
-                        @if (auth()->user()->role->canPublish())
-                            <a href="{{ route('studio.dashboard') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
-                                Studio
-                            </a>
-                        @endif
-                        <a href="{{ route('settings') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
-                            Settings
-                        </a>
-                        @can('access-admin')
-                            <a href="{{ route('admin.dashboard') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
-                                Admin
-                            </a>
-                        @endcan
+                        <x-ui.pass-status :pass="$navUser->activePass()" class="ml-1 whitespace-nowrap" />
+
+                        <details class="relative ml-1">
+                            <summary class="inline-flex min-h-10 cursor-pointer list-none items-center gap-2 rounded-control px-2 py-1.5 text-sm font-medium text-fg transition hover:bg-chip" aria-label="Open account menu">
+                                <x-ui.avatar :user="$navUser" size="sm" />
+                                <span class="hidden max-w-[110px] truncate xl:inline">{{ $navUser->name }}</span>
+                                <svg class="size-4 text-subtle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                    <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </summary>
+
+                            <div class="absolute right-0 z-50 mt-2 w-64 rounded-card border border-line bg-raised p-2 shadow-lift">
+                                <div class="border-b border-line px-3 py-2">
+                                    <p class="truncate text-sm font-semibold">{{ $navUser->name }}</p>
+                                    <p class="truncate text-xs text-muted">{{ $navUser->email }}</p>
+                                </div>
+
+                                @if ($navUser->role === \App\Enums\Role::Learner || $navUser->isSuperadmin())
+                                    <a href="{{ route('generate') }}" wire:navigate class="mt-1 block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Generate with AI</a>
+                                @endif
+                                <a href="{{ route('portfolio.show', $navUser->username) }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Portfolio</a>
+                                @if ($navUser->role->canPublish())
+                                    <a href="{{ route('studio.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Studio</a>
+                                @endif
+                                @can('access-admin')
+                                    <a href="{{ route('admin.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Admin</a>
+                                @endcan
+                                <a href="{{ route('settings') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Settings</a>
+
+                                <div class="mt-1 border-t border-line px-1 pb-1 pt-2">
+                                    <p class="px-2 pb-1 text-xs font-semibold uppercase tracking-wide text-subtle">Appearance</p>
+                                    <livewire:theme-switcher variant="menu" />
+                                </div>
+
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit" class="mt-1 block w-full rounded-control px-3 py-2 text-left text-sm text-danger-ink hover:bg-danger-soft">Log out</button>
+                                </form>
+                            </div>
+                        </details>
                     @else
-                        <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('explore') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Explore
                         </a>
-                        <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('community.index') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Community
                         </a>
-                        <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('pricing') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Pricing
                         </a>
-                        <a href="{{ route('about') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('about') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             About
                         </a>
-                        <a href="{{ route('contact') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('contact') }}" wire:navigate wire:current="font-semibold text-brand-fg" class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Contact
                         </a>
-                        <a href="{{ route('login') }}" wire:navigate class="rounded-control px-3 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
+                        <a href="{{ route('login') }}" wire:navigate class="whitespace-nowrap rounded-control px-2.5 py-2 text-sm font-medium text-muted transition hover:bg-chip hover:text-fg">
                             Log in
                         </a>
-                        <a href="{{ route('register') }}" wire:navigate class="btn w-auto px-4">
+                        <x-ui.button href="{{ route('register') }}" wire:navigate class="ml-1 w-auto px-4">
                             Get started
-                        </a>
+                        </x-ui.button>
                     @endauth
                 </nav>
 
-                <div class="flex items-center gap-2 md:hidden">
+                <div class="flex items-center gap-2 lg:hidden">
                     @auth
                         <details class="relative">
                             <summary class="icon-btn list-none" aria-label="Open account menu">

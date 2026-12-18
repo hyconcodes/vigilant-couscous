@@ -136,15 +136,23 @@ it('answers a general question without a Build or Step', function () {
 
 it('shows the Beth bubble on authenticated pages', function () {
     $user = User::factory()->create();
+    $build = Build::factory()->published()->withSteps(1)->create();
 
     $this->actingAs($user)
         ->get(route('me'))
         ->assertOk()
-        ->assertSee('Ask Beth');
+        ->assertSee('Ask Beth')
+        ->assertSee('data-highlight-open="0"', false);
 
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee('Ask Beth');
+        ->assertSee('Ask Beth')
+        ->assertSee('data-highlight-open="0"', false);
+
+    $this->get(route('learn.show', $build))
+        ->assertOk()
+        ->assertSee('Ask Beth')
+        ->assertSee('data-highlight-open="1"', false);
 });
 
 it('blocks Beth on content the learner cannot access', function () {

@@ -15,6 +15,7 @@
     data-conversation-url="{{ route('beth.conversations.show', ['conversation' => '__ID__']) }}"
     data-build-id="{{ $build?->id }}"
     data-step-id="{{ $step?->id }}"
+    data-highlight-open="{{ $build && $step ? '1' : '0' }}"
 >
     <button
         type="button"

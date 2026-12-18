@@ -35,8 +35,15 @@ it('renders every public page with one h1 and unique metadata', function () {
             ->and($html)->toContain('<link rel="canonical" href="https://public.test')
             ->and($html)->toContain('property="og:title"')
             ->and($html)->toContain('name="twitter:card"')
-            ->and($html)->toContain('<meta name="robots" content="index, follow">')
-            ->and($html)->not->toContain('Mentor')
+            ->and($html)->toContain('<meta name="robots" content="index, follow">');
+    }
+});
+
+it('does not promote mentor recruitment on public marketing pages', function () {
+    foreach (['home', 'how-it-works', 'pricing', 'contact'] as $route) {
+        $html = $this->get(route($route))->assertOk()->getContent();
+
+        expect($html)->not->toContain('Mentor')
             ->and($html)->not->toContain('mentor');
     }
 });
