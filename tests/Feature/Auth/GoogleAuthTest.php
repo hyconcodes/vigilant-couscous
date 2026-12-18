@@ -2,11 +2,14 @@
 
 use App\Actions\Auth\GenerateUsername;
 use App\Actions\Auth\ResolveGoogleUser;
+use App\Enums\OtpPurpose;
 use App\Jobs\DownloadAvatar;
+use App\Mail\WelcomeToPraxcamp;
 use App\Models\AuditLog;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Notifications\CreatePasswordNotification;
+use App\Notifications\EmailOtpNotification;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Queue;
 use Laravel\Socialite\Socialite;
@@ -20,6 +23,7 @@ beforeEach(function () {
     ]);
 
     Notification::fake();
+    Mail::fake();
     Queue::fake();
 });
 
@@ -51,7 +55,7 @@ it('creates a complete account for a new Google user', function () {
     Socialite::fake('google', fakeGoogle());
 
     $this->get(route('auth.google.callback'))
-        ->assertRedirect(route('quiz.show'));
+        ->assertRedirect(route('explore'));
 
     $user = User::query()->where('email', 'ada@example.com')->firstOrFail();
 
@@ -66,13 +70,15 @@ it('creates a complete account for a new Google user', function () {
         ->and($user->password_setup_sent_at)->not->toBeNull();
 
     Queue::assertPushed(DownloadAvatar::class);
-    Notification::assertSentTo($user, CreatePasswordNotification::class);
+    Notification::assertSentTo($user, EmailOtpNotification::class, fn (EmailOtpNotification $notification): bool => $notification->purpose === OtpPurpose::PasswordSetup);
+    Mail::assertQueued(WelcomeToPraxcamp::class);
     $this->assertAuthenticatedAs($user);
 
     $this->actingAs($user->fresh());
     $this->get(route('home'))
         ->assertOk()
-        ->assertSee("We emailed you a link to create a password. It's optional.", false);
+        ->assertSee("You can add a password with a 6-digit code. It's optional.", false)
+        ->assertSee('Set a password');
 });
 
 it('keeps a missing Google name empty and requires confirmation', function () {
@@ -82,7 +88,7 @@ it('keeps a missing Google name empty and requires confirmation', function () {
         'email' => 'tayo.ade@example.com',
     ]));
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('quiz.show'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
 
     $user = User::query()->where('email', 'tayo.ade@example.com')->firstOrFail();
 
@@ -95,7 +101,7 @@ it('keeps a missing Google name empty and requires confirmation', function () {
         ->assertSee('Finish your profile')
         ->assertSee('Tayo Ade');
 
-    Notification::assertNotSentTo($user, CreatePasswordNotification::class);
+    Notification::assertNotSentTo($user, EmailOtpNotification::class);
 });
 
 it('logs a returning Google user in through the social account', function () {
@@ -111,7 +117,7 @@ it('logs a returning Google user in through the social account', function () {
         'email' => 'ada@example.com',
     ]));
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('me'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
 
     $this->assertAuthenticatedAs($user);
     expect(User::query()->count())->toBe(1);
@@ -126,7 +132,7 @@ it('links a verified local account with the same email', function () {
 
     Socialite::fake('google', fakeGoogle());
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('me'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
 
     expect($user->fresh()->password)->not->toBeNull()
         ->and($user->fresh()->socialAccounts()->where('provider', 'google')->exists())->toBeTrue();
@@ -142,7 +148,7 @@ it('wipes an unverified local password when Google proves the email', function (
 
     Socialite::fake('google', fakeGoogle());
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('me'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
 
     expect($user->fresh()->password)->toBeNull()
         ->and($user->fresh()->password_set_at)->toBeNull()

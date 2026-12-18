@@ -17,6 +17,9 @@ Beth uses only server-side learner context (current Build/Step, completed and re
 ## Beth conversations are owner-only and resumable
 Every Beth exchange is saved in beth_conversations and beth_messages, titled automatically from the first message. History and continuation are limited to the owner through a policy. Continuing a conversation sends its earlier messages as model context and keeps the original Build/Step where it started; a trailing unanswered user message from a failed run is dropped from context. The panel offers a new chat without creating an empty record until the first message.
 
+## Beth also works outside a Step
+The companion is available on every verified signed-in page. When there is no Build or Step, use `BethContext::forGeneral` and the learner's recent Builds and Portfolio; never require a build_id to ask a general learning question.
+
 ## Write AI learning content for absolute beginners
 Every AI-generated Build, Step, path or playlist must use baby steps, plain words, explicit actions, visible outcomes and interactive checkpoints. Assume the learner has never heard the term tech used this way. Avoid jargon and vague instructions; name what to click, type or check, and say what to do when it fails.
 

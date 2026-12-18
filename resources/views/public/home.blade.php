@@ -27,10 +27,10 @@
         <section class="mx-auto max-w-[1120px] px-4 pt-6 md:px-8">
             <div class="card flex flex-wrap items-center justify-between gap-3 border border-brand-100 p-4">
                 <p class="text-sm text-muted">
-                    We emailed you a link to create a password. It's optional.
+                    You can add a password with a 6-digit code. It's optional.
                 </p>
-                <a href="{{ route('settings') }}" class="text-sm font-medium text-brand-fg hover:underline">
-                    Open Settings
+                <a href="{{ route('account.create-password') }}" class="text-sm font-medium text-brand-fg hover:underline">
+                    Set a password
                 </a>
             </div>
         </section>

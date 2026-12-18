@@ -7,3 +7,6 @@ paths:
 
 ## Include the theme head first
 Every layout must include @include('partials.theme-head') as the first thing inside <head>, before styles or content, so the stored theme is applied before paint.
+
+## Show Beth to verified signed-in learners on every page
+The app and public layouts render the Beth companion for authenticated, verified users. The learn player already renders its own Build/Step-aware companion, so global layouts must skip `learn.show` to avoid a duplicate bubble. General pages use the no-Build Beth context.

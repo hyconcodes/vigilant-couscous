@@ -66,6 +66,24 @@ final class BethContext
     }
 
     /**
+     * @return array<string, mixed>
+     */
+    public function forGeneral(User $user): array
+    {
+        return [
+            'learner' => [
+                'name' => $user->name,
+                'role' => $user->role->value,
+            ],
+            'current_build' => null,
+            'current_step' => null,
+            'paths' => [],
+            'recent_builds' => $this->recentBuilds($user),
+            'portfolio' => $this->portfolio($user),
+        ];
+    }
+
+    /**
      * @return list<array<string, mixed>>
      */
     private function pathsContaining(User $user, Build $build): array

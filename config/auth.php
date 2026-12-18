@@ -99,13 +99,6 @@ return [
             'expire' => 60,
             'throttle' => 60,
         ],
-
-        'setup' => [
-            'provider' => 'users',
-            'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
-            'expire' => (int) env('PASSWORD_SETUP_EXPIRE_MINUTES', 10080),
-            'throttle' => 60,
-        ],
     ],
 
     /*

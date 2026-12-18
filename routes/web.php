@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminSubscriberExportController;
 use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethConversationController;
 use App\Http\Controllers\BethStreamController;
@@ -9,6 +10,7 @@ use App\Http\Controllers\Marketing\GoalCaptureController;
 use App\Http\Controllers\Marketing\HomeController;
 use App\Http\Controllers\Marketing\PageController;
 use App\Http\Controllers\Marketing\SelectPlanController;
+use App\Http\Controllers\NewsletterSubscribeController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
@@ -36,7 +38,11 @@ Route::livewire('/welcome/profile', 'pages::welcome.profile')
     ->middleware('auth')
     ->name('welcome.profile');
 
-Route::livewire('/account/create-password/{token}', 'pages::account.create-password')
+Route::livewire('/verify-email', 'pages::auth.verify-email')
+    ->name('verification.notice');
+
+Route::livewire('/account/create-password', 'pages::account.create-password')
+    ->middleware('auth')
     ->name('account.create-password');
 
 Route::post('/goal', GoalCaptureController::class)
@@ -46,6 +52,10 @@ Route::post('/goal', GoalCaptureController::class)
 Route::post('/plans/{plan}/select', SelectPlanController::class)
     ->middleware('throttle:20,1')
     ->name('plans.select');
+
+Route::post('/newsletter', NewsletterSubscribeController::class)
+    ->middleware('throttle:10,1')
+    ->name('newsletter.subscribe');
 
 Route::get('/sitemap.xml', SitemapController::class)->name('sitemap');
 Route::get('/robots.txt', RobotsController::class)->name('robots');
@@ -85,7 +95,7 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('home');
 })->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'profile.complete'])->group(function (): void {
+Route::middleware(['auth', 'verified', 'profile.complete'])->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/account/billing', 'pages::account.billing.index')->name('account.billing');
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
@@ -101,7 +111,7 @@ Route::middleware(['auth', 'profile.complete'])->group(function (): void {
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
 });
 
-Route::middleware(['auth', 'profile.complete', 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
+Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
     Route::livewire('/', 'pages::studio.dashboard')->name('dashboard');
     Route::livewire('/builds/create', 'pages::studio.builds.create')->name('builds.create');
     Route::livewire('/builds/{build:id}/edit', 'pages::studio.builds.edit')->name('builds.edit');
@@ -115,7 +125,7 @@ Route::middleware(['auth', 'profile.complete', 'can:access-studio'])->prefix('st
     Route::livewire('/guide', 'pages::studio.guide')->name('guide');
 });
 
-Route::middleware(['auth', 'profile.complete', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');
@@ -126,5 +136,8 @@ Route::middleware(['auth', 'profile.complete', 'can:access-admin'])->prefix('adm
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');
     Route::livewire('/spaces', 'pages::admin.spaces.index')->name('spaces.index');
     Route::livewire('/ai-usage', 'pages::admin.ai-usage.index')->name('ai-usage.index');
+    Route::livewire('/subscribers', 'pages::admin.subscribers.index')->name('subscribers.index');
+    Route::get('/subscribers/export', AdminSubscriberExportController::class)->name('subscribers.export');
+    Route::livewire('/emails', 'pages::admin.emails.index')->name('emails.index');
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
 });

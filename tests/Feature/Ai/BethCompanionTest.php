@@ -6,6 +6,7 @@ use App\Enums\AiGenerationKind;
 use App\Enums\AiGenerationStatus;
 use App\Enums\StepProgressStatus;
 use App\Models\AiGeneration;
+use App\Models\BethConversation;
 use App\Models\Build;
 use App\Models\Path;
 use App\Models\PathItem;
@@ -108,6 +109,42 @@ it('requires authentication for Beth', function () {
         'selection' => 'some text',
         'build_id' => $build->id,
     ])->assertRedirect(route('login'));
+});
+
+it('answers a general question without a Build or Step', function () {
+    BethAgent::fake(['Start with the Zero Path, then open the first Build.']);
+
+    $user = User::factory()->create();
+
+    $this->actingAs($user);
+
+    $response = $this->post(route('beth.stream'), [
+        'action' => 'custom',
+        'question' => 'Where should I start?',
+    ]);
+
+    $response->assertOk();
+    $content = $response->streamedContent();
+
+    $conversation = BethConversation::query()->firstOrFail();
+
+    expect($content)->toContain('"type":"conversation"')
+        ->and($conversation->build_id)->toBeNull()
+        ->and($conversation->step_id)->toBeNull()
+        ->and($conversation->title)->toBe('Where should I start?');
+});
+
+it('shows the Beth bubble on authenticated pages', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('me'))
+        ->assertOk()
+        ->assertSee('Ask Beth');
+
+    $this->get(route('home'))
+        ->assertOk()
+        ->assertSee('Ask Beth');
 });
 
 it('blocks Beth on content the learner cannot access', function () {

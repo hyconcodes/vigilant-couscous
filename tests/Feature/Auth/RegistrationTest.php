@@ -1,9 +1,18 @@
 <?php
 
 use App\Enums\Currency;
+use App\Enums\OtpPurpose;
 use App\Enums\Role;
+use App\Mail\WelcomeToPraxcamp;
 use App\Models\User;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
+use Tests\Support\Otp;
+
+beforeEach(function () {
+    Notification::fake();
+});
 
 it('does not ask for currency or country at registration', function () {
     $this->get(route('register'))
@@ -12,7 +21,7 @@ it('does not ask for currency or country at registration', function () {
         ->assertDontSee('Two-letter code');
 });
 
-it('registers a learner and creates a profile', function () {
+it('registers an unverified learner and creates a profile', function () {
     Livewire::test('pages::auth.register')
         ->set('name', 'Amaka Obi')
         ->set('username', 'amaka_obi')
@@ -22,7 +31,7 @@ it('registers a learner and creates a profile', function () {
         ->set('termsAccepted', true)
         ->call('register')
         ->assertHasNoErrors()
-        ->assertRedirect(route('me'));
+        ->assertRedirect(route('verification.notice'));
 
     $user = User::query()->where('email', 'amaka@example.com')->firstOrFail();
 
@@ -30,9 +39,64 @@ it('registers a learner and creates a profile', function () {
         ->and($user->username)->toBe('amaka_obi')
         ->and($user->country)->toBeNull()
         ->and($user->preferred_currency)->toBe(Currency::Ngn)
+        ->and($user->email_verified_at)->toBeNull()
         ->and($user->profile)->not->toBeNull();
 
+    $this->assertGuest();
+    Otp::codeFor($user, OtpPurpose::EmailVerification);
+});
+
+it('verifies the code, welcomes the learner and sends them to Explore', function () {
+    Mail::fake();
+
+    Livewire::test('pages::auth.register')
+        ->set('name', 'Amaka Obi')
+        ->set('username', 'amaka_obi')
+        ->set('email', 'amaka@example.com')
+        ->set('password', 'password123')
+        ->set('password_confirmation', 'password123')
+        ->set('termsAccepted', true)
+        ->call('register')
+        ->assertRedirect(route('verification.notice'));
+
+    $user = User::query()->where('email', 'amaka@example.com')->firstOrFail();
+    $code = Otp::codeFor($user, OtpPurpose::EmailVerification);
+
+    session()->put('pending_verification_user_id', $user->id);
+
+    Livewire::test('pages::auth.verify-email')
+        ->set('code', $code)
+        ->call('verify')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('explore'));
+
     $this->assertAuthenticatedAs($user);
+
+    expect($user->fresh()->email_verified_at)->not->toBeNull()
+        ->and($user->fresh()->welcome_email_sent_at)->not->toBeNull();
+
+    Mail::assertQueued(WelcomeToPraxcamp::class);
+});
+
+it('rejects a wrong verification code', function () {
+    Livewire::test('pages::auth.register')
+        ->set('name', 'Amaka Obi')
+        ->set('username', 'amaka_obi')
+        ->set('email', 'amaka@example.com')
+        ->set('password', 'password123')
+        ->set('password_confirmation', 'password123')
+        ->set('termsAccepted', true)
+        ->call('register');
+
+    $user = User::query()->where('email', 'amaka@example.com')->firstOrFail();
+    session()->put('pending_verification_user_id', $user->id);
+
+    Livewire::test('pages::auth.verify-email')
+        ->set('code', '000000')
+        ->call('verify')
+        ->assertHasErrors('code');
+
+    $this->assertGuest();
 });
 
 it('rejects duplicate usernames and emails', function () {

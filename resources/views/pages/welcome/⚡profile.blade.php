@@ -34,7 +34,7 @@ new class extends Component
         $user = auth()->user();
 
         if ($profile->isComplete()) {
-            $this->redirectIntended(route('me'), navigate: true);
+            $this->redirectIntended(route('explore'), navigate: true);
 
             return;
         }
@@ -99,11 +99,10 @@ new class extends Component
 
         event(new ProfileCompleted($user->fresh()));
 
-        $newUser = (bool) session()->pull('auth.new_user', false);
+        session()->pull('auth.new_user');
         $intended = session()->pull('url.intended');
-        $hasGoal = session()->has('pending_goal');
 
-        $this->redirect($intended ?: (($newUser || $hasGoal) ? route('quiz.show') : route('me')), navigate: true);
+        $this->redirect($intended ?: route('explore'), navigate: true);
     }
 };
 ?>

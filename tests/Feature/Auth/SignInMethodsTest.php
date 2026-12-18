@@ -1,8 +1,9 @@
 <?php
 
+use App\Enums\OtpPurpose;
 use App\Models\SocialAccount;
 use App\Models\User;
-use App\Notifications\CreatePasswordNotification;
+use App\Notifications\EmailOtpNotification;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
@@ -49,13 +50,13 @@ it('disconnects Google when a password is set', function () {
     expect($user->fresh()->socialAccounts()->where('provider', 'google')->exists())->toBeFalse();
 });
 
-it('sends a password setup link from settings', function () {
+it('sends a password setup code from settings', function () {
     $user = User::factory()->create(['password' => null, 'password_set_at' => null]);
     $this->actingAs($user);
 
     Livewire::test('pages::settings.index')
         ->call('createPassword')
-        ->assertDispatched('toast');
+        ->assertRedirect(route('account.create-password'));
 
-    Notification::assertSentTo($user, CreatePasswordNotification::class);
+    Notification::assertSentTo($user, EmailOtpNotification::class, fn (EmailOtpNotification $notification): bool => $notification->purpose === OtpPurpose::PasswordSetup);
 });

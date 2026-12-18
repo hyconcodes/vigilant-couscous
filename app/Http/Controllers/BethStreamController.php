@@ -47,7 +47,7 @@ final class BethStreamController extends Controller
                 'action' => ['required', 'in:explain,break_down,step_by_step,custom'],
                 'selection' => ['nullable', 'string', 'max:4000'],
                 'question' => ['nullable', 'string', 'max:1000'],
-                'build_id' => ['required', 'integer', 'exists:builds,id'],
+                'build_id' => ['nullable', 'integer', 'exists:builds,id'],
                 'step_id' => ['nullable', 'integer', 'exists:steps,id'],
                 'conversation_id' => ['nullable', 'integer'],
             ]);
@@ -69,15 +69,21 @@ final class BethStreamController extends Controller
             return response()->json(['message' => 'Highlight something first.'], 422);
         }
 
-        $requestedBuild = Build::query()->findOrFail($validated['build_id']);
+        $requestedBuild = null;
         $requestedStep = null;
 
-        abort_unless($requestedBuild->isVisibleTo($user), 403);
+        if (! empty($validated['build_id'])) {
+            $requestedBuild = Build::query()->findOrFail($validated['build_id']);
 
-        if (! empty($validated['step_id'])) {
-            $requestedStep = Step::query()->where('build_id', $requestedBuild->id)->findOrFail($validated['step_id']);
+            abort_unless($requestedBuild->isVisibleTo($user), 403);
 
-            abort_unless($requestedBuild->accessibleStepsFor($user)->contains('id', $requestedStep->id), 403);
+            if (! empty($validated['step_id'])) {
+                $requestedStep = Step::query()->where('build_id', $requestedBuild->id)->findOrFail($validated['step_id']);
+
+                abort_unless($requestedBuild->accessibleStepsFor($user)->contains('id', $requestedStep->id), 403);
+            }
+        } elseif (! empty($validated['step_id'])) {
+            return response()->json(['message' => 'Choose a Build before asking about a Step.'], 422);
         }
 
         $conversation = null;
@@ -110,10 +116,10 @@ final class BethStreamController extends Controller
 
         $conversation ??= BethConversation::query()->create([
             'user_id' => $user->id,
-            'build_id' => $build->id,
+            'build_id' => $build?->id,
             'step_id' => $step?->id,
             'title' => BethConversationTitle::from($action, $selection, $question),
-            'build_title' => $build->title,
+            'build_title' => $build?->title,
             'step_title' => $step?->title,
             'last_message_at' => now(),
         ]);
@@ -131,7 +137,7 @@ final class BethStreamController extends Controller
 
         $conversation->forceFill([
             'last_message_at' => now(),
-            'build_title' => $conversation->build_title ?: $build->title,
+            'build_title' => $conversation->build_title ?: $build?->title,
             'step_title' => $conversation->step_title ?: $step?->title,
         ])->save();
 
@@ -139,7 +145,9 @@ final class BethStreamController extends Controller
         $startedAt = microtime(true);
         $provider = (string) config('ai.default');
         $model = config('ai.model') ?: null;
-        $learnerContext = $context->for($user, $build, $step);
+        $learnerContext = $build
+            ? $context->for($user, $build, $step)
+            : $context->forGeneral($user);
 
         $generation = AiGeneration::query()->create([
             'user_id' => $user->id,
@@ -148,13 +156,13 @@ final class BethStreamController extends Controller
                 'action' => $action,
                 'selection' => Str::limit($selection, 2000),
                 'question' => Str::limit($question, 1000),
-                'build_id' => $build->id,
+                'build_id' => $build?->id,
                 'step_id' => $step?->id,
                 'conversation_id' => $conversation->id,
             ],
             'status' => AiGenerationStatus::Running,
-            'subject_type' => $build->getMorphClass(),
-            'subject_id' => $build->id,
+            'subject_type' => $build?->getMorphClass(),
+            'subject_id' => $build?->id,
         ]);
 
         $instructions = $this->instructions($assistantName, $learnerContext);
@@ -253,11 +261,11 @@ final class BethStreamController extends Controller
      * Conversations keep the Build and Step they started from. Fall back to the
      * current page only when the saved context no longer exists.
      *
-     * @return array{0: Build, 1: ?Step}
+     * @return array{0: ?Build, 1: ?Step}
      */
     private function resolveContext(
         ?BethConversation $conversation,
-        Build $requestedBuild,
+        ?Build $requestedBuild,
         ?Step $requestedStep,
         User $user,
     ): array {
@@ -275,10 +283,14 @@ final class BethStreamController extends Controller
                 abort_unless($savedBuild->isVisibleTo($user), 403);
 
                 $build = $savedBuild;
+
+                if ($step && $step->build_id !== $build->id) {
+                    $step = null;
+                }
             }
         }
 
-        if ($conversation->step_id) {
+        if ($conversation->step_id && $build) {
             $savedStep = Step::query()->where('build_id', $build->id)->find($conversation->step_id);
 
             if ($savedStep) {
@@ -286,6 +298,10 @@ final class BethStreamController extends Controller
 
                 $step = $savedStep;
             }
+        }
+
+        if ($build && $step && $step->build_id !== $build->id) {
+            $step = null;
         }
 
         return [$build, $step];
@@ -323,7 +339,9 @@ final class BethStreamController extends Controller
         return <<<TEXT
 You are {$assistantName}, the learning companion inside Praxcamp.
 
-You know this learner's current Build, Step, progress, Paths, recent Builds, Portfolio and owned content from the server context below. Use it to connect your answer to what they are actually doing. Never invent progress, completed work, portfolio items or links.
+You know this learner's current Build and Step when present, plus progress, Paths, recent Builds, Portfolio and owned content from the server context below. Use it to connect your answer to what they are actually doing. Never invent progress, completed work, portfolio items or links.
+
+If there is no current Build or Step, help with the learner's general learning question and use their recent work for context.
 
 Learner context:
 ```json

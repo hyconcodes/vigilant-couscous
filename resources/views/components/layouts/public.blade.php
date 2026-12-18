@@ -55,6 +55,7 @@
         @endif
 
         @vite(['resources/css/app.css', 'resources/js/public.js'])
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         @stack('head')
     </head>
     <body class="min-h-dvh bg-surface font-sans text-fg antialiased">
@@ -69,6 +70,12 @@
         </main>
 
         <x-public.footer :brand="$brand" />
+
+        @auth
+            @if (auth()->user()->hasVerifiedEmail())
+                <x-beth-companion />
+            @endif
+        @endauth
 
         @stack('scripts')
     </body>

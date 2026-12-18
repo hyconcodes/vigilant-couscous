@@ -1,7 +1,9 @@
 <?php
 
 use App\Models\User;
+use App\Notifications\EmailOtpNotification;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 it('logs a learner in', function () {
@@ -15,9 +17,28 @@ it('logs a learner in', function () {
         ->set('password', 'password')
         ->call('login')
         ->assertHasNoErrors()
-        ->assertRedirect(route('me'));
+        ->assertRedirect(route('explore'));
 
     $this->assertAuthenticatedAs($user);
+});
+
+it('sends a code instead of logging in an unverified account', function () {
+    Notification::fake();
+
+    $user = User::factory()->unverified()->create([
+        'email' => 'tobi@example.com',
+        'password' => Hash::make('password'),
+    ]);
+
+    Livewire::test('pages::auth.login')
+        ->set('email', 'tobi@example.com')
+        ->set('password', 'password')
+        ->call('login')
+        ->assertHasNoErrors()
+        ->assertRedirect(route('verification.notice'));
+
+    $this->assertGuest();
+    Notification::assertSentTo($user, EmailOtpNotification::class);
 });
 
 it('rejects invalid credentials', function () {

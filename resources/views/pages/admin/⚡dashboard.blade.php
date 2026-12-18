@@ -2,10 +2,12 @@
 
 use App\Enums\BuildStatus;
 use App\Enums\Role;
+use App\Models\AdminEmail;
 use App\Models\AuditLog;
 use App\Models\Build;
 use App\Models\Course;
 use App\Models\MentorApplication;
+use App\Models\NewsletterSubscriber;
 use App\Models\Path;
 use App\Models\Playlist;
 use App\Models\User;
@@ -24,6 +26,10 @@ new class extends Component
 
     public int $pendingReviews = 0;
 
+    public int $subscribers = 0;
+
+    public int $sentEmails = 0;
+
     public function mount(): void
     {
         Gate::authorize('access-admin');
@@ -32,6 +38,8 @@ new class extends Component
         $this->mentors = User::query()->where('role', Role::Mentor)->count();
         $this->learners = User::query()->where('role', Role::Learner)->count();
         $this->auditEntries = AuditLog::query()->count();
+        $this->subscribers = NewsletterSubscriber::query()->active()->count();
+        $this->sentEmails = AdminEmail::query()->count();
         $this->pendingReviews = collect([Build::class, Course::class, Playlist::class, Path::class])
             ->sum(fn (string $modelClass): int => $modelClass::query()->where('status', BuildStatus::PendingReview)->count());
     }
@@ -134,6 +142,20 @@ new class extends Component
             <div>
                 <h2 class="text-lg font-bold">Topics</h2>
                 <p class="mt-1 text-sm text-muted">Group Builds and Courses by topic.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.emails.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Compose email</h2>
+                <p class="mt-1 text-sm text-muted">Send a branded message to users, mentors or subscribers. {{ $sentEmails }} sent.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.subscribers.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Learning tips subscribers</h2>
+                <p class="mt-1 text-sm text-muted">{{ $subscribers }} active from the public footer.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>

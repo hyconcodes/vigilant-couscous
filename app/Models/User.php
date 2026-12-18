@@ -6,6 +6,8 @@ use App\Contracts\HasAccess;
 use App\Enums\Currency;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -17,12 +19,12 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
-#[Fillable(['name', 'username', 'email', 'email_verified_at', 'password', 'password_set_at', 'password_setup_sent_at', 'username_changed_at', 'role', 'preferred_currency', 'country', 'banned_at', 'banned_reason', 'banned_by'])]
+#[Fillable(['name', 'username', 'email', 'email_verified_at', 'welcome_email_sent_at', 'password', 'password_set_at', 'password_setup_sent_at', 'username_changed_at', 'role', 'preferred_currency', 'country', 'banned_at', 'banned_reason', 'banned_by'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPushSubscriptions, Notifiable;
+    use HasFactory, HasPushSubscriptions, MustVerifyEmailTrait, Notifiable;
 
     /**
      * Get the attributes that should be cast.
@@ -33,6 +35,7 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'welcome_email_sent_at' => 'datetime',
             'password' => 'hashed',
             'password_set_at' => 'datetime',
             'password_setup_sent_at' => 'datetime',

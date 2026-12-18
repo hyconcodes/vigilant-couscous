@@ -1,4 +1,4 @@
-@props(['build', 'step'])
+@props(['build' => null, 'step' => null])
 
 @php
     $assistant = app(\App\Support\PlatformSettings::class);
@@ -13,17 +13,17 @@
     data-stream-url="{{ route('beth.stream') }}"
     data-conversations-url="{{ route('beth.conversations.index') }}"
     data-conversation-url="{{ route('beth.conversations.show', ['conversation' => '__ID__']) }}"
-    data-build-id="{{ $build->id }}"
+    data-build-id="{{ $build?->id }}"
     data-step-id="{{ $step?->id }}"
 >
     <button
         type="button"
         data-beth-open
-        class="fixed bottom-24 right-4 z-40 inline-flex items-center gap-2 rounded-pill border border-line bg-raised py-1.5 pl-1.5 pr-4 text-sm font-semibold text-fg shadow-lift transition hover:bg-chip md:bottom-6 md:right-6"
+        class="fixed bottom-24 right-4 z-40 inline-flex items-center gap-2 rounded-pill border border-line bg-raised py-1.5 pl-1.5 pr-1.5 text-sm font-semibold text-fg shadow-lift transition hover:bg-chip sm:pr-4 md:bottom-6 md:right-6"
         aria-label="Ask {{ $assistantName }}"
     >
         <img src="{{ $assistantAvatar }}" alt="" class="size-9 rounded-full object-cover">
-        <span>Ask {{ $assistantName }}</span>
+        <span class="hidden sm:inline">Ask {{ $assistantName }}</span>
     </button>
 
     <div data-beth-backdrop class="fixed inset-0 z-40 hidden bg-scrim" aria-hidden="true"></div>

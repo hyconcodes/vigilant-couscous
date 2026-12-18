@@ -50,5 +50,5 @@ it('does not show the form when the profile is complete', function () {
 
     $this->actingAs($user)
         ->get(route('welcome.profile'))
-        ->assertRedirect(route('me'));
+        ->assertRedirect(route('explore'));
 });

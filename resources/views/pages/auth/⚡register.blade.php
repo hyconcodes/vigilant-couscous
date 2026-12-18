@@ -1,8 +1,9 @@
 <?php
 
+use App\Actions\Auth\EmailOtpService;
 use App\Actions\Auth\RegisterUser;
+use App\Enums\OtpPurpose;
 use App\Rules\NotReservedUsername;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -46,10 +47,11 @@ new class extends Component
 
         $user = app(RegisterUser::class)->handle($validated);
 
-        Auth::login($user);
-        session()->regenerate();
+        app(EmailOtpService::class)->send($user, OtpPurpose::EmailVerification);
 
-        $this->redirect(session()->has('pending_goal') ? route('quiz.show') : route('me'), navigate: true);
+        session()->put('pending_verification_user_id', $user->id);
+
+        $this->redirect(route('verification.notice'), navigate: true);
     }
 };
 ?>

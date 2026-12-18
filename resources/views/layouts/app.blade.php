@@ -159,6 +159,14 @@
             {{ $slot }}
         </main>
 
+        @auth
+            @if (auth()->user()->hasVerifiedEmail())
+                @unless (request()->routeIs('learn.show'))
+                    <x-beth-companion />
+                @endunless
+            @endif
+        @endauth
+
         <footer class="border-t border-line bg-canvas">
             <div class="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6">
                 <p>&copy; {{ date('Y') }} {{ $platform->name() }}. Learner-documented proof of work.</p>

@@ -16,6 +16,43 @@
                     Learn tech from zero. Small steps, real projects, a portfolio you can share.
                 </p>
 
+                <div class="mt-6">
+                    <h2 class="text-xs font-bold uppercase tracking-wide text-subtle">Get learning tips and updates</h2>
+                    <p class="mt-2 text-sm leading-relaxed text-muted">
+                        Short, useful emails on learning, building and sharing your work. No noise.
+                    </p>
+
+                    <form method="POST" action="{{ route('newsletter.subscribe') }}" class="mt-3">
+                        @csrf
+                        <input type="text" name="website" value="" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+                        <label for="newsletter_email" class="sr-only">Email address</label>
+                        <div class="flex flex-col gap-2 sm:flex-row">
+                            <input
+                                id="newsletter_email"
+                                name="newsletter_email"
+                                type="email"
+                                value="{{ old('newsletter_email') }}"
+                                placeholder="you@example.com"
+                                autocomplete="email"
+                                required
+                                class="field min-h-11 flex-1 @error('newsletter_email') field-error @enderror"
+                            >
+                            <button type="submit" class="btn w-full sm:w-auto">
+                                Subscribe
+                            </button>
+                        </div>
+
+                        @error('newsletter_email')
+                            <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p>
+                        @enderror
+
+                        @if (session('newsletter_status'))
+                            <p class="mt-2 text-xs font-medium text-success-ink">{{ session('newsletter_status') }}</p>
+                        @endif
+                    </form>
+                </div>
+
                 @if ($whatsapp)
                     <a
                         href="{{ $whatsapp }}"

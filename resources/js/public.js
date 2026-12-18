@@ -1,4 +1,5 @@
 import './theme';
+import './beth';
 
 const closeMenus = () => {
     document.querySelectorAll('[data-public-menu][open]').forEach((menu) => {

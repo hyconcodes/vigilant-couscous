@@ -509,6 +509,8 @@ new class extends Component
         </section>
     </div>
 
-    <x-beth-companion :build="$build" :step="$current" />
+    @if (! auth()->check() || auth()->user()->hasVerifiedEmail())
+        <x-beth-companion :build="$build" :step="$current" />
+    @endif
 </div>
 @endif

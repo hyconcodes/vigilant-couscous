@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Actions\Auth\LinkSocialAccount;
 use App\Actions\Auth\ResolveGoogleUser;
+use App\Actions\Auth\SendWelcomeEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -84,17 +85,14 @@ final class GoogleAuthController extends Controller
         Auth::login($result['user'], true);
         $request->session()->regenerate();
 
-        if ($result['created']) {
-            $request->session()->put('auth.new_user', true);
+        $goal = $request->session()->get('pending_goal');
 
-            return redirect()->route('quiz.show');
-        }
+        app(SendWelcomeEmail::class)->handle(
+            $result['user']->fresh(),
+            is_string($goal) ? $goal : null,
+        );
 
-        if ($request->session()->has('pending_goal')) {
-            return redirect()->route('quiz.show');
-        }
-
-        return redirect()->intended(route('me'));
+        return redirect()->intended(route('explore'));
     }
 
     /**

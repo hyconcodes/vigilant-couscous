@@ -1,9 +1,12 @@
 <?php
 
 use App\Models\User;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
-it('sends a new email registration to the quiz when a goal is waiting', function () {
+it('keeps the goal while sending a new email registration to verification', function () {
+    Notification::fake();
+
     $this->withSession(['pending_goal' => 'Learn CSS']);
 
     Livewire::test('pages::auth.register')
@@ -15,7 +18,7 @@ it('sends a new email registration to the quiz when a goal is waiting', function
         ->set('termsAccepted', true)
         ->call('register')
         ->assertHasNoErrors()
-        ->assertRedirect(route('quiz.show'));
+        ->assertRedirect(route('verification.notice'));
 
     expect(User::query()->where('email', 'amaka.goal@example.com')->exists())->toBeTrue()
         ->and(session('pending_goal'))->toBe('Learn CSS');

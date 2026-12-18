@@ -1,9 +1,9 @@
 ---
 paths:
-  - app/Notifications/CreatePasswordNotification.php
+  - app/Notifications/**
 ---
 
 # Notifications
 
-## Password setup links come only from the setup broker
-Create password setup links with Password::broker('setup'); they are single-use, expire after PASSWORD_SETUP_EXPIRE_MINUTES (default 7 days), and support on-demand resend from Settings. Never send a non-expiring password link.
+## OTP emails use the branded template
+All email one-time codes go through EmailOtpNotification and mail.otp. Never send a code as a link or log it. Codes are hashed, single-use, expire after 10 minutes, allow five attempts and use a 60-second resend cooldown. Transactional and admin email use the shared branded mail layout with the platform logo.

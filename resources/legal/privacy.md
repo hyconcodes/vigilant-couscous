@@ -19,7 +19,7 @@ If Google provides a profile picture, a copy is downloaded to the platform’s s
 - To create and secure your account.
 - To save your progress and show your Portfolio.
 - To confirm pass payments and provide access.
-- To send service messages such as receipts, password setup links and security notices.
+- To send service messages such as receipts, login and password verification codes, welcome email and security notices.
 - To review content, prevent abuse and keep the platform safe.
 
 ## 4. Sharing

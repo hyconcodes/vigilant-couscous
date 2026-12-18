@@ -1,12 +1,15 @@
 <?php
 
-use App\Actions\Auth\SendCreatePasswordLink;
+use App\Actions\Auth\EmailOtpService;
+use App\Actions\Auth\SendPasswordSetupCode;
 use App\Actions\Profile\UpdateProfile;
+use App\Enums\OtpPurpose;
 use App\Rules\NotReservedUsername;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -96,6 +99,7 @@ new class extends Component
     public function saveProfile(): void
     {
         $user = auth()->user();
+        $emailChanged = Str::lower(trim($this->email)) !== $user->email;
 
         $this->username = Str::lower(trim($this->username));
 
@@ -187,6 +191,17 @@ new class extends Component
         }
 
         $user->refresh();
+
+        if ($emailChanged) {
+            app(EmailOtpService::class)->send($user, OtpPurpose::EmailVerification, false);
+
+            session()->put('pending_verification_user_id', $user->id);
+
+            $this->redirect(route('verification.notice'), navigate: true);
+
+            return;
+        }
+
         $this->dispatch('toast', type: 'success', message: 'Profile saved.');
     }
 
@@ -229,15 +244,25 @@ new class extends Component
         $this->dispatch('toast', type: 'success', message: 'Password updated.');
     }
 
-    public function createPassword(SendCreatePasswordLink $sendLink): void
+    public function createPassword(SendPasswordSetupCode $sendCode): void
     {
-        $sendLink->handle(auth()->user());
+        $user = auth()->user();
 
-        $this->dispatch(
-            'toast',
-            type: 'success',
-            message: 'If this account can use email sign-in, we sent a link. Check your inbox.',
-        );
+        if ($user->hasPassword()) {
+            $this->dispatch('toast', type: 'error', message: 'This account already has a password. Use Change password instead.');
+
+            return;
+        }
+
+        try {
+            $sendCode->handle($user);
+        } catch (ValidationException $exception) {
+            $this->dispatch('toast', type: 'error', message: collect($exception->errors())->flatten()->first() ?? 'Wait before requesting another code.');
+
+            return;
+        }
+
+        $this->redirect(route('account.create-password'), navigate: true);
     }
 
     public function disconnectGoogle(): void
@@ -489,7 +514,7 @@ new class extends Component
 
             @if ($this->googleAccount && ! $this->hasPassword)
                 <p class="py-2 text-xs text-muted">
-                    Create a password before disconnecting Google, otherwise you will have no way to sign in.
+                    Add a password before disconnecting Google, otherwise you will have no way to sign in. We will email you a 6-digit code.
                 </p>
             @endif
 

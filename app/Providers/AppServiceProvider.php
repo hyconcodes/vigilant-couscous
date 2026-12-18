@@ -6,7 +6,7 @@ use App\Ai\AiGateway;
 use App\Ai\LaravelAiGateway;
 use App\Contracts\HasAccess;
 use App\Events\ProfileCompleted;
-use App\Listeners\SendCreatePasswordLinkForCompletedProfile;
+use App\Listeners\SendPasswordSetupCodeForCompletedProfile;
 use App\Models\User;
 use App\Services\Access\AccessGate;
 use App\Services\Payments\BachsClient;
@@ -35,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::define('access-admin', fn (User $user): bool => $user->isSuperadmin());
         Gate::define('access-studio', fn (User $user): bool => $user->role->canPublish());
 
-        Event::listen(ProfileCompleted::class, SendCreatePasswordLinkForCompletedProfile::class);
+        Event::listen(ProfileCompleted::class, SendPasswordSetupCodeForCompletedProfile::class);
 
         // S3/R2 temporary uploads do not support multiple files; keep Livewire's
         // temporary files local and move the final file to R2 explicitly.

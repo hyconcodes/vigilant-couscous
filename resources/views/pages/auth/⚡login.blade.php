@@ -1,5 +1,8 @@
 <?php
 
+use App\Actions\Auth\EmailOtpService;
+use App\Enums\OtpPurpose;
+use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
@@ -29,11 +32,11 @@ new class extends Component
             ]);
         }
 
-        if (! Auth::attempt([
+        if (! Auth::validate([
             'email' => Str::lower($this->email),
             'password' => $this->password,
             'banned_at' => null,
-        ], $this->remember)) {
+        ])) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages([
@@ -41,10 +44,28 @@ new class extends Component
             ]);
         }
 
+        $user = User::query()->whereRaw('lower(email) = ?', [Str::lower($this->email)])->firstOrFail();
+
         RateLimiter::clear($key);
+
+        if (! $user->hasVerifiedEmail()) {
+            try {
+                app(EmailOtpService::class)->send($user, OtpPurpose::EmailVerification);
+            } catch (ValidationException) {
+                // A recent code is still active; go straight to the code screen.
+            }
+
+            session()->put('pending_verification_user_id', $user->id);
+
+            $this->redirect(route('verification.notice'), navigate: true);
+
+            return;
+        }
+
+        Auth::login($user, $this->remember);
         session()->regenerate();
 
-        $this->redirectIntended(session()->has('pending_goal') ? route('quiz.show') : route('me'), navigate: true);
+        $this->redirectIntended(route('explore'), navigate: true);
     }
 };
 ?>

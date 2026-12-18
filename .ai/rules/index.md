@@ -12,7 +12,7 @@ Before planning or editing, check every row for a glob matching the file's path 
 | app/Jobs/DownloadAvatar.php | .ai/rules/jobs.md |
 | resources/views/layouts/** | .ai/rules/layouts.md |
 | app/Http/Controllers/Marketing/** | .ai/rules/marketing.md |
-| app/Notifications/CreatePasswordNotification.php | .ai/rules/notifications.md |
+| app/Notifications/** | .ai/rules/notifications.md |
 | app/Actions/Payments/** | .ai/rules/payments.md |
 | resources/views/components/public/** | .ai/rules/public.md |
 | resources/** | .ai/rules/resources.md |

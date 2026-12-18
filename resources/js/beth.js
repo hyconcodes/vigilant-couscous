@@ -45,8 +45,8 @@ const renderMarkdown = (text) => {
 const bethElement = (widget, selector) => widget.querySelector(selector);
 
 const currentContext = (widget) => ({
-    buildId: bethConversation?.build_id ?? widget.dataset.buildId,
-    stepId: bethConversation ? bethConversation.step_id : widget.dataset.stepId,
+    buildId: bethConversation ? bethConversation.build_id : (widget.dataset.buildId || null),
+    stepId: bethConversation ? bethConversation.step_id : (widget.dataset.stepId || null),
 });
 
 const setSubtitle = (widget, text = '') => {
