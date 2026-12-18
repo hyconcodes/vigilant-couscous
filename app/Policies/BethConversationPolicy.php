@@ -1,0 +1,19 @@
+<?php
+
+namespace App\Policies;
+
+use App\Models\BethConversation;
+use App\Models\User;
+
+class BethConversationPolicy
+{
+    public function view(User $user, BethConversation $conversation): bool
+    {
+        return $conversation->user_id === $user->id;
+    }
+
+    public function update(User $user, BethConversation $conversation): bool
+    {
+        return $conversation->user_id === $user->id;
+    }
+}

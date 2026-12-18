@@ -13,7 +13,7 @@ final class StepBlocksValidator
      * @param  array<string, mixed>  $output
      * @return array{blocks: list<array<string, mixed>>}
      */
-    public function validate(array $output): array
+    public function validate(array $output, bool $allowImages = true): array
     {
         $blocks = $output['blocks'] ?? null;
 
@@ -21,8 +21,13 @@ final class StepBlocksValidator
             throw new InvalidAiOutputException('The Step needs at least one block.');
         }
 
+        $blocks = $this->prepareImageBlocks($blocks, $allowImages);
+
         try {
-            $blocks = BlockSchema::validateOrFail(BlockSchema::normalize($blocks));
+            $blocks = BlockSchema::validateOrFail(
+                BlockSchema::normalize($blocks),
+                allowImagePlaceholders: $allowImages,
+            );
         } catch (ValidationException $exception) {
             throw new InvalidAiOutputException(collect($exception->errors())->flatten()->first() ?? 'A block is invalid.');
         }
@@ -42,5 +47,26 @@ final class StepBlocksValidator
         }
 
         return ['blocks' => $blocks];
+    }
+
+    /**
+     * @param  array<int, mixed>  $blocks
+     * @return array<int, mixed>
+     */
+    private function prepareImageBlocks(array $blocks, bool $allowImages): array
+    {
+        $blocks = BlockSchema::sanitizeAiImageBlocks($blocks);
+
+        return array_values(array_filter($blocks, function (mixed $block) use ($allowImages): bool {
+            if (! is_array($block) || ($block['type'] ?? null) !== BlockType::Image->value) {
+                return true;
+            }
+
+            if (! $allowImages) {
+                return false;
+            }
+
+            return trim((string) ($block['data']['suggestion'] ?? '')) !== '';
+        }));
     }
 }

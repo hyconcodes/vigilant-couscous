@@ -129,7 +129,7 @@ new class extends Component
             'links' => ['array', 'max:5'],
             'links.*.label' => ['nullable', 'string', 'max:40'],
             'links.*.url' => ['nullable', 'url', 'max:255'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
+            'avatar' => ['nullable', 'image', 'max:30720'],
         ]);
 
         $links = collect($this->links)
@@ -297,7 +297,7 @@ new class extends Component
                         accept="image/jpeg,image/png,image/webp"
                         class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                     >
-                    <p class="text-xs text-muted">JPG, PNG or WebP, up to 2 MB. Stored on Cloudflare R2.</p>
+                    <p class="text-xs text-muted">JPG, PNG or WebP, up to 30 MB. Stored on Cloudflare R2.</p>
                     @error('avatar')
                         <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror

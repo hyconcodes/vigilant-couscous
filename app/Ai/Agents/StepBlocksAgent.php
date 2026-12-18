@@ -23,16 +23,19 @@ class StepBlocksAgent implements Agent, HasStructuredOutput
         return [
             'blocks' => $schema->array()
                 ->items($schema->object(fn (JsonSchema $schema) => [
-                    'type' => $schema->string()->enum(['text', 'code', 'callout', 'checkpoint'])->required(),
+                    'type' => $schema->string()->enum(['text', 'code', 'callout', 'checkpoint', 'image'])->required(),
                     'data' => $schema->object(fn (JsonSchema $schema) => [
                         'markdown' => $schema->string(),
                         'language' => $schema->string(),
                         'filename' => $schema->string(),
                         'code' => $schema->string(),
                         'tone' => $schema->string()->enum(['tip', 'note', 'warning']),
-                        'kind' => $schema->string()->enum(['reflect', 'short_answer', 'link', 'confirm']),
+                        'kind' => $schema->string()->enum(['reflect', 'short_answer', 'link', 'confirm', 'screenshot']),
                         'prompt' => $schema->string(),
                         'required' => $schema->boolean(),
+                        'suggestion' => $schema->string(),
+                        'alt' => $schema->string(),
+                        'caption' => $schema->string(),
                     ])->required(),
                 ]))
                 ->required(),

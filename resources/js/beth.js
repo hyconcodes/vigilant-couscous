@@ -1,6 +1,15 @@
 let bethController = null;
 let bethWidget = null;
 let bethSelection = '';
+let bethConversation = null;
+let bethResumeAttempted = false;
+let bethBusy = false;
+
+const bethActionLabels = {
+    explain: 'Explain',
+    break_down: 'Break down',
+    step_by_step: 'Step by step',
+};
 
 const escapeHtml = (value) =>
     value
@@ -35,7 +44,140 @@ const renderMarkdown = (text) => {
 
 const bethElement = (widget, selector) => widget.querySelector(selector);
 
-const openBeth = (widget, focusQuestion = false) => {
+const currentContext = (widget) => ({
+    buildId: bethConversation?.build_id ?? widget.dataset.buildId,
+    stepId: bethConversation ? bethConversation.step_id : widget.dataset.stepId,
+});
+
+const setSubtitle = (widget, text = '') => {
+    const subtitle = bethElement(widget, '[data-beth-subtitle]');
+
+    if (!subtitle) {
+        return;
+    }
+
+    subtitle.textContent = text || bethConversation?.title || 'Your learning companion';
+};
+
+const scrollThread = (widget) => {
+    const view = bethElement(widget, '[data-beth-chat-view]');
+
+    if (view) {
+        view.scrollTop = view.scrollHeight;
+    }
+};
+
+const clearThread = (widget) => {
+    const thread = bethElement(widget, '[data-beth-thread]');
+
+    if (thread) {
+        thread.innerHTML = '';
+    }
+};
+
+const hideError = (widget) => {
+    const error = bethElement(widget, '[data-beth-error]');
+
+    if (error) {
+        error.textContent = '';
+        error.classList.add('hidden');
+    }
+};
+
+const showError = (widget, message) => {
+    const error = bethElement(widget, '[data-beth-error]');
+
+    if (!error) {
+        return;
+    }
+
+    error.textContent = message;
+    error.classList.remove('hidden');
+};
+
+const appendBubble = (widget, role, content, action = null) => {
+    const thread = bethElement(widget, '[data-beth-thread]');
+
+    if (!thread) {
+        return null;
+    }
+
+    const bubble = document.createElement('div');
+
+    if (role === 'user') {
+        bubble.className = 'ml-auto max-w-[88%] rounded-control bg-brand-50 px-3 py-2 text-brand-fg';
+
+        if (action && bethActionLabels[action]) {
+            const label = document.createElement('p');
+            label.className = 'text-[10px] font-semibold uppercase tracking-wide opacity-70';
+            label.textContent = bethActionLabels[action];
+            bubble.append(label);
+        }
+
+        const text = document.createElement('p');
+        text.className = 'mt-0.5 whitespace-pre-wrap text-sm';
+        text.textContent = content;
+        bubble.append(text);
+    } else {
+        bubble.className = 'lesson max-w-[92%] rounded-control bg-chip px-3 py-2 text-sm text-fg';
+        bubble.innerHTML = content === '' ? '<span class="text-muted">…</span>' : renderMarkdown(content);
+    }
+
+    thread.append(bubble);
+    scrollThread(widget);
+
+    return bubble;
+};
+
+const renderConversation = (widget, conversation, messages) => {
+    bethConversation = conversation;
+    bethResumeAttempted = true;
+
+    setSubtitle(widget);
+    clearThread(widget);
+
+    messages.forEach((message) => {
+        appendBubble(widget, message.role, message.content, message.action);
+    });
+
+    showChatView(widget);
+    scrollThread(widget);
+};
+
+const setSelection = (widget, text) => {
+    bethSelection = text.slice(0, 4000);
+
+    const wrap = bethElement(widget, '[data-beth-selection-wrap]');
+    const label = bethElement(widget, '[data-beth-selection]');
+
+    if (!wrap || !label) {
+        return;
+    }
+
+    if (bethSelection !== '') {
+        label.textContent = bethSelection;
+        wrap.classList.remove('hidden');
+    } else {
+        label.textContent = '';
+        wrap.classList.add('hidden');
+    }
+};
+
+const showChatView = (widget) => {
+    bethElement(widget, '[data-beth-chat-view]')?.classList.remove('hidden');
+    bethElement(widget, '[data-beth-history-view]')?.classList.add('hidden');
+    bethElement(widget, '[data-beth-composer]')?.classList.remove('hidden');
+    setSubtitle(widget);
+};
+
+const showHistoryView = (widget) => {
+    bethElement(widget, '[data-beth-chat-view]')?.classList.add('hidden');
+    bethElement(widget, '[data-beth-history-view]')?.classList.remove('hidden');
+    bethElement(widget, '[data-beth-composer]')?.classList.add('hidden');
+    setSubtitle(widget, 'Saved conversations');
+};
+
+const openBeth = (widget, focusQuestion = false, resume = false) => {
     bethWidget = widget;
     const panel = bethElement(widget, '[data-beth-panel]');
     const backdrop = bethElement(widget, '[data-beth-backdrop]');
@@ -44,6 +186,10 @@ const openBeth = (widget, focusQuestion = false) => {
     panel.classList.add('flex');
     backdrop.classList.remove('hidden');
     document.documentElement.classList.add('overflow-hidden');
+
+    if (resume && bethElement(widget, '[data-beth-history-open]') && !bethConversation && !bethResumeAttempted) {
+        resumeLatest(widget);
+    }
 
     if (focusQuestion) {
         bethElement(widget, '[data-beth-question]')?.focus();
@@ -65,34 +211,165 @@ const closeBeth = (widget) => {
     document.documentElement.classList.remove('overflow-hidden');
 };
 
-const setSelection = (widget, text) => {
-    bethSelection = text.slice(0, 4000);
+const formatDate = (value) => {
+    if (!value) {
+        return '';
+    }
 
-    const wrap = bethElement(widget, '[data-beth-selection-wrap]');
-    const label = bethElement(widget, '[data-beth-selection]');
+    const date = new Date(value);
 
-    if (bethSelection !== '') {
-        label.textContent = bethSelection;
-        wrap.classList.remove('hidden');
-    } else {
-        label.textContent = '';
-        wrap.classList.add('hidden');
+    return Number.isNaN(date.getTime())
+        ? ''
+        : date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+};
+
+const conversationsUrl = (widget, params = {}) => {
+    const url = new URL(widget.dataset.conversationsUrl, window.location.origin);
+
+    Object.entries(params).forEach(([key, value]) => {
+        if (value) {
+            url.searchParams.set(key, value);
+        }
+    });
+
+    return url.toString();
+};
+
+const conversationUrl = (widget, id) =>
+    (widget.dataset.conversationUrl || '').replace('__ID__', String(id));
+
+const loadHistory = async (widget) => {
+    bethController?.abort();
+    bethController = null;
+    showHistoryView(widget);
+
+    const list = bethElement(widget, '[data-beth-history-list]');
+    const loading = bethElement(widget, '[data-beth-history-loading]');
+    const empty = bethElement(widget, '[data-beth-history-empty]');
+
+    if (!list || !loading || !empty) {
+        return;
+    }
+
+    list.innerHTML = '';
+    empty.classList.add('hidden');
+    loading.classList.remove('hidden');
+
+    try {
+        const response = await fetch(conversationsUrl(widget), {
+            headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) {
+            throw new Error('Could not load saved conversations.');
+        }
+
+        const payload = await response.json();
+        const conversations = Array.isArray(payload.conversations) ? payload.conversations : [];
+
+        conversations.forEach((conversation) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.dataset.bethConversation = String(conversation.id);
+            button.className = 'w-full rounded-control border border-line bg-canvas px-3 py-2 text-left transition hover:bg-chip';
+
+            if (bethConversation?.id === conversation.id) {
+                button.classList.add('border-brand-600', 'bg-brand-50');
+            }
+
+            const title = document.createElement('span');
+            title.className = 'block truncate text-sm font-semibold text-fg';
+            title.textContent = conversation.title || 'Saved conversation';
+
+            const meta = document.createElement('span');
+            meta.className = 'mt-0.5 block truncate text-xs text-muted';
+            meta.textContent = [conversation.step_title || conversation.build_title, formatDate(conversation.last_message_at)]
+                .filter(Boolean)
+                .join(' · ');
+
+            button.append(title, meta);
+            list.append(button);
+        });
+
+        empty.textContent = 'No saved conversations yet. Ask Beth something and it will appear here.';
+        empty.classList.toggle('hidden', conversations.length > 0);
+    } catch (error) {
+        empty.textContent = error.message || 'Could not load saved conversations.';
+        empty.classList.remove('hidden');
+    } finally {
+        loading.classList.add('hidden');
     }
 };
 
-const showError = (widget, message) => {
-    const error = bethElement(widget, '[data-beth-error]');
-    error.textContent = message;
-    error.classList.remove('hidden');
+const loadConversation = async (widget, id) => {
+    bethController?.abort();
+    bethController = null;
+    hideError(widget);
+
+    try {
+        const response = await fetch(conversationUrl(widget, id), {
+            headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) {
+            throw new Error('That conversation could not be opened.');
+        }
+
+        const payload = await response.json();
+
+        renderConversation(widget, payload.conversation, Array.isArray(payload.messages) ? payload.messages : []);
+    } catch (error) {
+        showChatView(widget);
+        showError(widget, error.message || 'That conversation could not be opened.');
+    }
 };
 
-const clearOutput = (widget) => {
-    bethElement(widget, '[data-beth-error]').classList.add('hidden');
-    bethElement(widget, '[data-beth-response]').innerHTML = '';
+const resumeLatest = async (widget) => {
+    bethResumeAttempted = true;
+
+    if (!widget.dataset.stepId) {
+        return;
+    }
+
+    try {
+        const response = await fetch(conversationsUrl(widget, { step_id: widget.dataset.stepId }), {
+            headers: { Accept: 'application/json' },
+        });
+
+        if (!response.ok) {
+            return;
+        }
+
+        const payload = await response.json();
+        const conversation = Array.isArray(payload.conversations) ? payload.conversations[0] : null;
+
+        if (conversation && !bethBusy && !bethConversation) {
+            await loadConversation(widget, conversation.id);
+        }
+    } catch {
+        // A missing history is not an error; the learner can start a new chat.
+    }
 };
 
-const readStream = async (response, widget) => {
-    const responseEl = bethElement(widget, '[data-beth-response]');
+const newChat = (widget) => {
+    bethController?.abort();
+    bethController = null;
+    bethConversation = null;
+    bethResumeAttempted = true;
+
+    setSelection(widget, '');
+    clearThread(widget);
+    hideError(widget);
+    showChatView(widget);
+    setSubtitle(widget);
+    bethElement(widget, '[data-beth-question]')?.focus();
+};
+
+const readStream = async (response, widget, target) => {
+    if (!response.body) {
+        throw new Error('Beth could not answer right now.');
+    }
+
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = '';
@@ -125,22 +402,48 @@ const readStream = async (response, widget) => {
                     continue;
                 }
 
-                try {
-                    const event = JSON.parse(payload);
+                let event = null;
 
-                    if (event.type === 'text_delta' && typeof event.delta === 'string') {
-                        text += event.delta;
-                        responseEl.innerHTML = renderMarkdown(text);
-                    }
+                try {
+                    event = JSON.parse(payload);
                 } catch {
                     // Ignore malformed or protocol-only events.
+                    continue;
+                }
+
+                if (!event) {
+                    continue;
+                }
+
+                if (event.type === 'error') {
+                    throw new Error(event.message || 'Beth could not finish that answer.');
+                }
+
+                if (event.type === 'conversation') {
+                    bethConversation = {
+                        id: event.id,
+                        title: event.title,
+                        build_id: event.build_id,
+                        step_id: event.step_id,
+                        build_title: event.build_title,
+                        step_title: event.step_title,
+                    };
+                    setSubtitle(widget);
+                }
+
+                if (event.type === 'text_delta' && typeof event.delta === 'string') {
+                    text += event.delta;
+                    target.classList.remove('hidden');
+                    target.innerHTML = renderMarkdown(text);
+                    scrollThread(widget);
                 }
             }
         }
     }
 
     if (text.trim() === '') {
-        showError(widget, 'Beth did not return an answer. Try again.');
+        target.remove();
+        throw new Error('Beth did not return an answer. Try again.');
     }
 };
 
@@ -159,8 +462,9 @@ const askBeth = async (widget, action, question = '') => {
 
     bethController?.abort();
     bethController = new AbortController();
+    bethBusy = true;
 
-    clearOutput(widget);
+    hideError(widget);
 
     const loading = bethElement(widget, '[data-beth-loading]');
     const send = bethElement(widget, '[data-beth-send]');
@@ -168,8 +472,12 @@ const askBeth = async (widget, action, question = '') => {
     loading.classList.add('flex');
     send.disabled = true;
 
+    let accepted = false;
+    let target = null;
+
     try {
         const csrf = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+        const context = currentContext(widget);
         const response = await fetch(widget.dataset.streamUrl, {
             method: 'POST',
             headers: {
@@ -181,26 +489,47 @@ const askBeth = async (widget, action, question = '') => {
                 action,
                 selection: bethSelection,
                 question,
-                build_id: widget.dataset.buildId,
-                step_id: widget.dataset.stepId,
+                build_id: context.buildId,
+                step_id: context.stepId,
+                conversation_id: bethConversation?.id ?? null,
             }),
             signal: bethController.signal,
         });
 
-        if (! response.ok) {
+        if (!response.ok || response.redirected) {
             const error = await response.json().catch(() => ({}));
             throw new Error(error.message || 'Beth could not answer right now.');
         }
 
-        await readStream(response, widget);
+        if (!(response.headers.get('content-type') || '').includes('text/event-stream')) {
+            throw new Error('Log in to ask Beth.');
+        }
+
+        accepted = true;
+
+        appendBubble(widget, 'user', action === 'custom' ? question : bethSelection, action);
+        target = appendBubble(widget, 'assistant', '', null);
+
+        if (target) {
+            target.classList.add('hidden');
+        }
+
+        await readStream(response, widget, target);
     } catch (error) {
         if (error.name !== 'AbortError') {
             showError(widget, error.message || 'Beth could not answer right now.');
+
+            if (!accepted && target) {
+                target.remove();
+            } else if (accepted && target && target.classList.contains('hidden')) {
+                target.remove();
+            }
         }
     } finally {
         loading.classList.add('hidden');
         loading.classList.remove('flex');
         send.disabled = false;
+        bethBusy = false;
     }
 };
 
@@ -209,16 +538,35 @@ const bindBeth = (widget) => {
         return;
     }
 
+    if (bethWidget !== widget) {
+        bethConversation = null;
+        bethResumeAttempted = false;
+        bethSelection = '';
+        bethBusy = false;
+    }
+
     widget.dataset.bethBound = '1';
+    bethWidget = widget;
 
     bethElement(widget, '[data-beth-open]')?.addEventListener('click', () => {
         setSelection(widget, '');
-        clearOutput(widget);
-        openBeth(widget, true);
+        hideError(widget);
+        openBeth(widget, true, true);
     });
 
     bethElement(widget, '[data-beth-close]')?.addEventListener('click', () => closeBeth(widget));
     bethElement(widget, '[data-beth-backdrop]')?.addEventListener('click', () => closeBeth(widget));
+    bethElement(widget, '[data-beth-history-open]')?.addEventListener('click', () => loadHistory(widget));
+    bethElement(widget, '[data-beth-history-back]')?.addEventListener('click', () => showChatView(widget));
+    bethElement(widget, '[data-beth-new]')?.addEventListener('click', () => newChat(widget));
+
+    bethElement(widget, '[data-beth-history-list]')?.addEventListener('click', (event) => {
+        const button = event.target instanceof Element ? event.target.closest('[data-beth-conversation]') : null;
+
+        if (button) {
+            loadConversation(widget, button.dataset.bethConversation);
+        }
+    });
 
     widget.querySelectorAll('[data-beth-action]').forEach((button) => {
         button.addEventListener('click', () => askBeth(widget, button.dataset.bethAction));
@@ -229,6 +577,13 @@ const bindBeth = (widget) => {
         const input = bethElement(widget, '[data-beth-question]');
         const question = input.value.trim();
 
+        if (question === '') {
+            showError(widget, 'Type a question first.');
+
+            return;
+        }
+
+        input.value = '';
         askBeth(widget, 'custom', question);
     });
 };
@@ -245,7 +600,7 @@ const handleSelection = (event) => {
     const widget = document.querySelector('[data-beth]');
     const target = event.target instanceof Element ? event.target : null;
 
-    if (! widget || (target && target.closest('[data-beth]'))) {
+    if (!widget || (target && target.closest('[data-beth]'))) {
         return;
     }
 
@@ -263,8 +618,8 @@ const handleSelection = (event) => {
     }
 
     setSelection(widget, text);
-    clearOutput(widget);
-    openBeth(widget);
+    hideError(widget);
+    openBeth(widget, false, false);
 };
 
 document.addEventListener('mouseup', handleSelection);

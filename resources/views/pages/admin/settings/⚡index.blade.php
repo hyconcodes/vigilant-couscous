@@ -61,15 +61,15 @@ new class extends Component
             'googleLoginEnabled' => ['boolean'],
             'publicThemeToggle' => ['required', 'in:xmas,lamp,celestial'],
             'assistantName' => ['required', 'string', 'max:40'],
-            'assistantAvatar' => ['nullable', 'image', 'max:4096'],
+            'assistantAvatar' => ['nullable', 'image', 'max:30720'],
             'freePreviewsPerBuild' => ['nullable', 'integer', 'min:0', 'max:20'],
             'dayPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:48'],
             'weekPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:168'],
             'aiDailyBuildQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'aiDailyAssistQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
-            'logoLight' => ['nullable', 'image', 'max:2048'],
-            'logoDark' => ['nullable', 'image', 'max:2048'],
-            'appIcon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:4096', 'dimensions:min_width=512,min_height=512,ratio=1/1'],
+            'logoLight' => ['nullable', 'image', 'max:30720'],
+            'logoDark' => ['nullable', 'image', 'max:30720'],
+            'appIcon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:30720', 'dimensions:min_width=512,min_height=512,ratio=1/1'],
         ]);
 
         $values = [
@@ -378,7 +378,7 @@ new class extends Component
                         accept="image/jpeg,image/png,image/webp,image/svg+xml"
                         class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                     >
-                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 2 MB. Shown in light mode.</p>
+                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 30 MB. Shown in light mode.</p>
                     @error('logoLight')
                         <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
@@ -404,7 +404,7 @@ new class extends Component
                         accept="image/jpeg,image/png,image/webp,image/svg+xml"
                         class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                     >
-                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 2 MB. Shown in dark mode.</p>
+                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 30 MB. Shown in dark mode.</p>
                     @error('logoDark')
                         <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                     @enderror
@@ -582,7 +582,7 @@ new class extends Component
                             accept="image/jpeg,image/png,image/webp,image/gif"
                             class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
                         >
-                        <p class="text-xs text-muted">PNG, JPG, WebP or GIF, up to 4 MB. Stored on Cloudflare R2.</p>
+                        <p class="text-xs text-muted">PNG, JPG, WebP or GIF, up to 30 MB. Stored on Cloudflare R2.</p>
                         @error('assistantAvatar')
                             <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
                         @enderror

@@ -13,6 +13,11 @@ class PublisherBuildTask implements AiTask
 {
     use FormatsTaskPrompt;
 
+    public function __construct(
+        private readonly bool $allowImages = true,
+        private readonly bool $allowScreenshots = true,
+    ) {}
+
     public function kind(): AiGenerationKind
     {
         return AiGenerationKind::PublisherDraft;
@@ -30,6 +35,6 @@ class PublisherBuildTask implements AiTask
 
     public function validate(array $output): array
     {
-        return app(BuildDraftValidator::class)->validate($output);
+        return app(BuildDraftValidator::class)->validate($output, $this->allowImages, $this->allowScreenshots);
     }
 }

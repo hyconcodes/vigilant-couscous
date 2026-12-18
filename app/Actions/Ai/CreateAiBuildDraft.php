@@ -11,6 +11,7 @@ use App\Models\Build;
 use App\Models\Step;
 use App\Models\Topic;
 use App\Models\User;
+use App\Support\Content\BlockSchema;
 use App\Support\Content\Slug;
 use Illuminate\Support\Facades\DB;
 
@@ -50,7 +51,7 @@ final class CreateAiBuildDraft
                     'title' => $step['title'],
                     'est_minutes' => $step['est_minutes'],
                     'is_free_preview' => false,
-                    'blocks' => $step['blocks'],
+                    'blocks' => BlockSchema::normalize(BlockSchema::sanitizeAiImageBlocks($step['blocks'])),
                 ]);
             }
 

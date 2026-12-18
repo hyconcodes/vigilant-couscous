@@ -21,9 +21,35 @@ final class SaveStepResponses
         );
 
         $checkpointIds = $step->checkpointBlocks()->pluck('id')->all();
+        $kinds = $step->checkpointBlocks()
+            ->filter(fn (array $block): bool => is_string($block['id'] ?? null))
+            ->mapWithKeys(fn (array $block): array => [$block['id'] => $block['data']['kind'] ?? 'reflect'])
+            ->all();
 
         $clean = collect(Arr::only($responses, $checkpointIds))
-            ->map(fn ($value) => is_bool($value) ? $value : trim((string) $value))
+            ->map(function ($value, string $id) use ($kinds) {
+                if (($kinds[$id] ?? null) === 'screenshot') {
+                    if (! is_array($value)) {
+                        return null;
+                    }
+
+                    $path = trim((string) ($value['path'] ?? ''));
+
+                    if ($path === '') {
+                        return null;
+                    }
+
+                    return [
+                        'path' => $path,
+                        'mime' => (string) ($value['mime'] ?? 'image/webp'),
+                        'original_name' => mb_substr((string) ($value['original_name'] ?? ''), 0, 255),
+                        'uploaded_at' => (string) ($value['uploaded_at'] ?? now()->toIso8601String()),
+                    ];
+                }
+
+                return is_bool($value) ? $value : trim((string) $value);
+            })
+            ->reject(fn ($value): bool => $value === null)
             ->all();
 
         $progress = StepProgress::query()->firstOrCreate(

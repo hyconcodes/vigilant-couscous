@@ -46,6 +46,7 @@ final class CompleteStep
                 $answered = match ($kind) {
                     'confirm' => $value === true,
                     'link' => is_string($value) && filter_var($value, FILTER_VALIDATE_URL) !== false,
+                    'screenshot' => is_array($value) && trim((string) ($value['path'] ?? '')) !== '',
                     default => is_string($value) && trim($value) !== '',
                 };
 

@@ -86,12 +86,17 @@ class RunAiGeneration implements ShouldQueue
         return match ($generation->kind) {
             AiGenerationKind::LearnerBuild => new LearnerBuildTask,
             AiGenerationKind::JobPlan => new JobPlanTask((string) ($generation->input['output_type'] ?? 'path')),
-            AiGenerationKind::PublisherDraft => new PublisherBuildTask,
+            AiGenerationKind::PublisherDraft => new PublisherBuildTask($this->suggestImages($generation)),
             AiGenerationKind::ShowcaseWriteup => new ShowcaseWriteupTask,
-            AiGenerationKind::PublisherStepBlocks => new PublisherStepBlocksTask,
-            AiGenerationKind::PublisherRewrite => new PublisherRewriteTask,
+            AiGenerationKind::PublisherStepBlocks => new PublisherStepBlocksTask($this->suggestImages($generation)),
+            AiGenerationKind::PublisherRewrite => new PublisherRewriteTask($this->suggestImages($generation)),
             default => throw new AiGenerationException('Unknown AI generation kind.'),
         };
+    }
+
+    private function suggestImages(AiGeneration $generation): bool
+    {
+        return (bool) ($generation->input['suggest_images'] ?? true);
     }
 
     /**

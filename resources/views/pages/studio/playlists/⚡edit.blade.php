@@ -112,7 +112,7 @@ new class extends Component
 
     public function updatedCover(): void
     {
-        $this->validate(['cover' => ['nullable', 'image', 'max:2048']]);
+        $this->validate(['cover' => ['nullable', 'image', 'max:30720']]);
 
         if (! $this->cover) {
             return;

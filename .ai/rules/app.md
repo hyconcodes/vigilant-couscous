@@ -16,3 +16,6 @@ Verify the gateway signature, store every webhook event with a unique provider e
 
 ## Route AI calls through one queued gateway
 All AI calls go through a single App\Ai\AiGateway interface with task classes, run as queued jobs, and return structured output validated against the Block schema before saving. Never hardcode a vendor/model in feature code and never publish AI output automatically.
+
+## Screenshots are private evidence
+A screenshot Checkpoint stores one file on R2 under step-evidence and only metadata in StepProgress.responses. Serve it through the authenticated evidence route, never a public URL, and show it only to its learner or a superadmin. A required screenshot blocks Step completion until it is uploaded. Uploads are capped at 30 MB.

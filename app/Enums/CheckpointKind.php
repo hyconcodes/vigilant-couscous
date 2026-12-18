@@ -8,6 +8,7 @@ enum CheckpointKind: string
     case ShortAnswer = 'short_answer';
     case Link = 'link';
     case Confirm = 'confirm';
+    case Screenshot = 'screenshot';
 
     public function label(): string
     {
@@ -16,6 +17,7 @@ enum CheckpointKind: string
             self::ShortAnswer => 'Short answer',
             self::Link => 'Link',
             self::Confirm => 'I did this',
+            self::Screenshot => 'Screenshot',
         };
     }
 

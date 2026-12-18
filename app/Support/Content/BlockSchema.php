@@ -53,7 +53,7 @@ final class BlockSchema
      * @param  array<int, mixed>  $blocks
      * @return array<int, string>
      */
-    public static function errors(array $blocks): array
+    public static function errors(array $blocks, bool $allowImagePlaceholders = false): array
     {
         $errors = [];
 
@@ -85,7 +85,7 @@ final class BlockSchema
                 BlockType::Text->value => trim((string) ($data['markdown'] ?? '')) === ''
                     ? $errors[] = $label.' needs some text.'
                     : null,
-                BlockType::Image->value => self::imageErrors($label, $data, $errors),
+                BlockType::Image->value => self::imageErrors($label, $data, $errors, $allowImagePlaceholders),
                 BlockType::Video->value => self::videoErrors($label, $data, $errors),
                 BlockType::Code->value => self::codeErrors($label, $data, $errors),
                 BlockType::Callout->value => self::calloutErrors($label, $data, $errors),
@@ -101,15 +101,37 @@ final class BlockSchema
      * @param  array<int, mixed>  $blocks
      * @return list<array{id: string, type: string, data: array<string, mixed>}>
      */
-    public static function validateOrFail(array $blocks): array
+    public static function validateOrFail(array $blocks, bool $allowImagePlaceholders = false): array
     {
-        $errors = self::errors($blocks);
+        $errors = self::errors($blocks, $allowImagePlaceholders);
 
         if ($errors !== []) {
             throw ValidationException::withMessages(['blocks' => $errors]);
         }
 
         return self::normalize($blocks);
+    }
+
+    /**
+     * AI may suggest images, but it may never supply a path, URL or binary data.
+     *
+     * @param  array<int, mixed>  $blocks
+     * @return array<int, mixed>
+     */
+    public static function sanitizeAiImageBlocks(array $blocks): array
+    {
+        return array_map(function (mixed $block): mixed {
+            if (! is_array($block) || ($block['type'] ?? null) !== BlockType::Image->value) {
+                return $block;
+            }
+
+            $data = is_array($block['data'] ?? null) ? $block['data'] : [];
+            $data['path'] = '';
+            $data['width'] = null;
+            $data['height'] = null;
+
+            return ['type' => BlockType::Image->value, 'data' => $data];
+        }, $blocks);
     }
 
     /**
@@ -121,7 +143,7 @@ final class BlockSchema
 
         $data = match ($type) {
             BlockType::Text => ['markdown' => ''],
-            BlockType::Image => ['path' => '', 'alt' => '', 'caption' => null],
+            BlockType::Image => ['path' => '', 'alt' => '', 'caption' => null, 'suggestion' => '', 'width' => null, 'height' => null],
             BlockType::Video => ['url' => '', 'title' => null],
             BlockType::Code => ['language' => 'text', 'filename' => null, 'code' => ''],
             BlockType::Callout => ['tone' => CalloutTone::Note->value, 'markdown' => ''],
@@ -156,6 +178,9 @@ final class BlockSchema
                 'path' => $string('path'),
                 'alt' => $string('alt'),
                 'caption' => $string('caption') !== '' ? $string('caption') : null,
+                'suggestion' => $string('suggestion') !== '' ? $string('suggestion') : null,
+                'width' => is_numeric($data['width'] ?? null) ? (int) $data['width'] : null,
+                'height' => is_numeric($data['height'] ?? null) ? (int) $data['height'] : null,
             ],
             BlockType::Video->value => [
                 'url' => $string('url'),
@@ -187,13 +212,24 @@ final class BlockSchema
      * @param  array<string, mixed>  $data
      * @param  array<int, string>  $errors
      */
-    private static function imageErrors(string $label, array $data, array &$errors): void
+    private static function imageErrors(string $label, array $data, array &$errors, bool $allowPlaceholder = false): void
     {
-        if (trim((string) ($data['path'] ?? '')) === '') {
-            $errors[] = $label.' needs an uploaded image.';
+        $path = trim((string) ($data['path'] ?? ''));
+        $alt = trim((string) ($data['alt'] ?? ''));
+        $suggestion = trim((string) ($data['suggestion'] ?? ''));
+
+        if ($path === '') {
+            if (! $allowPlaceholder) {
+                $errors[] = $label.' needs an uploaded image.';
+                $errors[] = $label.' needs alt text.';
+            } elseif ($suggestion === '') {
+                $errors[] = $label.' needs an image suggestion or an upload.';
+            }
+
+            return;
         }
 
-        if (trim((string) ($data['alt'] ?? '')) === '') {
+        if ($alt === '') {
             $errors[] = $label.' needs alt text.';
         }
     }

@@ -68,6 +68,8 @@ new class extends Component
 
     public string $aiInstruction = '';
 
+    public bool $suggestImages = true;
+
     public ?int $aiGenerationId = null;
 
     public string $aiStatus = '';
@@ -125,7 +127,7 @@ new class extends Component
 
     public function updatedCover(): void
     {
-        $this->validate(['cover' => ['nullable', 'image', 'max:2048']]);
+        $this->validate(['cover' => ['nullable', 'image', 'max:30720']]);
 
         if (! $this->cover) {
             return;
@@ -368,6 +370,7 @@ new class extends Component
                 'instruction' => $instruction,
                 'blocks' => $existingBlocks,
                 'step_id' => $step->id,
+                'suggest_images' => $this->suggestImages,
             ], $step);
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $field => $messages) {
@@ -472,8 +475,12 @@ new class extends Component
         }
 
         $this->validate([
-            'blockUploads.'.$blockId => ['image', 'max:2048'],
+            'blockUploads.'.$blockId => ['image', 'max:30720'],
         ]);
+
+        $dimensions = @getimagesize($file->getRealPath());
+        $width = is_array($dimensions) ? (int) $dimensions[0] : null;
+        $height = is_array($dimensions) ? (int) $dimensions[1] : null;
 
         try {
             $path = $file->store('builds/'.$this->build->id.'/blocks', 'r2');
@@ -491,11 +498,37 @@ new class extends Component
             foreach (($step['blocks'] ?? []) as $blockIndex => $block) {
                 if (($block['id'] ?? null) === $blockId) {
                     $this->steps[$stepIndex]['blocks'][$blockIndex]['data']['path'] = $path;
+                    $this->steps[$stepIndex]['blocks'][$blockIndex]['data']['width'] = $width;
+                    $this->steps[$stepIndex]['blocks'][$blockIndex]['data']['height'] = $height;
                 }
             }
         }
 
         unset($this->blockUploads[$blockId]);
+        $this->saveDraft();
+    }
+
+    public function removeBlockImage(int $blockIndex): void
+    {
+        $block = $this->steps[$this->selectedStepIndex]['blocks'][$blockIndex] ?? null;
+
+        if (! is_array($block) || ($block['type'] ?? null) !== BlockType::Image->value) {
+            return;
+        }
+
+        $path = $block['data']['path'] ?? null;
+
+        if (is_string($path) && $path !== '') {
+            try {
+                Storage::disk('r2')->delete($path);
+            } catch (\Throwable) {
+                // The block still needs to be cleared.
+            }
+        }
+
+        $this->steps[$this->selectedStepIndex]['blocks'][$blockIndex]['data']['path'] = '';
+        $this->steps[$this->selectedStepIndex]['blocks'][$blockIndex]['data']['width'] = null;
+        $this->steps[$this->selectedStepIndex]['blocks'][$blockIndex]['data']['height'] = null;
         $this->saveDraft();
     }
 };
@@ -686,19 +719,57 @@ new class extends Component
 
                                         @case('image')
                                             <div class="mt-3 space-y-3">
-                                                @if (! empty($block['data']['path']))
+                                                @if (empty($block['data']['path']))
+                                                    <div class="rounded-control border border-dashed border-amber-soft bg-amber-soft/50 px-4 py-3">
+                                                        <div class="flex flex-wrap items-center gap-2">
+                                                            <x-ui.badge tone="ai">Image needed</x-ui.badge>
+                                                            <span class="text-xs font-medium text-amber-ink">Upload the image for this Step.</span>
+                                                        </div>
+                                                        @if (! empty($block['data']['suggestion']))
+                                                            <p class="mt-2 text-sm text-amber-ink">{{ $block['data']['suggestion'] }}</p>
+                                                        @endif
+                                                    </div>
+                                                @else
                                                     <x-block.image :data="$block['data']" />
+                                                    <button
+                                                        type="button"
+                                                        wire:click="removeBlockImage({{ $blockIndex }})"
+                                                        wire:confirm="Remove this image from the block?"
+                                                        class="text-sm font-medium text-danger-ink hover:underline"
+                                                    >
+                                                        Remove image
+                                                    </button>
                                                 @endif
 
-                                                <input type="file" wire:model="blockUploads.{{ $blockId }}" accept="image/jpeg,image/png,image/webp" class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg">
-                                                @error('blockUploads.'.$blockId)
-                                                    <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
-                                                @enderror
+                                                <div>
+                                                    <label for="block_image_{{ $blockIndex }}" class="block text-sm font-medium text-fg">
+                                                        {{ empty($block['data']['path']) ? 'Upload image' : 'Replace image' }}
+                                                    </label>
+                                                    <input
+                                                        id="block_image_{{ $blockIndex }}"
+                                                        type="file"
+                                                        wire:model="blockUploads.{{ $blockId }}"
+                                                        accept="image/jpeg,image/png,image/webp"
+                                                        class="mt-1.5 block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
+                                                    >
+                                                    <p class="mt-1.5 text-xs text-muted">PNG, JPG or WebP, up to 30 MB.</p>
+                                                    @error('blockUploads.'.$blockId)
+                                                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
+                                                    @enderror
+                                                </div>
+
+                                                <x-ui.field
+                                                    name="block_suggestion_{{ $blockIndex }}"
+                                                    label="Image suggestion (author only)"
+                                                    wire:model.live.debounce.800ms="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.suggestion"
+                                                    help="What should the image show? This is not shown to learners."
+                                                />
 
                                                 <x-ui.field
                                                     name="block_alt_{{ $blockIndex }}"
                                                     label="Alt text"
                                                     wire:model.live.debounce.800ms="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.alt"
+                                                    help="Describe the image for screen readers."
                                                     required
                                                 />
 
@@ -706,6 +777,7 @@ new class extends Component
                                                     name="block_caption_{{ $blockIndex }}"
                                                     label="Caption"
                                                     wire:model.live.debounce.800ms="steps.{{ $selectedStepIndex }}.blocks.{{ $blockIndex }}.data.caption"
+                                                    help="Shown under the image. For example: Do it like this."
                                                 />
                                             </div>
                                             @break
@@ -794,6 +866,11 @@ new class extends Component
                                                         required
                                                     />
                                                 </div>
+                                                @if (($block['data']['kind'] ?? '') === 'screenshot')
+                                                    <p class="sm:col-span-2 text-xs text-muted">
+                                                        The learner uploads one screenshot (PNG, JPG or WebP, up to 30 MB) before this Step can be completed. Only the learner and a superadmin can see it.
+                                                    </p>
+                                                @endif
                                             </div>
                                             @break
                                     @endswitch
@@ -906,6 +983,14 @@ new class extends Component
                         rows="2"
                         help="Optional. For example: simplify the code, add a warning callout, or make the checkpoint reflective."
                     />
+
+                    <label class="flex items-start gap-3 text-sm">
+                        <input type="checkbox" wire:model="suggestImages" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
+                        <span>
+                            <span class="block font-semibold text-fg">Suggest images where they would help</span>
+                            <span class="mt-0.5 block text-xs text-muted">Leaves image upload spaces for you. The AI never generates images.</span>
+                        </span>
+                    </label>
 
                     @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
                         <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg" role="status">

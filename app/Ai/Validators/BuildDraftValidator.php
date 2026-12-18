@@ -14,7 +14,7 @@ final class BuildDraftValidator
      * @param  array<string, mixed>  $output
      * @return array{title: string, summary: string, level: string, est_minutes: int, steps: list<array{title: string, est_minutes: int, blocks: list<array<string, mixed>>}>}
      */
-    public function validate(array $output): array
+    public function validate(array $output, bool $allowImages = false, bool $allowScreenshots = false): array
     {
         $title = mb_substr(trim((string) ($output['title'] ?? '')), 0, 160);
         $summary = mb_substr(trim((string) ($output['summary'] ?? '')), 0, 2000);
@@ -56,8 +56,13 @@ final class BuildDraftValidator
                 throw new InvalidAiOutputException('Step '.($index + 1).' needs blocks.');
             }
 
+            $blocks = $this->prepareBlocks($blocks, $allowImages, $allowScreenshots);
+
             try {
-                $blocks = BlockSchema::validateOrFail(BlockSchema::normalize($blocks));
+                $blocks = BlockSchema::validateOrFail(
+                    BlockSchema::normalize($blocks),
+                    allowImagePlaceholders: $allowImages,
+                );
             } catch (ValidationException $exception) {
                 throw new InvalidAiOutputException(collect($exception->errors())->flatten()->first() ?? 'A block is invalid.');
             }
@@ -87,6 +92,46 @@ final class BuildDraftValidator
             'est_minutes' => max(1, (int) ($output['est_minutes'] ?? 60)),
             'steps' => $normalized,
         ];
+    }
+
+    /**
+     * AI may suggest images, but it never supplies a file path or URL. Learner
+     * Builds never receive image blocks or screenshot checkpoints.
+     *
+     * @param  array<int, mixed>  $blocks
+     * @return array<int, mixed>
+     */
+    private function prepareBlocks(array $blocks, bool $allowImages, bool $allowScreenshots): array
+    {
+        $blocks = array_map(function (mixed $block) use ($allowScreenshots): mixed {
+            if (! $allowScreenshots
+                && is_array($block)
+                && ($block['type'] ?? null) === BlockType::Checkpoint->value
+                && ($block['data']['kind'] ?? null) === 'screenshot') {
+                $data = is_array($block['data'] ?? null) ? $block['data'] : [];
+                $data['kind'] = 'reflect';
+
+                return ['type' => BlockType::Checkpoint->value, 'data' => $data];
+            }
+
+            return $block;
+        }, $blocks);
+
+        $blocks = BlockSchema::sanitizeAiImageBlocks($blocks);
+
+        return array_values(array_filter($blocks, function (mixed $block) use ($allowImages): bool {
+            if (! is_array($block) || ($block['type'] ?? null) !== BlockType::Image->value) {
+                return true;
+            }
+
+            if (! $allowImages) {
+                return false;
+            }
+
+            $suggestion = trim((string) ($block['data']['suggestion'] ?? ''));
+
+            return $suggestion !== '';
+        }));
     }
 
     /**

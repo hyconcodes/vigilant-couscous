@@ -13,7 +13,7 @@ final class ApplyStepBlocks
     public function handle(Step $step, array $blocks): Step
     {
         $step->forceFill([
-            'blocks' => BlockSchema::normalize($blocks),
+            'blocks' => BlockSchema::normalize(BlockSchema::sanitizeAiImageBlocks($blocks)),
         ])->save();
 
         return $step->refresh();

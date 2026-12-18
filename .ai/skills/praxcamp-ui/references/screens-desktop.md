@@ -40,7 +40,7 @@ Content first: title and compact search share the header row, topic/level chips 
 ## 9 Step player
 Layout at >= 1280: `grid-cols-[280px_minmax(0,1fr)_320px]`.
 - **Left:** Build title, overall progress, **step rail** (scrolls independently, current Step kept in view, locked/preview states). Collapsible to a thin rail at 1024-1279, where the right panel becomes tabs under the content.
-- **Center:** the reading column (`max-w-[720px]`), Step title, blocks, Checkpoints; code blocks use the full column width. **Action row** at the end of the content: `Previous` secondary, `Mark step done` primary (becomes `Next step`), plus a keyboard hint (`←` `→`).
+- **Center:** the reading column (`max-w-[720px]`), Step title, blocks, Checkpoints; code blocks use the full column width. Lesson images render full-width with a caption and open a tap-to-enlarge dialog. **Action row** at the end of the content: `Previous` secondary, `Mark step done` primary (becomes `Next step`), plus a keyboard hint (`←` `→`).
 - **Right panel:** tabs **Questions** (thread for this Step, composer) and **Notes** (private scratchpad, autosaved). Hidden below 1280.
 - The player hides the sidebar by default (a `Menu` button restores it) to maximise focus; top bar stays minimal (back to Build, progress, avatar). The player respects the active theme in both light and dark.
 

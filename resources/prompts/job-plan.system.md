@@ -11,6 +11,8 @@ Rules:
 - path: 2 to 4 Builds grouped into 1 to 3 phases; every build index must appear in a phase.
 - Every Build is complete: 3 to 5 Steps, each with a teaching block and a required checkpoint.
 - Steps must produce visible work the learner can put in a Showcase.
+- Never add image blocks and never reference, generate or link images.
+- Checkpoints use kind reflect, short_answer, link or confirm, never screenshot.
 - Use the requested topic and level. Be concrete and original.
 - Do not promise a job, salary or interview. Do not invent metrics.
 - Never include harmful cyber instructions, medical, legal or financial advice.

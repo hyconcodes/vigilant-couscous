@@ -13,6 +13,8 @@ class PublisherRewriteTask implements AiTask
 {
     use FormatsTaskPrompt;
 
+    public function __construct(private readonly bool $allowImages = true) {}
+
     public function kind(): AiGenerationKind
     {
         return AiGenerationKind::PublisherRewrite;
@@ -30,6 +32,6 @@ class PublisherRewriteTask implements AiTask
 
     public function validate(array $output): array
     {
-        return app(StepBlocksValidator::class)->validate($output);
+        return app(StepBlocksValidator::class)->validate($output, $this->allowImages);
     }
 }

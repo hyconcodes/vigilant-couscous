@@ -3,13 +3,17 @@
 use App\Actions\Learning\CompleteStep;
 use App\Actions\Learning\SaveStepResponses;
 use App\Actions\Learning\StartBuild;
+use App\Actions\Learning\StoreStepScreenshot;
 use App\Models\Build;
 use App\Models\Step;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 
 new class extends Component
 {
+    use WithFileUploads;
+
     public Build $build;
 
     public ?int $currentStepId = null;
@@ -18,6 +22,9 @@ new class extends Component
 
     /** @var array<string, mixed> */
     public array $checkpointResponses = [];
+
+    /** @var array<string, mixed> */
+    public array $screenshotUploads = [];
 
     public string $saveStatus = 'saved';
 
@@ -79,6 +86,10 @@ new class extends Component
         if (str_starts_with($name, 'checkpointResponses.')) {
             $this->saveResponses();
         }
+
+        if (str_starts_with($name, 'screenshotUploads.')) {
+            $this->storeScreenshot(substr($name, strlen('screenshotUploads.')));
+        }
     }
 
     public function saveResponses(): void
@@ -102,6 +113,75 @@ new class extends Component
             $this->saveStatus = 'error';
             report($exception);
             $this->dispatch('toast', type: 'error', message: 'Could not save your answers.');
+        }
+    }
+
+    public function storeScreenshot(string $blockId): void
+    {
+        if (! auth()->check()) {
+            return;
+        }
+
+        $step = $this->currentStep();
+        $file = $this->screenshotUploads[$blockId] ?? null;
+
+        if (! $step || ! $file) {
+            return;
+        }
+
+        $this->validate([
+            'screenshotUploads.'.$blockId => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:30720'],
+        ]);
+
+        $this->saveStatus = 'saving';
+
+        try {
+            $metadata = app(StoreStepScreenshot::class)->handle(
+                auth()->user(),
+                $this->build,
+                $step,
+                $blockId,
+                $file,
+            );
+
+            $this->checkpointResponses[$blockId] = $metadata;
+            unset($this->screenshotUploads[$blockId]);
+            $this->saveStatus = 'saved';
+            $this->dispatch('toast', type: 'success', message: 'Screenshot saved.');
+        } catch (ValidationException $exception) {
+            $this->saveStatus = 'error';
+            $this->addError(
+                'screenshotUploads.'.$blockId,
+                collect($exception->errors())->flatten()->first() ?? 'The screenshot is not valid.',
+            );
+        } catch (\Throwable $exception) {
+            $this->saveStatus = 'error';
+            report($exception);
+            $this->addError('screenshotUploads.'.$blockId, 'The screenshot could not be saved. Please try again.');
+        }
+    }
+
+    public function removeScreenshot(string $blockId): void
+    {
+        if (! auth()->check()) {
+            return;
+        }
+
+        $step = $this->currentStep();
+
+        if (! $step) {
+            return;
+        }
+
+        try {
+            app(StoreStepScreenshot::class)->delete(auth()->user(), $this->build, $step, $blockId);
+            unset($this->screenshotUploads[$blockId]);
+            $this->checkpointResponses[$blockId] = null;
+            $this->saveStatus = 'saved';
+            $this->dispatch('toast', type: 'success', message: 'Screenshot removed.');
+        } catch (\Throwable $exception) {
+            report($exception);
+            $this->dispatch('toast', type: 'error', message: 'Could not remove the screenshot.');
         }
     }
 
@@ -210,7 +290,11 @@ new class extends Component
                 continue;
             }
 
-            $default = (($block['data']['kind'] ?? '') === 'confirm') ? false : '';
+            $default = match ($block['data']['kind'] ?? 'reflect') {
+                'confirm' => false,
+                'screenshot' => null,
+                default => '',
+            };
             $this->checkpointResponses[$id] = $responses[$id] ?? $default;
         }
     }
@@ -253,7 +337,7 @@ new class extends Component
     </div>
 @else
 <div class="mx-auto max-w-[1100px] px-4 py-8 md:px-6 md:py-12">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 md:mx-auto md:w-full md:max-w-[760px] lg:mx-0 lg:max-w-none">
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('builds.show', $build) }}" wire:navigate class="text-sm font-medium text-brand-fg hover:underline">
                 {{ $build->title }}
@@ -276,7 +360,7 @@ new class extends Component
         </div>
     </div>
 
-    <div class="mt-3 flex items-center gap-3">
+    <div class="mt-3 flex items-center gap-3 md:mx-auto md:w-full md:max-w-[760px] lg:mx-0 lg:max-w-none">
         <div class="progress flex-1" role="progressbar" aria-label="Build progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $progressPercent }}">
             <span style="width: {{ $progressPercent }}%"></span>
         </div>
@@ -284,8 +368,8 @@ new class extends Component
     </div>
 
     <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
-        <aside class="order-2 min-w-0 lg:order-1">
-            <div class="card p-4">
+        <aside class="order-2 min-w-0 md:mx-auto md:w-full md:max-w-[760px] lg:order-1 lg:mx-0 lg:max-w-none lg:sticky lg:top-24 lg:self-start">
+            <div class="card p-4 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
                 <h2 class="text-sm font-bold uppercase tracking-wide text-subtle">Steps</h2>
 
                 <ol class="rail mt-4">
@@ -298,7 +382,12 @@ new class extends Component
                             data-state="{{ $isDone ? 'done' : ($step->id === $current->id ? 'current' : 'todo') }}"
                         >
                             @if ($isAccessible)
-                                <a href="{{ route('learn.show', ['build' => $build, 'step' => $step->position]) }}" wire:navigate class="block">
+                                <a
+                                    href="{{ route('learn.show', ['build' => $build, 'step' => $step->position]) }}"
+                                    wire:navigate
+                                    class="block"
+                                    @if ($step->id === $current->id) aria-current="step" @endif
+                                >
                                     <span class="text-sm font-semibold">{{ $step->title }}</span>
                                     <span class="mt-0.5 block text-xs text-muted">
                                         {{ $step->est_minutes }} min
@@ -320,7 +409,7 @@ new class extends Component
             </div>
         </aside>
 
-        <main class="order-1 min-w-0 lg:order-2">
+        <section class="order-1 min-w-0 md:mx-auto md:w-full md:max-w-[760px] lg:order-2 lg:mx-0 lg:max-w-none" aria-label="Step content">
             <article class="card p-5 md:p-7">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="chip">Step {{ $current->position }}</span>
@@ -338,10 +427,19 @@ new class extends Component
                 <div class="mt-6 space-y-5">
                     @foreach ($current->blocks ?? [] as $block)
                         @if (($block['type'] ?? null) === 'checkpoint')
+                            @php($blockId = $block['id'] ?? '')
+                            @php($response = $this->checkpointResponses[$blockId] ?? null)
+                            @php($screenshotUrl = is_array($response) && ! empty($response['path'])
+                                ? route('learn.evidence', ['build' => $build, 'step' => $current, 'block' => $blockId])
+                                : null)
                             <x-block.checkpoint
                                 :data="$block['data'] ?? []"
                                 :interactive="auth()->check()"
                                 :model="'checkpointResponses.'.$block['id']"
+                                :block-id="$blockId"
+                                :upload-model="'screenshotUploads.'.$blockId"
+                                :screenshot-url="$screenshotUrl"
+                                remove-action="removeScreenshot"
                                 :preview="false"
                             />
                         @else
@@ -374,10 +472,10 @@ new class extends Component
                     <span></span>
                 @endif
 
-                <div class="flex flex-wrap items-center gap-2">
+                <div class="flex w-full flex-wrap items-center gap-2 md:w-auto">
                     @auth
                         @if ($currentCompleted && $next)
-                            <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $next->position]) }}" wire:navigate class="w-auto">
+                            <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $next->position]) }}" wire:navigate>
                                 Next Step
                             </x-ui.button>
                         @elseif (! $currentCompleted)
@@ -386,14 +484,13 @@ new class extends Component
                                 wire:click="markStepDone"
                                 wire:loading.attr="disabled"
                                 wire:target="markStepDone"
-                                class="w-auto"
                             >
                                 <span wire:loading.remove wire:target="markStepDone">Mark step done</span>
                                 <span wire:loading wire:target="markStepDone">Saving…</span>
                             </x-ui.button>
                         @endif
                     @else
-                        <x-ui.button href="{{ route('login') }}" wire:navigate class="w-auto">
+                        <x-ui.button href="{{ route('login') }}" wire:navigate>
                             Log in to track progress
                         </x-ui.button>
                     @endauth
@@ -405,13 +502,13 @@ new class extends Component
                     @endif
                 </div>
             </div>
+        </section>
 
-            <div class="mt-6">
-                <livewire:step-comments :step="$current" :key="'step-comments-'.$current->id" />
-            </div>
-        </main>
-
-        <x-beth-companion :build="$build" :step="$current" />
+        <section class="order-3 mt-6 min-w-0 md:mx-auto md:w-full md:max-w-[760px] lg:col-start-2 lg:mx-0 lg:mt-0 lg:max-w-none" aria-label="Questions and comments">
+            <livewire:step-comments :step="$current" :key="'step-comments-'.$current->id" />
+        </section>
     </div>
+
+    <x-beth-companion :build="$build" :step="$current" />
 </div>
 @endif

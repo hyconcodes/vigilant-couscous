@@ -66,7 +66,8 @@ Cover, title, level, est. time, Steps list as a rail (title + minutes, lock/prev
 ## 9. Step player
 - Full-screen, tab bar hidden. **Top:** close/back icon, Build title (truncated), `Steps` icon button (opens Step list sheet with the rail), thin progress bar under the top bar.
 - **Content:** Step title (title), minutes + "Step 3 of 8", then blocks in order in the reading column (16px side padding). Code blocks bleed to the screen edge with horizontal scroll.
-- **Checkpoints** sit inline where the block is; `Required` label until answered; `Saving…/Saved` status.
+- **Checkpoints** sit inline where the block is; `Required` label until answered; `Saving…/Saved` status. A screenshot checkpoint shows the uploaded image with `Remove` and a `Replace screenshot` file input (PNG/JPG/WebP, 30 MB).
+- **Lesson images** render full-width in the reading column with their caption and open a tap-to-enlarge dialog.
 - **Bottom action bar** (sticky, above safe area): `Previous` icon button · `Step 3 of 8` · primary `Mark step done`. Disabled with helper text ("Answer the required Checkpoint to continue") when required checkpoints are empty.
 - **Q&A:** a `Questions` button at the end of the Step opens a sheet with the thread and composer.
 - **Locked Step:** title + lock + `x-paywall-sheet` (title "Unlock with a pass", two plan cards, "Passes don't renew automatically…"). **Completed Build:** after the last Step, `Finish Build` leads to the Showcase editor.

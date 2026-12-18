@@ -105,7 +105,7 @@ new class extends Component
     {
         $this->validate([
             'newScreenshots' => ['array', 'max:6'],
-            'newScreenshots.*' => ['image', 'max:2048'],
+            'newScreenshots.*' => ['image', 'max:30720'],
         ]);
 
         foreach ($this->newScreenshots as $file) {
@@ -455,7 +455,7 @@ new class extends Component
 
             <section class="card p-5">
                 <h2 class="text-lg font-bold">Screenshots</h2>
-                <p class="text-sm text-muted">Up to 6 images, 2 MB each. Stored on Cloudflare R2.</p>
+                <p class="text-sm text-muted">Up to 6 images, 30 MB each. Stored on Cloudflare R2.</p>
 
                 @if ($screenshotPaths !== [])
                     <div class="mt-4 grid gap-3 sm:grid-cols-2">

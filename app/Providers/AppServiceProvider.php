@@ -39,6 +39,9 @@ class AppServiceProvider extends ServiceProvider
 
         // S3/R2 temporary uploads do not support multiple files; keep Livewire's
         // temporary files local and move the final file to R2 explicitly.
-        config(['livewire.temporary_file_upload.disk' => 'local']);
+        config([
+            'livewire.temporary_file_upload.disk' => 'local',
+            'livewire.temporary_file_upload.rules' => ['required', 'file', 'max:30720'],
+        ]);
     }
 }

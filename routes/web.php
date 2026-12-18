@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BachsWebhookController;
+use App\Http\Controllers\BethConversationController;
 use App\Http\Controllers\BethStreamController;
 use App\Http\Controllers\GoogleAuthController;
 use App\Http\Controllers\ManifestController;
@@ -11,6 +12,7 @@ use App\Http\Controllers\Marketing\SelectPlanController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\StepEvidenceController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -70,6 +72,10 @@ Route::livewire('/u/{user:username}', 'pages::portfolio.show')->name('portfolio.
 Route::livewire('/u/{user:username}/{showcase:slug}', 'pages::portfolio.showcase')->name('portfolio.showcase');
 Route::livewire('/learn/{build:slug}/{step?}', 'pages::learn.show')->name('learn.show');
 
+Route::get('/learn/{build:slug}/evidence/{step}/{block}', StepEvidenceController::class)
+    ->middleware('auth')
+    ->name('learn.evidence');
+
 Route::post('/logout', function (Request $request) {
     Auth::logout();
 
@@ -85,6 +91,8 @@ Route::middleware(['auth', 'profile.complete'])->group(function (): void {
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
     Route::livewire('/showcases/{build:slug}', 'pages::showcases.edit')->name('showcases.edit');
     Route::livewire('/generate', 'pages::generate.show')->name('generate');
+    Route::get('/beth/conversations', [BethConversationController::class, 'index'])->name('beth.conversations.index');
+    Route::get('/beth/conversations/{conversation}', [BethConversationController::class, 'show'])->name('beth.conversations.show');
     Route::post('/beth/stream', BethStreamController::class)->name('beth.stream');
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');

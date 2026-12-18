@@ -29,6 +29,8 @@ new class extends Component
 
     public string $aiGoal = '';
 
+    public bool $suggestImages = true;
+
     public ?int $aiGenerationId = null;
 
     public string $aiStatus = '';
@@ -63,6 +65,7 @@ new class extends Component
             'level' => ['required', Rule::in(Level::values())],
             'topicId' => ['required', 'integer', Rule::exists('topics', 'id')],
             'access' => ['required', Rule::in(AccessType::values())],
+            'suggestImages' => ['boolean'],
         ]);
 
         $topic = Topic::query()->findOrFail($validated['topicId']);
@@ -74,6 +77,7 @@ new class extends Component
                 'topic' => $topic->name,
                 'level' => $validated['level'],
                 'access' => $validated['access'],
+                'suggest_images' => $validated['suggestImages'] ?? true,
             ]);
         } catch (ValidationException $exception) {
             foreach ($exception->errors() as $field => $messages) {
@@ -226,6 +230,14 @@ new class extends Component
                 rows="3"
                 help="A specific outcome, for example: build a Laravel form that saves to a database."
             />
+
+            <label class="flex items-start gap-3 text-sm">
+                <input type="checkbox" wire:model="suggestImages" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
+                <span>
+                    <span class="block font-semibold text-fg">Suggest images where they would help</span>
+                    <span class="mt-0.5 block text-xs text-muted">Leaves image upload spaces for you. The AI never generates images.</span>
+                </span>
+            </label>
 
             @if ($aiGenerationId && ! in_array($aiStatus, ['succeeded', 'failed'], true))
                 <div class="rounded-control bg-brand-50 px-4 py-3 text-sm text-brand-fg" role="status">

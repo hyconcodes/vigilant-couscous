@@ -71,7 +71,7 @@ A mentor is a learner with extra rights; one account, role `learner|mentor|super
 ### 5.1 Project-based learning
 - **Build player** shows one Step at a time with progress, previous/next, a step list, and a "Mark step done" action.
 - A Step is complete when every required Checkpoint has a response. Save responses automatically (debounced) so nothing is lost on a dropped connection.
-- Block rules: `text` is Markdown (sanitized, section 12); `image` has alt text and a caption; `video` is an embed from an allowlist (YouTube, Vimeo) with a link fallback; `code` has language, copy button and optional filename; `callout` has tone `tip|note|warning`; `checkpoint` types: `reflect` (text), `short_answer`, `link`, `confirm` (checkbox), optional screenshot upload.
+- Block rules: `text` is Markdown (sanitized, section 12); `image` has alt text, an optional caption, and an accessible tap-to-enlarge dialog, and may start as an author placeholder with a suggestion until the publisher uploads the file; `video` is an embed from an allowlist (YouTube, Vimeo) with a link fallback; `code` has language, copy button and optional filename; `callout` has tone `tip|note|warning`; `checkpoint` types: `reflect` (text), `short_answer`, `link`, `confirm` (checkbox), and `screenshot` (the learner uploads one image before completing the Step). Images live at Step level and appear in Builds, Courses, Playlists and Paths.
 - Free access: Builds flagged `access = free` by the superadmin only (for example the first Build of the Zero Path); Steps flagged `is_free_preview` by mentors, up to `settings.free_previews_per_build` per Build (default 2); public Path overviews and public Showcases; and the learner's own Showcases, Portfolio and saved responses.
 - Everything else needs an active pass. A learner's own Showcases, Portfolio and saved Checkpoint responses are never locked.
 - Lesson **Q&A**: every Step has a comments thread; learners mark a comment as a question; mentors and the asker can mark an answer.
@@ -89,7 +89,7 @@ See section 8 for rules. Summary:
 - **Publisher:** topic → outline; outline → Step blocks; rewrite/simplify a block. Output always lands as an editable draft flagged `ai_assisted`; the publisher must review before publishing.
 - **Showcase write-up:** drafted from the learner's own Checkpoint responses.
 - **Job-description planner:** paste a job description (treated as untrusted input) and generate a private Build, Playlist or phased Path of Builds that produces relevant evidence. Never publish automatically.
-- **Learning companion (`Beth`):** on learning pages, highlight text or code and ask "Explain this", "Break this down" or "Give me step by step". Beth streams an answer grounded in the current Build, Step, completed and remaining Steps, Paths, recent Builds, Portfolio and owned content. Her name and avatar are admin-editable (PNG/JPG/WebP/GIF) with a bundled default avatar.
+- **Learning companion (`Beth`):** on learning pages, highlight text or code and ask "Explain this", "Break this down" or "Give me step by step". Beth streams an answer grounded in the current Build, Step, completed and remaining Steps, Paths, recent Builds, Portfolio and owned content. Her name and avatar are admin-editable (PNG/JPG/WebP/GIF) with a bundled default avatar. Every exchange is saved in an auto-titled conversation; the Beth panel lists the learner's saved conversations, and continuing one sends its earlier messages as context while keeping the Build and Step where it started.
 - **Generated content stays visible:** learner-generated Builds, Playlists and Paths are always listed on My learning and the Generate page, even while draft/private and after a pass ends. Owners keep access to their own generated content.
 
 ### 5.4 Portfolio and proof of work (core product)
@@ -228,6 +228,7 @@ See section 8 for rules. Summary:
 - Quotas: per-user daily limits from `settings`; a failed generation does not consume quota. Add per-user rate limiting.
 - Safety: moderate learner goals and publisher inputs; refuse harmful-cyber content that goes beyond defensive/educational scope; no medical/legal/financial advice.
 - Grounding: the Showcase write-up may only use facts present in the learner's responses, step titles and links. No invented tools, results or metrics.
+- Images: AI may add `image` blocks only for publisher/mentor content and only when the “Suggest images where they would help” option is on (default on). An AI image block is a placeholder: it carries `suggestion`, `alt` and optional `caption`, never a path, URL or binary data. The publisher uploads the real file. Learner Builds and job plans never receive image blocks, and the AI never uses `screenshot` checkpoints for learner content.
 - Label AI output in the UI (`AI-generated` for learner Builds, `AI-assisted` for publisher drafts and write-ups). A human must publish; AI never publishes.
 - Log `kind`, model id, token counts, latency and errors in `ai_generations`. Do not log secrets.
 
@@ -246,13 +247,14 @@ See section 8 for rules. Summary:
         {"type": "text", "data": {"markdown": "..."}},
         {"type": "code", "data": {"language": "php", "filename": "optional", "code": "..."}},
         {"type": "callout", "data": {"tone": "tip", "markdown": "..."}},
-        {"type": "checkpoint", "data": {"kind": "reflect", "prompt": "What happened when you ran it?", "required": true}}
+        {"type": "image", "data": {"suggestion": "A screenshot of the finished form", "alt": "The form with two fields", "caption": "Your form should look like this."}},
+        {"type": "checkpoint", "data": {"kind": "screenshot", "prompt": "Upload a screenshot of your finished form", "required": true}}
       ]
     }
   ]
 }
 ```
-Every Step must end with at least one required `checkpoint`.
+Every Step must end with at least one required `checkpoint`. An AI `image` block has an empty `path` and is a placeholder until the publisher uploads a file; a published image needs a real path and alt text. A `screenshot` checkpoint stores one image per checkpoint, visible only to its learner and the superadmin.
 
 ---
 
@@ -274,6 +276,8 @@ Every Step must end with at least one required `checkpoint`.
 - `orders`: user_id, plan_id, currency, amount_minor, status (`pending|paid|failed|expired|refunded`), gateway, gateway_reference (unique), paid_at.
 - `passes`: user_id, plan_id, order_id nullable, source (`purchase|admin_grant|promo`), starts_at, ends_at, revoked_at.
 - `learning_events`: user_id, build_id, step_id, mentor_id denormalized, type (`step_opened|step_completed|heartbeat`), seconds, occurred_at.
+- `beth_conversations`: user_id, nullable build_id/step_id, title, build_title/step_title snapshots, last_message_at. Every conversation belongs to one learner and keeps the Build/Step where it started.
+- `beth_messages`: beth_conversation_id, role (`user|assistant`), content, optional prompt (the exact context sent to the model), action, selection, optional ai_generation_id.
 - `payment_webhook_events`: provider_event_id (unique), payload (json), processed_at.
 - `publisher_guide_acknowledgements`: user_id (unique), status (`agreed|declined`), version, acknowledged_at.
 - `enrollments`: user_id, enrollable_type/id, last_step_id, started_at, completed_at.
@@ -389,3 +393,5 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 50 | Public marketing pages | Decided: server-rendered Blade on a shared public layout; goal capture is session-only before sign-up; quiz stores the stated goal; social proof renders only from real records; legal pages use reviewed-text placeholders; no competitor copy or visuals (2026-12-15) |
 | 51 | Public help story | Decided: public pages promote Beth, the learning companion, not mentor recruitment. `/become-a-mentor` redirects home; the team and superadmin publish content, while mentor applications stay behind sign-in (2026-12-17) |
 | 52 | Public theme toggle | Decided: the public navbar has a quick light/dark toggle. Xmas tree is the default, with twinkling lights on tap; the superadmin can switch to a two-cord electric lamp or a sun/moon celestial toggle in Admin > Settings. The footer keeps Light / Dark / System (2026-12-17) |
+| 53 | Lesson images and screenshot checkpoints | Decided: images live at Step level and open in an accessible tap-to-enlarge dialog. AI may suggest upload placeholders (`suggestion`, `alt`, `caption`) for publisher content only and never supplies a path or URL. A screenshot checkpoint takes one learner screenshot, required before completion, visible only to that learner and the superadmin. Every asset/image upload is capped at 30 MB (2026-12-17) |
+| 54 | Beth saved conversations | Decided: every Beth exchange is saved in an owner-only conversation titled automatically from the first message. The companion panel lists past conversations, can start a new chat, and can reopen and continue any saved chat. Continuing sends the earlier messages as model context and keeps the original Build/Step context. History is owner-only (2026-12-18) |
