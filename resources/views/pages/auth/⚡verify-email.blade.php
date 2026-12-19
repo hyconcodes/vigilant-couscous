@@ -133,14 +133,9 @@ new class extends Component
     </div>
 
     <form wire:submit="verify" class="mt-8 space-y-4">
-        <x-ui.field
+        <x-ui.otp
             name="code"
-            label="6-digit code"
-            wire:model="code"
-            inputmode="numeric"
-            autocomplete="one-time-code"
-            maxlength="6"
-            placeholder="000000"
+            :value="$code"
             help="The code expires in 10 minutes."
             required
         />

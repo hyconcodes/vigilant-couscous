@@ -162,6 +162,7 @@ Sheets in use: Pass checkout, Paywall, Mentor apply, Visibility help, Report, Co
 ## 6. Forms
 
 - **Field:** `.field` (`border-edge bg-canvas text-fg placeholder:text-muted`), visible label above, helper text below, error = `field-error` + icon + message tied with `aria-describedby`. Password fields include an eye toggle (`data-password-toggle`) with Show/Hide labels and `aria-pressed`.
+- **One-time code** (`x-ui.otp`): six 44x56 boxes (`rounded-control border-edge bg-canvas text-center text-xl font-semibold tabular-nums`, `gap-2`) over a single hidden `wire:model` input. Each box is `inputmode="numeric"`, `aria-label="Digit N of 6"`, the first carries `autocomplete="one-time-code"`. Alpine (`otpInput`) auto-advances, merges a pasted or autofilled code across boxes, handles Backspace/Delete/arrows, and writes the joined value back into the hidden input. Error state borders every box with `border-danger-bright` and shows the message below. Used on verify email, reset password and create password.
 - **Country selector:** Settings-only searchable picker using `/flags/4x3/{iso}.svg`, country name and ISO validation from `config/countries.php`. Required after registration. No currency selector.
 - **Review statuses:** `pending_review` uses the paid/amber badge tone; `declined` uses danger. The admin review queue shows the note field, Approve and publish, Decline with note, and Ban mentor.
 - **Visibility picker** (`x-visibility-picker`, no default):

@@ -3,6 +3,7 @@ import './toasts';
 import './beth';
 import './push';
 import './password-toggle';
+import './otp';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
