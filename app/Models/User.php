@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
@@ -24,7 +25,7 @@ use NotificationChannels\WebPush\HasPushSubscriptions;
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPushSubscriptions, MustVerifyEmailTrait, Notifiable;
+    use HasFactory, HasPushSubscriptions, MustVerifyEmailTrait, Notifiable, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -63,7 +64,24 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function hasGoogleAccount(): bool
     {
+        if ($this->relationLoaded('socialAccounts')) {
+            return $this->socialAccounts->contains(fn (SocialAccount $account): bool => $account->provider === 'google');
+        }
+
         return $this->socialAccounts()->where('provider', 'google')->exists();
+    }
+
+    /**
+     * How the account signs in today. A Google account may later add a password.
+     */
+    public function signInMethod(): string
+    {
+        return match (true) {
+            $this->hasGoogleAccount() && $this->hasPassword() => 'Google and password',
+            $this->hasGoogleAccount() => 'Google',
+            $this->hasPassword() => 'Email and password',
+            default => 'No sign-in method',
+        };
     }
 
     public function mentorApplication(): HasOne
@@ -99,6 +117,21 @@ class User extends Authenticatable implements MustVerifyEmail
     public function playlists(): HasMany
     {
         return $this->hasMany(Playlist::class, 'owner_id');
+    }
+
+    public function builds(): HasMany
+    {
+        return $this->hasMany(Build::class, 'owner_id');
+    }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'owner_id');
+    }
+
+    public function bethConversations(): HasMany
+    {
+        return $this->hasMany(BethConversation::class);
     }
 
     public function paths(): HasMany

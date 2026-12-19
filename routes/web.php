@@ -142,6 +142,8 @@ Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-admin'])-
     Route::livewire('/emails', 'pages::admin.emails.index')->name('emails.index');
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
     Route::livewire('/ops', 'pages::admin.ops')->name('ops');
+    Route::livewire('/users', 'pages::admin.users.index')->name('users.index');
+    Route::livewire('/users/{userId}', 'pages::admin.users.show')->name('users.show');
 
     // Maintenance helpers. Superadmin only, never public.
     Route::get('/run-migrate', function () {

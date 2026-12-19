@@ -1,10 +1,13 @@
 <?php
 
+use App\Actions\Audit\RecordAuditEntry;
 use App\Actions\Auth\EmailOtpService;
 use App\Actions\Auth\SendPasswordSetupCode;
 use App\Actions\Profile\UpdateProfile;
 use App\Enums\OtpPurpose;
 use App\Rules\NotReservedUsername;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -42,6 +45,8 @@ new class extends Component
     public string $new_password = '';
 
     public string $new_password_confirmation = '';
+
+    public string $deleteConfirmation = '';
 
     #[Computed]
     public function googleAccount()
@@ -277,6 +282,49 @@ new class extends Component
         unset($this->googleAccount);
 
         $this->dispatch('toast', type: 'success', message: 'Google disconnected.');
+    }
+
+    /**
+     * Closes the learner's own account. Soft delete only: the row and its
+     * history stay so support can restore it or erase it on request.
+     */
+    public function deleteAccount(RecordAuditEntry $audit): void
+    {
+        $user = auth()->user();
+
+        if ($user->isSuperadmin()) {
+            $this->addError('deleteConfirmation', 'A superadmin account cannot be closed here. Transfer ownership first.');
+
+            return;
+        }
+
+        $this->validate([
+            'deleteConfirmation' => ['required', 'string', 'max:50'],
+        ]);
+
+        if (mb_strtolower(trim($this->deleteConfirmation)) !== mb_strtolower((string) $user->username)) {
+            $this->addError('deleteConfirmation', 'Type your username exactly as shown to confirm.');
+
+            return;
+        }
+
+        DB::transaction(function () use ($user, $audit): void {
+            $audit->handle($user, 'account.self_deleted', $user);
+
+            $user->pushSubscriptions()->delete();
+            DB::table('sessions')->where('user_id', $user->id)->delete();
+
+            $user->forceFill(['remember_token' => null])->save();
+            $user->delete();
+        });
+
+        Auth::logout();
+        session()->invalidate();
+        session()->regenerateToken();
+
+        $this->dispatch('toast', type: 'success', message: 'Your account is closed.');
+
+        $this->redirect(route('home'));
     }
 };
 ?>
@@ -550,4 +598,59 @@ new class extends Component
             </form>
         </section>
     @endif
+
+    @unless (auth()->user()->isSuperadmin())
+        <section class="card mt-6 border border-danger-bright p-5 md:p-6">
+            <h2 class="text-lg font-bold text-danger-ink">Delete account</h2>
+
+            <p class="mt-2 text-sm text-muted">
+                Closing your account hides your Portfolio, Showcases and comments, signs you out everywhere, and stops any further email.
+                Your learning history is kept so the account can be restored if you change your mind.
+            </p>
+
+            <ul class="mt-3 space-y-1 text-sm text-muted">
+                <li>Your pass keeps running until it ends. Passes never renew.</li>
+                <li>Your username and email stay reserved while the account is closed.</li>
+                <li>
+                    Want everything erased permanently, not just closed? Email
+                    <a href="mailto:{{ config('legal.contact_email') ?: 'hello@praxcamp.com' }}" class="font-medium text-brand-fg hover:underline">
+                        {{ config('legal.contact_email') ?: 'hello@praxcamp.com' }}
+                    </a>.
+                </li>
+            </ul>
+
+            <label for="deleteConfirm" class="mt-5 block text-sm">
+                <span class="text-muted">
+                    Type <span class="font-semibold text-fg">{{ auth()->user()->username }}</span> to confirm.
+                </span>
+                <input
+                    id="deleteConfirm"
+                    type="text"
+                    wire:model="deleteConfirmation"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    spellcheck="false"
+                    placeholder="Your username"
+                    class="field mt-1.5"
+                >
+            </label>
+
+            @error('deleteConfirmation')
+                <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
+            @enderror
+
+            <x-ui.button
+                type="button"
+                variant="danger"
+                wire:click="deleteAccount"
+                wire:confirm="Close your account now? You will be signed out."
+                wire:loading.attr="disabled"
+                wire:target="deleteAccount"
+                class="mt-4 w-auto"
+            >
+                <span wire:loading.remove wire:target="deleteAccount">Delete my account</span>
+                <span wire:loading wire:target="deleteAccount">Closing…</span>
+            </x-ui.button>
+        </section>
+    @endunless
 </div>
