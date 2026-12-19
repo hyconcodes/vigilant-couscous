@@ -61,7 +61,7 @@ enum SettingKey: string
             self::Favicon32Path => null,
             self::AppleTouchIconPath => null,
             self::MaskableIconPath => null,
-            self::ContactEmail => 'hello@praxcamp.app',
+            self::ContactEmail => 'hello@praxcamp.com',
             self::PublicThemeToggle => 'xmas',
             self::GoogleLoginEnabled => false,
             self::FreePreviewsPerBuild => 2,

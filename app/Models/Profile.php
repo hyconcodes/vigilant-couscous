@@ -40,9 +40,7 @@ class Profile extends Model
         }
 
         try {
-            $disk = $this->avatar_source === 'google' ? 'public' : 'r2';
-
-            return Storage::disk($disk)->url($this->avatar_path);
+            return Storage::disk('r2')->url($this->avatar_path);
         } catch (\Throwable) {
             return null;
         }

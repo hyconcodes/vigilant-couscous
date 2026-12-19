@@ -1,0 +1,70 @@
+{
+  "_beth-CCieiQmo.js": {
+    "file": "assets/beth-CCieiQmo.js",
+    "name": "beth"
+  },
+  "_fonts-CnD_E7EW.css": {
+    "file": "assets/fonts-CnD_E7EW.css",
+    "src": "_fonts-CnD_E7EW.css"
+  },
+  "_jetbrains-mono-400-normal-6-qcROiO.woff": {
+    "file": "assets/jetbrains-mono-400-normal-6-qcROiO.woff",
+    "src": "_jetbrains-mono-400-normal-6-qcROiO.woff"
+  },
+  "_jetbrains-mono-400-normal-V6pRDFza.woff2": {
+    "file": "assets/jetbrains-mono-400-normal-V6pRDFza.woff2",
+    "src": "_jetbrains-mono-400-normal-V6pRDFza.woff2"
+  },
+  "_jetbrains-mono-500-normal-BWZEU5yA.woff2": {
+    "file": "assets/jetbrains-mono-500-normal-BWZEU5yA.woff2",
+    "src": "_jetbrains-mono-500-normal-BWZEU5yA.woff2"
+  },
+  "_jetbrains-mono-500-normal-CJOVTJB7.woff": {
+    "file": "assets/jetbrains-mono-500-normal-CJOVTJB7.woff",
+    "src": "_jetbrains-mono-500-normal-CJOVTJB7.woff"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-D8AqQ08n.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "assets": [
+      "assets/bricolage-grotesque-latin-opsz-normal-Cre6nC2_.woff2",
+      "assets/bricolage-grotesque-latin-ext-opsz-normal-IcJDqblK.woff2",
+      "assets/bricolage-grotesque-vietnamese-opsz-normal-D9N6E8K1.woff2"
+    ]
+  },
+  "resources/fonts/bricolage-grotesque/bricolage-grotesque-latin-ext-opsz-normal.woff2": {
+    "file": "assets/bricolage-grotesque-latin-ext-opsz-normal-IcJDqblK.woff2",
+    "src": "resources/fonts/bricolage-grotesque/bricolage-grotesque-latin-ext-opsz-normal.woff2"
+  },
+  "resources/fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2": {
+    "file": "assets/bricolage-grotesque-latin-opsz-normal-Cre6nC2_.woff2",
+    "src": "resources/fonts/bricolage-grotesque/bricolage-grotesque-latin-opsz-normal.woff2"
+  },
+  "resources/fonts/bricolage-grotesque/bricolage-grotesque-vietnamese-opsz-normal.woff2": {
+    "file": "assets/bricolage-grotesque-vietnamese-opsz-normal-D9N6E8K1.woff2",
+    "src": "resources/fonts/bricolage-grotesque/bricolage-grotesque-vietnamese-opsz-normal.woff2"
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-DBPJt5sU.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "imports": [
+      "_beth-CCieiQmo.js"
+    ]
+  },
+  "resources/js/public.js": {
+    "file": "assets/public-nddsPzZF.js",
+    "name": "public",
+    "src": "resources/js/public.js",
+    "isEntry": true,
+    "imports": [
+      "_beth-CCieiQmo.js"
+    ]
+  }
+}

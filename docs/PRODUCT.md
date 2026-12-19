@@ -1,6 +1,6 @@
 # Praxcamp: Product Spec for the Coding Agent
 
-Domain: praxcamp.app. Owner: Hycon (Brimbytes). This file is the source of truth for **what** to build. The UI skill `praxcamp-ui` covers **how it looks**. `AGENTS.md` (Laravel Boost) covers Laravel/Livewire coding conventions.
+Domain: praxcamp.com. Owner: Hycon (Brimbytes). This file is the source of truth for **what** to build. The UI skill `praxcamp-ui` covers **how it looks**. `AGENTS.md` (Laravel Boost) covers Laravel/Livewire coding conventions.
 
 How to use this file: read sections 1-4 before any task; read the section for the feature you are touching; when this file and your assumptions disagree, this file wins. If something is missing or marked **OPEN**, ask the owner instead of guessing, then record the answer in section 15.
 
@@ -361,7 +361,7 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 14 | Platform name and logo come from admin settings; never hardcoded | Decided (2026-12-04) |
 | 15 | Milestone 1 includes real landing, About and Contact pages | Decided (2026-12-04) |
 | 16 | Bachs.io webhook signature algorithm | Provisional: **HMAC-SHA256 of the raw body**, isolated in one verifier; revisit if Bachs confirms a different algorithm (2026-12-05) |
-| 17 | Contact destination/support email | OPEN (provisional default `hello@praxcamp.app`) |
+| 17 | Contact destination/support email | Decided: `hello@praxcamp.com` on the `praxcamp.com` domain (2026-12-19) |
 | 18 | Username format, reserved names, email verification policy | Decided: public username is lowercase `a-z0-9_`, 3–20 chars, reserved names blocked, generated from email with suffix retry, and changeable once in Settings (2026-12-11) |
 | 19 | AI provider and model choice | Decided: config-driven `AI_PROVIDER` / `AI_MODEL`; feature code never hardcodes a vendor or model (2026-12-08) |
 | 20 | Default daily AI quotas | Decided: 3 learner Build generations and 10 publisher assists per day; editable in Platform settings (2026-12-08) |

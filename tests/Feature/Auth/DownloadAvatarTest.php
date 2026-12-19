@@ -18,7 +18,7 @@ function pngBytes(): string
 }
 
 beforeEach(function () {
-    Storage::fake('public');
+    Storage::fake('r2');
     Http::preventStrayRequests();
 });
 
@@ -38,10 +38,10 @@ it('downloads and resizes a Google avatar into our own storage', function () {
 
     expect($profile->avatar_source)->toBe('google')
         ->and($profile->avatar_path)->toBe('avatars/'.$user->id.'.webp')
-        ->and(Storage::disk('public')->exists($profile->avatar_path))->toBeTrue()
+        ->and(Storage::disk('r2')->exists($profile->avatar_path))->toBeTrue()
         ->and($profile->avatarUrl())->not->toContain('googleusercontent.com');
 
-    $image = imagecreatefromstring(Storage::disk('public')->get($profile->avatar_path));
+    $image = imagecreatefromstring(Storage::disk('r2')->get($profile->avatar_path));
 
     expect(imagesx($image))->toBe(256)
         ->and(imagesy($image))->toBe(256);

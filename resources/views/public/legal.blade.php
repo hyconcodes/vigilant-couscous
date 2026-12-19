@@ -58,7 +58,7 @@
                     <h2 class="text-lg font-bold">Questions about this page?</h2>
                     <p class="mt-2 text-sm leading-relaxed text-muted">
                         Email
-                        <a href="mailto:{{ $contactEmail ?? 'hello@praxcamp.app' }}" class="font-medium text-brand-fg hover:underline">{{ $contactEmail ?? 'hello@praxcamp.app' }}</a>
+                        <a href="mailto:{{ $contactEmail ?? 'hello@praxcamp.com' }}" class="font-medium text-brand-fg hover:underline">{{ $contactEmail ?? 'hello@praxcamp.com' }}</a>
                         or use the Contact page. We will explain how the policy applies to your account or request.
                     </p>
                     <x-ui.button href="{{ route('contact') }}" wire:navigate variant="secondary" class="mt-4 w-auto">

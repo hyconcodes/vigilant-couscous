@@ -159,7 +159,6 @@ new class extends Component
         if ($this->avatar) {
             $profile = $user->profile()->firstOrCreate();
             $oldPath = $profile->avatar_path;
-            $oldDisk = $profile->avatar_source === 'google' ? 'public' : 'r2';
 
             try {
                 $newPath = $this->avatar->store('avatars/'.$user->id, 'r2');
@@ -181,7 +180,7 @@ new class extends Component
 
             if ($oldPath) {
                 try {
-                    Storage::disk($oldDisk)->delete($oldPath);
+                    Storage::disk('r2')->delete($oldPath);
                 } catch (\Throwable) {
                     // The new avatar is already saved; a leftover old file is harmless.
                 }
@@ -213,8 +212,7 @@ new class extends Component
 
         if ($profile->avatar_path) {
             try {
-                $disk = $profile->avatar_source === 'google' ? 'public' : 'r2';
-                Storage::disk($disk)->delete($profile->avatar_path);
+                Storage::disk('r2')->delete($profile->avatar_path);
             } catch (\Throwable) {
                 $this->addError('avatar', 'Could not delete the old avatar. Check the storage configuration.');
 

@@ -2,7 +2,7 @@
 
 Praxcamp is a project-based learning platform operated from Nigeria. Praxcamp is the controller of the personal data described in this policy. This policy explains what we collect, why we use it, who we share it with, how long we keep it, and the choices you have.
 
-It applies to the Praxcamp website, learning player, Studio, community, Portfolio and the emails we send. It does not apply to third-party websites or services that we do not control. Contact us at [hello@praxcamp.app](mailto:hello@praxcamp.app) or through the [Contact page](/contact).
+It applies to the Praxcamp website, learning player, Studio, community, Portfolio and the emails we send. It does not apply to third-party websites or services that we do not control. Contact us at [hello@praxcamp.com](mailto:hello@praxcamp.com) or through the [Contact page](/contact).
 
 ## 2. Information we collect
 
@@ -98,7 +98,7 @@ Payments are processed by **Bachs.io**. We share the information needed to creat
 
 We send service messages needed to run your account, such as verification codes, welcome email, receipts, pass reminders and security notices. These are not marketing.
 
-If you subscribe to **Get learning tips and updates** in the public footer, we use your email address to send learning tips and platform updates. You can stop these emails by replying to an email, using the Contact page or contacting us at [hello@praxcamp.app](mailto:hello@praxcamp.app). We may also send administrative emails to users, mentors and subscribers through the admin composer.
+If you subscribe to **Get learning tips and updates** in the public footer, we use your email address to send learning tips and platform updates. You can stop these emails by replying to an email, using the Contact page or contacting us at [hello@praxcamp.com](mailto:hello@praxcamp.com). We may also send administrative emails to users, mentors and subscribers through the admin composer.
 
 ## 11. How we share information
 
@@ -143,7 +143,7 @@ Depending on where you live, you may have the right to:
 - withdraw consent for optional communications;
 - complain to a data protection authority.
 
-To exercise a right, contact us at [hello@praxcamp.app](mailto:hello@praxcamp.app) or through the [Contact page](/contact). We may need to verify your identity before acting. You can also complain to the **Nigeria Data Protection Commission** or the data protection authority where you live.
+To exercise a right, contact us at [hello@praxcamp.com](mailto:hello@praxcamp.com) or through the [Contact page](/contact). We may need to verify your identity before acting. You can also complain to the **Nigeria Data Protection Commission** or the data protection authority where you live.
 
 ## 16. Children's privacy
 
@@ -159,6 +159,6 @@ We may update this policy from time to time. We will post the new version on thi
 
 ## 19. Contact
 
-Privacy questions or requests? Email [hello@praxcamp.app](mailto:hello@praxcamp.app) or use the [Contact page](/contact).
+Privacy questions or requests? Email [hello@praxcamp.com](mailto:hello@praxcamp.com) or use the [Contact page](/contact).
 
 **Praxcamp** — Nigeria

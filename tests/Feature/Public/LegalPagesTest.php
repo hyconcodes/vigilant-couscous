@@ -19,6 +19,6 @@ it('renders the privacy page with a table of contents and contact details', func
         ->assertSee('On this page')
         ->assertSee('Who we are and what this policy covers')
         ->assertSee('href="#who-we-are-and-what-this-policy-covers"', false)
-        ->assertSee('hello@praxcamp.app')
+        ->assertSee('hello@praxcamp.com')
         ->assertDontSee('[YOUR LEGAL TEXT]');
 });

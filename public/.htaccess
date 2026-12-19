@@ -3,6 +3,12 @@
         Options -MultiViews -Indexes
     </IfModule>
 
+    # Block dotfiles such as .env, .user.ini and .git from being served.
+    # Directories like /.well-known/ are unaffected and remain reachable.
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+
     RewriteEngine On
 
     # Handle Authorization Header

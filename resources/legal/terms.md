@@ -6,7 +6,7 @@ By creating an account, buying a pass, or using the platform, you agree to these
 
 ## 2. Who we are
 
-Praxcamp is a project-based learning platform operated from Nigeria. In these Terms, **Praxcamp**, **we**, **us** and **our** refer to the operator of the platform. You can contact us at [hello@praxcamp.app](mailto:hello@praxcamp.app) or through the [Contact page](/contact).
+Praxcamp is a project-based learning platform operated from Nigeria. In these Terms, **Praxcamp**, **we**, **us** and **our** refer to the operator of the platform. You can contact us at [hello@praxcamp.com](mailto:hello@praxcamp.com) or through the [Contact page](/contact).
 
 ## 3. The service
 
@@ -38,7 +38,7 @@ You authorise the payment provider to charge the amount shown at checkout. Price
 
 ## 7. Refunds
 
-Once a pass has started, it is not refundable. If you purchased a pass that has not started, contact us at [hello@praxcamp.app](mailto:hello@praxcamp.app). We may, at our discretion, refund an unused pass and revoke the access it granted.
+Once a pass has started, it is not refundable. If you purchased a pass that has not started, contact us at [hello@praxcamp.com](mailto:hello@praxcamp.com). We may, at our discretion, refund an unused pass and revoke the access it granted.
 
 A chargeback, reversal or disputed payment may result in the related pass being revoked. Nothing in these Terms limits a right you have under Nigerian consumer law that cannot lawfully be excluded.
 
@@ -91,7 +91,7 @@ Praxcamp uses third-party services for sign-in, payments, email delivery, file s
 
 ## 14. Suspension and termination
 
-You may stop using Praxcamp at any time. To request deletion of your account, contact us through the Contact page or at [hello@praxcamp.app](mailto:hello@praxcamp.app).
+You may stop using Praxcamp at any time. To request deletion of your account, contact us through the Contact page or at [hello@praxcamp.com](mailto:hello@praxcamp.com).
 
 We may suspend or terminate your access if you break these Terms, create a security or legal risk, or use the platform in a way that harms other people or the service. Where practical, we will explain the reason. On termination, your right to use the platform ends. Provisions that by their nature should survive, including intellectual property, payment, liability and dispute provisions, will continue to apply.
 
@@ -121,10 +121,10 @@ We may update these Terms from time to time. We will post the new version on thi
 
 These Terms are governed by the laws of the Federal Republic of Nigeria, without regard to conflict-of-law rules. The courts of Nigeria have jurisdiction, subject to any mandatory consumer rights that apply where you live.
 
-If you have a concern, contact us first at [hello@praxcamp.app](mailto:hello@praxcamp.app) or through the [Contact page](/contact). We will try to resolve it informally before either side starts formal proceedings.
+If you have a concern, contact us first at [hello@praxcamp.com](mailto:hello@praxcamp.com) or through the [Contact page](/contact). We will try to resolve it informally before either side starts formal proceedings.
 
 ## 20. Contact
 
-Questions about these Terms? Email [hello@praxcamp.app](mailto:hello@praxcamp.app) or use the [Contact page](/contact).
+Questions about these Terms? Email [hello@praxcamp.com](mailto:hello@praxcamp.com) or use the [Contact page](/contact).
 
 **Praxcamp** — Nigeria

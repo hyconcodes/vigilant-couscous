@@ -2,7 +2,7 @@
     $platform = app(\App\Support\PlatformSettings::class);
     $brand = $platform->name();
     $logo = $platform->appIconUrl(192);
-    $contact = $platform->contactEmail() ?? 'hello@praxcamp.app';
+    $contact = $platform->contactEmail() ?? 'hello@praxcamp.com';
 @endphp
 <!DOCTYPE html>
 <html lang="en">

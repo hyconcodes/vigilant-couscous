@@ -85,7 +85,7 @@ class DownloadAvatar implements ShouldQueue
         }
 
         $path = 'avatars/'.$user->id.'.webp';
-        Storage::disk('public')->put($path, $binary);
+        Storage::disk('r2')->put($path, $binary);
 
         $profile->forceFill([
             'avatar_path' => $path,
