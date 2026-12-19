@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\BugScreenshotController;
 use App\Http\Controllers\AdminSubscriberExportController;
 use App\Http\Controllers\BachsWebhookController;
 use App\Http\Controllers\BethConversationController;
@@ -108,6 +109,7 @@ Route::middleware(['auth', 'verified', 'profile.complete'])->group(function (): 
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
     Route::livewire('/me', 'pages::me')->name('me');
+    Route::livewire('/report-bug', 'pages::report-bug')->name('bugs.create');
     Route::livewire('/me/playlists/{personalPlaylist}', 'pages::playlist')->name('playlists.personal.show');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
@@ -144,6 +146,9 @@ Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-admin'])-
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
     Route::livewire('/ops', 'pages::admin.ops')->name('ops');
     Route::livewire('/metrics', 'pages::admin.metrics')->name('metrics');
+    Route::livewire('/bugs', 'pages::admin.bugs.index')->name('bugs.index');
+    Route::livewire('/bugs/{bugReport}', 'pages::admin.bugs.show')->name('bugs.show');
+    Route::get('/bugs/{bugReport}/screenshot', BugScreenshotController::class)->name('bugs.screenshot');
     Route::livewire('/users', 'pages::admin.users.index')->name('users.index');
     Route::livewire('/users/{userId}', 'pages::admin.users.show')->name('users.show');
 

@@ -110,6 +110,13 @@ new class extends Component
             </div>
             <span aria-hidden="true">→</span>
         </a>
+        <a href="{{ route('admin.bugs.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">Bug reports</h2>
+                <p class="mt-1 text-sm text-muted">What learners reported, with screenshots and error output.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
         <a href="{{ route('admin.ops') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
                 <h2 class="text-lg font-bold">Server health</h2>

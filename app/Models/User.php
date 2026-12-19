@@ -131,6 +131,11 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(PersonalPlaylist::class)->latest();
     }
 
+    public function bugReports(): HasMany
+    {
+        return $this->hasMany(BugReport::class)->latest();
+    }
+
     public function builds(): HasMany
     {
         return $this->hasMany(Build::class, 'owner_id');
