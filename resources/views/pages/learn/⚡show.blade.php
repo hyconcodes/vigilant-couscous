@@ -368,6 +368,10 @@ new class extends Component
         <span class="shrink-0 text-xs text-muted tabular-nums">{{ $doneCount }} of {{ $accessible->count() }} done</span>
     </div>
 
+    <div class="mt-3 flex justify-end md:mx-auto md:w-full md:max-w-[760px] lg:mx-0 lg:max-w-none">
+        <livewire:build-save :build="$build" :key="'build-save-'.$build->id" />
+    </div>
+
     <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
         <aside class="order-2 min-w-0 md:mx-auto md:w-full md:max-w-[760px] lg:order-1 lg:mx-0 lg:max-w-none lg:sticky lg:top-24 lg:self-start">
             <div class="card p-4 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">

@@ -32,6 +32,7 @@ it('renders the about and contact pages', function () {
 
 it('sends a contact message to the configured email', function () {
     Mail::fake();
+    config(['legal.contact_email' => null]);
 
     Setting::set(SettingKey::ContactEmail, 'hello@praxcamp.app');
 
@@ -48,6 +49,7 @@ it('sends a contact message to the configured email', function () {
 });
 
 it('blocks the contact form when no email is configured', function () {
+    config(['legal.contact_email' => null]);
     Setting::set(SettingKey::ContactEmail, null);
 
     Livewire::test('contact-form')

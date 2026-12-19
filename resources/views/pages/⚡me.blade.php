@@ -4,12 +4,14 @@ use App\Enums\AiGenerationKind;
 use App\Enums\AiGenerationStatus;
 use App\Models\AiGeneration;
 use App\Models\Build;
+use App\Models\PersonalPlaylist;
 use App\Support\Content\ContentLink;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
 new class extends Component
 {
+    public string $playlistTitle = '';
     #[Computed]
     public function activePass()
     {
@@ -54,6 +56,49 @@ new class extends Component
             ->latest('updated_at')
             ->take(6)
             ->get();
+    }
+
+    /**
+     * Builds the learner pinned to their dashboard.
+     */
+    #[Computed]
+    public function pinned()
+    {
+        return auth()->user()
+            ->pinnedBuilds()
+            ->with(['topic', 'steps'])
+            ->get();
+    }
+
+    #[Computed]
+    public function playlists()
+    {
+        return auth()->user()
+            ->personalPlaylists()
+            ->withCount('items')
+            ->get();
+    }
+
+    public function createPlaylist(): void
+    {
+        $validated = $this->validate([
+            'playlistTitle' => ['required', 'string', 'max:80'],
+        ]);
+
+        if (auth()->user()->personalPlaylists()->count() >= \App\Actions\Learning\SaveBuildToPlaylist::PLAYLIST_LIMIT) {
+            $this->addError('playlistTitle', 'You have reached the playlist limit. Delete one first.');
+
+            return;
+        }
+
+        $playlist = auth()->user()->personalPlaylists()->create([
+            'title' => trim($validated['playlistTitle']),
+        ]);
+
+        $this->reset('playlistTitle');
+        unset($this->playlists);
+
+        $this->dispatch('toast', type: 'success', message: '“'.$playlist->title.'” created.');
     }
 };
 ?>
@@ -100,11 +145,11 @@ new class extends Component
 
             @if ($this->enrollments->isEmpty())
                 <p class="mt-3 rounded-control bg-chip px-4 py-3 text-sm text-muted">
-                    Nothing in progress yet. Start with a Build when content is published.
+                    Nothing in progress yet. Your first Build is free — pick one and start.
                 </p>
                 <div class="mt-4">
-                    <x-ui.button href="{{ route('settings') }}" variant="secondary" class="sm:w-auto">
-                        Complete your profile
+                    <x-ui.button href="{{ route('explore') }}" wire:navigate variant="secondary" class="w-full sm:w-auto">
+                        Explore Builds
                     </x-ui.button>
                 </div>
             @else
@@ -115,7 +160,7 @@ new class extends Component
                         @php($completed = count($build->completedStepIdsFor(auth()->user())))
                         <article class="flex flex-col gap-4 rounded-control border border-line bg-canvas p-4 sm:flex-row sm:items-center" wire:key="enrollment-{{ $enrollment->id }}">
                             <div class="w-24 shrink-0">
-                                <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" />
+                                <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" :label="false" />
                             </div>
 
                             <div class="min-w-0 flex-1">
@@ -161,6 +206,100 @@ new class extends Component
         <section class="card p-5 md:col-span-2 md:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
+                    <h2 class="text-lg font-bold">Pinned</h2>
+                    <p class="text-sm text-muted">The Builds you keep coming back to.</p>
+                </div>
+                @if ($this->pinned->isNotEmpty())
+                    <span class="chip">{{ $this->pinned->count() }} pinned</span>
+                @endif
+            </div>
+
+            @if ($this->pinned->isEmpty())
+                <p class="mt-3 rounded-control bg-chip px-4 py-3 text-sm text-muted">
+                    Open any Build and press <span class="font-medium text-fg">Pin</span> to keep it here with your progress.
+                </p>
+            @else
+                <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                    @foreach ($this->pinned as $build)
+                        @php($next = $build->nextIncompleteStepFor(auth()->user()))
+                        @php($done = count($build->completedStepIdsFor(auth()->user())))
+                        @php($total = max(1, $build->steps->count()))
+
+                        <article class="rounded-control border border-line bg-canvas p-4" wire:key="pinned-{{ $build->id }}">
+                            <div class="flex items-start gap-3">
+                                <div class="w-16 shrink-0">
+                                    <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" :label="false" />
+                                </div>
+                                <div class="min-w-0 flex-1">
+                                    <h3 class="truncate font-semibold">{{ $build->title }}</h3>
+                                    <p class="truncate text-xs text-muted">{{ $build->topic?->name }}</p>
+                                </div>
+                            </div>
+
+                            <div class="mt-3 flex items-center gap-3">
+                                <div class="progress flex-1" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ round($done / $total * 100) }}">
+                                    <span style="width: {{ round($done / $total * 100) }}%"></span>
+                                </div>
+                                <span class="shrink-0 text-xs text-muted tabular-nums">{{ $done }} / {{ $build->steps->count() }}</span>
+                            </div>
+
+                            <div class="mt-3">
+                                @if ($next)
+                                    <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $next->position]) }}" wire:navigate variant="secondary" class="w-full">
+                                        {{ $done > 0 ? 'Continue' : 'Start' }}
+                                    </x-ui.button>
+                                @else
+                                    <x-ui.button href="{{ route('builds.show', $build) }}" wire:navigate variant="secondary" class="w-full">
+                                        Review
+                                    </x-ui.button>
+                                @endif
+                            </div>
+                        </article>
+                    @endforeach
+                </div>
+            @endif
+        </section>
+
+        <section class="card p-5 md:col-span-2 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                    <h2 class="text-lg font-bold">Your playlists</h2>
+                    <p class="text-sm text-muted">Group Builds your own way. Only you can see them.</p>
+                </div>
+                <span class="chip">{{ $this->playlists->count() }} {{ \Illuminate\Support\Str::plural('playlist', $this->playlists->count()) }}</span>
+            </div>
+
+            <form wire:submit="createPlaylist" class="mt-4 flex flex-col gap-2 sm:flex-row">
+                <label for="playlistTitle" class="sr-only">New playlist title</label>
+                <input id="playlistTitle" type="text" wire:model="playlistTitle" maxlength="80" placeholder="New playlist title" class="field flex-1">
+                <x-ui.button type="submit" variant="secondary" class="w-full sm:w-auto">Create playlist</x-ui.button>
+            </form>
+
+            @error('playlistTitle')
+                <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
+            @enderror
+
+            @if ($this->playlists->isEmpty())
+                <p class="mt-4 text-sm text-muted">No playlists yet. Create one above, or save a Build into a new one.</p>
+            @else
+                <ul class="mt-4 divide-y divide-line">
+                    @foreach ($this->playlists as $playlist)
+                        <li class="flex items-center justify-between gap-3 py-2" wire:key="personal-playlist-{{ $playlist->id }}">
+                            <a href="{{ route('playlists.personal.show', $playlist) }}" wire:navigate class="min-w-0 truncate font-medium text-brand-fg hover:underline">
+                                {{ $playlist->title }}
+                            </a>
+                            <span class="shrink-0 text-xs text-muted tabular-nums">
+                                {{ $playlist->items_count }} {{ \Illuminate\Support\Str::plural('Build', $playlist->items_count) }}
+                            </span>
+                        </li>
+                    @endforeach
+                </ul>
+            @endif
+        </section>
+
+        <section class="card p-5 md:col-span-2 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
                     <h2 class="text-lg font-bold">Showcases</h2>
                     <p class="text-sm text-muted">Your proof of work, published from completed Builds.</p>
                 </div>
@@ -183,7 +322,7 @@ new class extends Component
                         @if ($url)
                             <a href="{{ $url }}" wire:navigate wire:key="showcase-{{ $showcase->id }}" class="flex items-center gap-3 rounded-control border border-line bg-canvas p-4 transition hover:shadow-lift">
                                 <div class="w-16 shrink-0">
-                                    <x-ui.cover :path="$build?->cover_path" :topic="$build?->topic" :alt="$showcase->title" />
+                                    <x-ui.cover :path="$build?->cover_path" :topic="$build?->topic" :alt="$showcase->title" :label="false" />
                                 </div>
                                 <div class="min-w-0">
                                     <div class="flex flex-wrap items-center gap-1">
@@ -202,36 +341,6 @@ new class extends Component
             @endif
         </section>
 
-        <section class="card p-5 md:p-6">
-            <h2 class="text-lg font-bold">Your account</h2>
-            <dl class="mt-3 space-y-2 text-sm">
-                <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted">Username</dt>
-                    <dd class="font-medium">&#64;{{ auth()->user()->username }}</dd>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted">Email</dt>
-                    <dd class="truncate font-medium">{{ auth()->user()->email }}</dd>
-                </div>
-                <div class="flex items-center justify-between gap-4">
-                    <dt class="text-muted">Country</dt>
-                    <dd class="flex items-center gap-2 font-medium">
-                        @if (auth()->user()->country && isset(config('countries')[auth()->user()->country]))
-                            <img src="/flags/4x3/{{ strtolower(auth()->user()->country) }}.svg" alt="" class="h-4 w-6 rounded-sm object-cover">
-                            {{ config('countries')[auth()->user()->country] }}
-                        @else
-                            Not set
-                        @endif
-                    </dd>
-                </div>
-            </dl>
-            <div class="mt-4">
-                <x-ui.button href="{{ route('settings') }}" variant="secondary" class="sm:w-auto">
-                    Edit settings
-                </x-ui.button>
-            </div>
-        </section>
-
         @if (auth()->user()->role === \App\Enums\Role::Learner)
             <section class="card p-5 md:p-6">
                 <h2 class="text-lg font-bold">Want to publish?</h2>
@@ -246,18 +355,5 @@ new class extends Component
             </section>
         @endif
 
-        @can('access-admin')
-            <section class="card p-5 md:p-6">
-                <h2 class="text-lg font-bold">Admin</h2>
-                <p class="mt-2 text-sm text-muted">
-                    Review Mentor applications, edit platform settings and inspect the audit log.
-                </p>
-                <div class="mt-4">
-                    <x-ui.button href="{{ route('admin.dashboard') }}" variant="secondary" class="sm:w-auto">
-                        Open admin
-                    </x-ui.button>
-                </div>
-            </section>
-        @endcan
     </div>
 </div>

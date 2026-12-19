@@ -108,6 +108,7 @@ Route::middleware(['auth', 'verified', 'profile.complete'])->group(function (): 
     Route::post('/push/subscribe', [PushSubscriptionController::class, 'store'])->name('push.subscribe');
     Route::post('/push/unsubscribe', [PushSubscriptionController::class, 'destroy'])->name('push.unsubscribe');
     Route::livewire('/me', 'pages::me')->name('me');
+    Route::livewire('/me/playlists/{personalPlaylist}', 'pages::playlist')->name('playlists.personal.show');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
 });

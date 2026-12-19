@@ -85,6 +85,8 @@ new class extends Component
                 <x-ui.access-badge :item="$build" />
             </div>
 
+            <livewire:build-save :build="$build" :key="'build-save-'.$build->id" />
+
             <div class="flex flex-wrap items-center gap-3 pt-2">
                 @if ($hasAccess)
                     @if ($enrolled)

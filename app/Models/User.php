@@ -119,6 +119,18 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Playlist::class, 'owner_id');
     }
 
+    public function pinnedBuilds(): BelongsToMany
+    {
+        return $this->belongsToMany(Build::class, 'build_pins')
+            ->withTimestamps()
+            ->orderBy('build_pins.created_at');
+    }
+
+    public function personalPlaylists(): HasMany
+    {
+        return $this->hasMany(PersonalPlaylist::class)->latest();
+    }
+
     public function builds(): HasMany
     {
         return $this->hasMany(Build::class, 'owner_id');
