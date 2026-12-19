@@ -22,24 +22,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
-// Run migrations
-Route::get('/run-migrate', function () {
-    // '--force' is required if APP_ENV is set to 'production'
-    Artisan::call('migrate', ['--force' => true]);
-    return '<pre>' . Artisan::output() . '</pre>';
-});
-
-// Check migration status
-Route::get('/run-migrate-status', function () {
-    Artisan::call('migrate:status');
-    return '<pre>' . Artisan::output() . '</pre>';
-});
-
-// Clear all cached files
-Route::get('/run-optimize-clear', function () {
-    Artisan::call('optimize:clear');
-    return '<pre>' . Artisan::output() . '</pre>';
-});
 
 Route::post('/webhooks/bachs', BachsWebhookController::class)
     ->withoutMiddleware([VerifyCsrfToken::class])
@@ -159,4 +141,24 @@ Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-admin'])-
     Route::get('/subscribers/export', AdminSubscriberExportController::class)->name('subscribers.export');
     Route::livewire('/emails', 'pages::admin.emails.index')->name('emails.index');
     Route::livewire('/audit-log', 'pages::admin.audit-log.index')->name('audit-log');
+    Route::livewire('/ops', 'pages::admin.ops')->name('ops');
+
+    // Maintenance helpers. Superadmin only, never public.
+    Route::get('/run-migrate', function () {
+        Artisan::call('migrate', ['--force' => true]);
+
+        return '<pre>'.Artisan::output().'</pre>';
+    })->name('run-migrate');
+
+    Route::get('/migrate-status', function () {
+        Artisan::call('migrate:status');
+
+        return '<pre>'.Artisan::output().'</pre>';
+    })->name('migrate-status');
+
+    Route::get('/optimize-clear', function () {
+        Artisan::call('optimize:clear');
+
+        return '<pre>'.Artisan::output().'</pre>';
+    })->name('optimize-clear');
 });

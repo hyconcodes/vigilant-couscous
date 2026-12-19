@@ -267,3 +267,4 @@ Rules for themed assets:
 - `<x-public.theme-switcher>`: framework-free Light / Dark / System buttons using `data-theme-set` and `window.appTheme`. Never Alpine.
 - `<x-public.theme-toggle>`: navbar quick light/dark toggle. Xmas tree default with twinkling lights; two-cord electric lamp (pull one cord for light, the other for dark); or sun/moon celestial toggle with an orbit cross-fade. Chosen by `public_theme_toggle` in Admin → Settings.
 - Mockups: `path-rail`, `beth-chat`, `step-card`, `showcase-card`, all markup and tokens, no image files.
+- **Ops dashboard** (`/admin/ops`): `x-ops.tile` (label, value, optional percentage bar, tone `brand|success|amber|danger`) and `x-ops.chart` (server-rendered SVG area chart, `points` of nullable floats, token stroke, no chart library). Cards over a 15s `wire:poll`; degraded states are explicit (`MCP not configured`, `Waiting for the first sample`) rather than blank.
