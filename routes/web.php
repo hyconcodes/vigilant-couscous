@@ -17,10 +17,29 @@ use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StepEvidenceController;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__.'/auth.php';
+// Run migrations
+Route::get('/run-migrate', function () {
+    // '--force' is required if APP_ENV is set to 'production'
+    Artisan::call('migrate', ['--force' => true]);
+    return '<pre>' . Artisan::output() . '</pre>';
+});
+
+// Check migration status
+Route::get('/run-migrate-status', function () {
+    Artisan::call('migrate:status');
+    return '<pre>' . Artisan::output() . '</pre>';
+});
+
+// Clear all cached files
+Route::get('/run-optimize-clear', function () {
+    Artisan::call('optimize:clear');
+    return '<pre>' . Artisan::output() . '</pre>';
+});
 
 Route::post('/webhooks/bachs', BachsWebhookController::class)
     ->withoutMiddleware([VerifyCsrfToken::class])
