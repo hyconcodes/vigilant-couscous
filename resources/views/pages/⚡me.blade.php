@@ -104,8 +104,8 @@ new class extends Component
 ?>
 
 <div class="mx-auto max-w-[1200px] px-4 py-10 md:px-6 md:py-16">
-    <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-        <div class="space-y-2">
+    <div class="flex flex-col gap-4">
+        <div class="min-w-0 space-y-2">
             <span class="chip">{{ auth()->user()->role->label() }}</span>
             <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">
                 Hi, {{ auth()->user()->name }}.
@@ -114,8 +114,6 @@ new class extends Component
                 This is your learning home. Your Builds, progress and Showcases will appear here as you start them.
             </p>
         </div>
-
-        <x-ui.avatar :user="auth()->user()" size="lg" />
     </div>
 
     <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 p-5">
@@ -131,8 +129,8 @@ new class extends Component
 
     <x-ui.generated-content :items="$this->generated" />
 
-    <div class="mt-8 grid gap-4 md:grid-cols-2">
-        <section class="card p-5 md:col-span-2 md:p-6">
+    <div class="mt-8 space-y-4">
+        <section class="card p-5 md:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-lg font-bold">Continue learning</h2>
@@ -165,7 +163,7 @@ new class extends Component
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex flex-wrap items-center gap-2">
-                                    <h3 class="truncate font-semibold">{{ $build->title }}</h3>
+                                    <h3 class="line-clamp-2 font-semibold leading-snug">{{ $build->title }}</h3>
                                     @if ($enrollment->isCompleted())
                                         <x-ui.badge tone="free">Completed</x-ui.badge>
                                     @elseif ($nextStep)
@@ -203,7 +201,7 @@ new class extends Component
             @endif
         </section>
 
-        <section class="card p-5 md:col-span-2 md:p-6">
+        <section class="card p-5 md:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-lg font-bold">Pinned</h2>
@@ -219,20 +217,20 @@ new class extends Component
                     Open any Build and press <span class="font-medium text-fg">Pin</span> to keep it here with your progress.
                 </p>
             @else
-                <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     @foreach ($this->pinned as $build)
                         @php($next = $build->nextIncompleteStepFor(auth()->user()))
                         @php($done = count($build->completedStepIdsFor(auth()->user())))
                         @php($total = max(1, $build->steps->count()))
 
-                        <article class="rounded-control border border-line bg-canvas p-4" wire:key="pinned-{{ $build->id }}">
+                        <article class="flex h-full flex-col rounded-control border border-line bg-canvas p-4" wire:key="pinned-{{ $build->id }}">
                             <div class="flex items-start gap-3">
                                 <div class="w-16 shrink-0">
                                     <x-ui.cover :path="$build->cover_path" :topic="$build->topic" :alt="$build->title" :label="false" />
                                 </div>
                                 <div class="min-w-0 flex-1">
-                                    <h3 class="truncate font-semibold">{{ $build->title }}</h3>
-                                    <p class="truncate text-xs text-muted">{{ $build->topic?->name }}</p>
+                                    <h3 class="line-clamp-2 text-sm font-semibold leading-snug">{{ $build->title }}</h3>
+                                    <p class="mt-0.5 truncate text-xs text-muted">{{ $build->topic?->name }}</p>
                                 </div>
                             </div>
 
@@ -243,7 +241,7 @@ new class extends Component
                                 <span class="shrink-0 text-xs text-muted tabular-nums">{{ $done }} / {{ $build->steps->count() }}</span>
                             </div>
 
-                            <div class="mt-3">
+                            <div class="mt-auto pt-3">
                                 @if ($next)
                                     <x-ui.button href="{{ route('learn.show', ['build' => $build, 'step' => $next->position]) }}" wire:navigate variant="secondary" class="w-full">
                                         {{ $done > 0 ? 'Continue' : 'Start' }}
@@ -260,7 +258,7 @@ new class extends Component
             @endif
         </section>
 
-        <section class="card p-5 md:col-span-2 md:p-6">
+        <section class="card p-5 md:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-lg font-bold">Your playlists</h2>
@@ -297,7 +295,7 @@ new class extends Component
             @endif
         </section>
 
-        <section class="card p-5 md:col-span-2 md:p-6">
+        <section class="card p-5 md:p-6">
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                     <h2 class="text-lg font-bold">Showcases</h2>
