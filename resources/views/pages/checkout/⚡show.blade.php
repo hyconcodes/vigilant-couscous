@@ -16,6 +16,16 @@ new class extends Component
         Gate::authorize('view', $order);
 
         $this->order = $order->load(['plan', 'pass']);
+
+        $activePass = auth()->user()->activePass();
+
+        if ($this->order->isPending() && $activePass !== null) {
+            session()->flash('status', 'You already have an active pass ending '
+                .$activePass->ends_at?->timezone('Africa/Lagos')->format('j M Y, H:i').' (Lagos time). '
+                .'Buy another pass once it ends.');
+
+            $this->redirect(route('account.billing'), navigate: true);
+        }
     }
 
     public function checkStatus(BachsGateway $gateway, ConfirmPassPayment $confirm): void

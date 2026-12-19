@@ -83,6 +83,10 @@ new class extends Component
         <x-ui.pass-status :pass="$this->activePass" :show-empty="true" />
     </div>
 
+    @if (session('status'))
+        <x-ui.alert tone="info" class="mt-6">{{ session('status') }}</x-ui.alert>
+    @endif
+
     <section class="card mt-8 p-5 md:p-6">
         <h2 class="text-lg font-bold">Current pass</h2>
 
@@ -124,14 +128,26 @@ new class extends Component
 
     <section class="mt-8">
         <h2 class="text-lg font-bold">Pick a pass</h2>
-        <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            @foreach ($this->plans as $plan)
-                <x-ui.plan-card :plan="$plan" :action="'choose('.$plan->id.')'" />
-            @endforeach
-        </div>
-        <p class="mt-4 text-sm text-muted">
-            Passes don't renew automatically. Your Showcases and Portfolio stay yours, always.
-        </p>
+
+        @if ($this->activePass)
+            <div class="card mt-4 p-5" role="status">
+                <p class="font-semibold">Your pass is still running</p>
+                <p class="mt-1 text-sm text-muted">
+                    You already have an active pass ending
+                    {{ $this->activePass->ends_at->timezone('Africa/Lagos')->format('j M Y, H:i') }} (Lagos time).
+                    Buy another pass once it ends. Passes never renew automatically.
+                </p>
+            </div>
+        @else
+            <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                @foreach ($this->plans as $plan)
+                    <x-ui.plan-card :plan="$plan" :action="'choose('.$plan->id.')'" />
+                @endforeach
+            </div>
+            <p class="mt-4 text-sm text-muted">
+                Passes don't renew automatically. Your Showcases and Portfolio stay yours, always.
+            </p>
+        @endif
     </section>
 
     <section class="card mt-8 p-5 md:p-6">

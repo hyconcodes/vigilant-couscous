@@ -137,7 +137,7 @@ See section 8 for rules. Summary:
 
 ### 5.9 Passes and access
 - Only two passes launch: **Day Pass** ₦2,000 / 24 hours and **Week Pass** ₦12,000 / 7 days (168 hours). The highlighted plan is a setting, not hardcoded.
-- A pass starts when payment is confirmed. If the learner already has an active pass, the new pass queues and starts when the current one ends.
+- A pass starts when payment is confirmed. A learner with an active pass cannot buy another until it ends; only a pass granted by the superadmin queues and starts when the current one ends.
 - Time is stored in UTC and shown in Africa/Lagos.
 - Gate every Step on the server: free Build, free-preview Step, active pass, staff, or admin grant. Never send locked blocks to the browser.
 - Expiry never cuts off mid-keystroke. Already-loaded content stays visible until the next navigation, then the paywall shows. Checkpoint responses always save, even during expiry.
@@ -159,7 +159,7 @@ See section 8 for rules. Summary:
 - **Email/password registration must verify before entering the app.** Registration creates an unverified account, queues a branded 6-digit code, and redirects to `/verify-email`. The learner is not signed in until the code is accepted; then the account is marked verified, the welcome email is queued, and the learner lands on Explore. The `verified` middleware protects the authenticated app, Studio and Admin.
 - **Password setup and reset use 6-digit codes, not links.** The optional password setup flow sends a code to Google-only users after profile completion and from Settings > Sign-in methods. The setup page asks for the code and a new password. Forgot password always sends a code when an account matches and never reveals whether the email exists; the reset page exchanges the code for a new password, signs the learner in and sends them to Explore. Codes are hashed, single-use, expire in 10 minutes, allow five attempts and have a 60-second resend cooldown.
 - **Welcome email:** the first successful verification (or a new verified Google account) queues a branded welcome email. It greets the learner, repeats their stated goal when present, introduces Beth, and links to Explore and the Zero Path. `users.welcome_email_sent_at` prevents duplicates.
-- Avatar: a queued `DownloadAvatar` job accepts only HTTPS URLs on `googleusercontent.com` hosts, rejects other-host redirects and private IPs, enforces 2 MB and JPEG/PNG/WebP, resizes to 256×256 WebP, stores `avatars/{user_id}.webp` on the public disk, and sets `avatar_source = google`. Later Google logins refresh only if the source is still Google. User uploads set the source to `upload` and use R2. Google URLs are never hotlinked.
+- Avatar: a queued `DownloadAvatar` job accepts only HTTPS URLs on `googleusercontent.com` hosts, rejects other-host redirects and private IPs, enforces 2 MB and JPEG/PNG/WebP, resizes to 256×256 WebP, stores `avatars/{user_id}.webp` on R2, and sets `avatar_source = google`. Later Google logins refresh only if the source is still Google. User uploads set the source to `upload` and also use R2. Google URLs are never hotlinked.
 - Settings > Sign-in methods shows Google with its connected email and Connect/Disconnect, plus Password with Not set/Create a password or Set/Change password. Disconnect is disabled, with the reason shown, when it would leave no sign-in method.
 - The redirect and callback routes are throttled. Cancel/`access_denied` and invalid OAuth state show a friendly login message. Tokens, codes and full OAuth payloads are never logged. Google secrets stay in `.env`. Admin and staff accounts are not special-cased.
 - The superadmin can turn Google sign-in on or off in Admin > Settings. When it is off, the Google buttons stay visible but show a toast telling the learner to use the normal registration or login. Keys are still required before the toggle can work.
@@ -189,7 +189,7 @@ See section 8 for rules. Summary:
 - Launch passes: **Day Pass** ₦2,000 / 24 hours and **Week Pass** ₦12,000 / 7 days (168 hours).
 - Prices and durations live in `plans` and `plan_prices`, are editable by the superadmin, and a price change affects only new purchases. Seed NGN only; amounts are integer kobo (`200000`, `1200000`). USD is not offered now; keep the schema multi-currency and hide currency UI while only NGN exists.
 - Passes expire on their own. There is no auto-renew.
-- A pass starts when payment is confirmed. If a pass is already active, the new pass queues and starts when the current pass ends.
+- A pass starts when payment is confirmed. A learner with an active pass cannot buy another until it ends; only a superadmin-granted pass queues and starts when the current one ends.
 - Time is stored in UTC and shown in Africa/Lagos.
 - Superadmin always has access. Mentors get access to their own content for authoring; whether mentors learn for free is OPEN.
 - The server computes the price from the plan. The client sends only the plan and (when more than one currency exists) the currency.

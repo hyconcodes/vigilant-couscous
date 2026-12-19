@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 
 final class PageController extends Controller
 {
-    private const LEGAL_LAST_UPDATED = '18 December 2026';
+    private const LEGAL_LAST_UPDATED = '19 December 2026';
 
     public function howItWorks(PlatformSettings $platform): View
     {

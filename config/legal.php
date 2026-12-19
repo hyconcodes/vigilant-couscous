@@ -2,7 +2,7 @@
 
 return [
 
-    'terms_version' => env('LEGAL_TERMS_VERSION', '2026-12-18'),
+    'terms_version' => env('LEGAL_TERMS_VERSION', '2026-12-19'),
 
     'terms_url' => env('LEGAL_TERMS_URL', '/terms'),
 

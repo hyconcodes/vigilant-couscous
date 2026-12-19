@@ -24,7 +24,7 @@ You may sign in with Google or with an email address and password. Email and pas
 
 Access to pass-only content is sold as a **Day Pass** or **Week Pass**. The price and duration shown at checkout apply to that purchase. Prices and durations may change for future purchases. Passes do not renew automatically.
 
-A pass starts when payment is confirmed. If a pass is already active, a new pass queues and starts when the current pass ends. Passes are for the account that purchased them and may not be transferred or resold.
+A pass starts when payment is confirmed. While a pass is active you cannot buy another one; the option returns when your current pass ends. Passes are for the account that purchased them and may not be transferred or resold. A pass we add for support reasons starts when your current pass ends.
 
 Some Builds are free. The platform team may mark a limited number of Steps as free previews. Public Path overviews, public Showcases and your own Showcases, Portfolio and saved Checkpoint answers remain available as described on the platform.
 

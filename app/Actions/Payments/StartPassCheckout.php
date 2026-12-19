@@ -36,6 +36,16 @@ final class StartPassCheckout
             ]);
         }
 
+        $activePass = $user->activePass();
+
+        if ($activePass !== null) {
+            throw ValidationException::withMessages([
+                'plan' => 'You already have an active pass ending '
+                    .$activePass->ends_at?->timezone('Africa/Lagos')->format('j M Y, H:i').' (Lagos time). '
+                    .'You can buy another pass once it ends.',
+            ]);
+        }
+
         $gateway = app(BachsGateway::class);
 
         if (! $gateway->isConfigured()) {

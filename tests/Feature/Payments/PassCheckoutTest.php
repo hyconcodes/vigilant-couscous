@@ -15,6 +15,8 @@ use App\Models\User;
 use App\Services\Payments\BachsGateway;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\Support\FakeBachsGateway;
 
 beforeEach(function () {
@@ -48,6 +50,54 @@ it('starts a pass order with the server price and a Bachs checkout session', fun
         ->and($this->gateway->checkoutSessions)->toHaveCount(1)
         ->and($this->gateway->checkoutSessions[0]['product_ids'])->toBe(['prod_test_1'])
         ->and($this->price->fresh()->gateway_product_id)->toBe('prod_test_1');
+});
+
+it('blocks a new pass while one is active', function () {
+    $user = User::factory()->create();
+
+    Pass::factory()->create([
+        'user_id' => $user->id,
+        'plan_id' => $this->plan->id,
+        'starts_at' => now()->subHour(),
+        'ends_at' => now()->addHours(20),
+    ]);
+
+    expect(fn () => app(StartPassCheckout::class)->handle($user, $this->plan))
+        ->toThrow(ValidationException::class);
+
+    expect(Order::query()->count())->toBe(0)
+        ->and($this->gateway->checkoutSessions)->toHaveCount(0);
+});
+
+it('allows a new pass once the previous one has ended', function () {
+    $user = User::factory()->create();
+
+    Pass::factory()->expired()->create([
+        'user_id' => $user->id,
+        'plan_id' => $this->plan->id,
+    ]);
+
+    $order = app(StartPassCheckout::class)->handle($user, $this->plan);
+
+    expect($order->isPending())->toBeTrue();
+});
+
+it('shows an active pass notice instead of purchase buttons on billing', function () {
+    $user = User::factory()->create();
+
+    Pass::factory()->create([
+        'user_id' => $user->id,
+        'plan_id' => $this->plan->id,
+        'starts_at' => now()->subHour(),
+        'ends_at' => now()->addHours(20),
+    ]);
+
+    Livewire::actingAs($user)
+        ->test('pages::account.billing')
+        ->assertSee('Your pass is still running')
+        ->assertDontSeeHtml('choose(')
+        ->call('choose', $this->plan->id)
+        ->assertHasNoErrors();
 });
 
 it('does not start checkout when Bachs is not configured', function () {
@@ -88,23 +138,15 @@ it('activates a pass when the payment is confirmed and stays idempotent', functi
     expect(Pass::query()->where('user_id', $user->id)->count())->toBe(1);
 });
 
-it('queues a new pass after the current pass ends', function () {
+it('queues an admin-granted pass after the current pass ends', function () {
     $user = User::factory()->create();
+    $admin = User::factory()->superadmin()->create();
     $existing = Pass::factory()->for($user)->for($this->plan)->create([
         'starts_at' => now()->subHour(),
         'ends_at' => now()->addHours(10),
     ]);
 
-    $order = app(StartPassCheckout::class)->handle($user, $this->plan);
-    $session = [
-        'checkout_id' => $order->gateway_reference,
-        'status' => 'completed',
-        'payment_status' => 'succeeded',
-        'amount' => '2000.00',
-        'currency' => 'NGN',
-    ];
-
-    app(ConfirmPassPayment::class)->handle($order, $session);
+    app(GrantPass::class)->handle($admin, $user, $this->plan);
 
     $queued = $user->fresh()->queuedPass();
 

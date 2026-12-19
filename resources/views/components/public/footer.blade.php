@@ -108,4 +108,28 @@
             <x-public.theme-switcher :initial="$initialTheme" />
         </div>
     </div>
+
+    {{-- Giant wordmark: the letterforms are cut out of a 0/1 pattern, so the
+         brand reads as solid from a distance and as binary up close. --}}
+    <div class="select-none overflow-hidden" aria-hidden="true">
+        <svg class="block w-full text-brand-500 opacity-40" viewBox="0 0 1200 230" role="presentation" focusable="false">
+            <defs>
+                <pattern id="footer-binary" width="10" height="10" patternUnits="userSpaceOnUse">
+                    <text x="0" y="8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="8" font-weight="700" fill="currentColor">01</text>
+                </pattern>
+
+                <clipPath id="footer-wordmark">
+                    <text
+                        x="0"
+                        y="220"
+                        font-family="'Bricolage Grotesque', sans-serif"
+                        font-size="250"
+                        font-weight="800"
+                    >Praxcamp</text>
+                </clipPath>
+            </defs>
+
+            <rect width="1200" height="230" fill="url(#footer-binary)" clip-path="url(#footer-wordmark)" />
+        </svg>
+    </div>
 </footer>
