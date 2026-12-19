@@ -6,7 +6,6 @@
 .phpactor.json
 .phpunit.result.cache
 /.codex
-/praxcamp-logo-assets
 /.cursor/
 /.idea
 /.nova
@@ -22,6 +21,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/praxcamp-logo-assets
 _ide_helper.php
 Homestead.json
 Homestead.yaml
