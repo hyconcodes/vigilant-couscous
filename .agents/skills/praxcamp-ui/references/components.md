@@ -110,10 +110,13 @@ All cards: `.card`, whole card is one link (`wire:navigate`), min tap height 44p
 | **Playlist card** | cover with a second offset layer behind it to hint a collection, item count, curator |
 | **Showcase card** | cover (screenshot or gradient), title, author avatar+name, date, `Learner-documented` badge, up to 3 skill chips |
 | **Explore content card** | `x-ui.content-card`: 16:9 cover, level badge top-left, access badge top-right, duration bottom-right, type/topic eyebrow, title, summary, mentor avatar+name. Use 3 per topic section. |
-| **Generated content card** | `x-ui.generated-content`: compact 80px cover, type chip, draft/published status, title, summary, generated date. Use on My learning and Generate so learner-created drafts never disappear. |
+| **Generated content card** | `x-ui.generated-content`: 56px icon tile (route glyph for a Path, window glyph for a Build), type badge, draft/published status, title, summary, generated date. Use on My learning and Generate so learner-created drafts never disappear. |
+| **Dashboard learning card** | `x-ui.cover` with `fill` behind a theme-aware scrim (`from-canvas/95 via-canvas/85 to-canvas/60`), 56px solid `bg-brand-600` topic tile, In progress label, title, next Step, brand progress bar and one primary Continue on the first card. Builds without a cover use the topic gradient; pinned cards stay plain. |
+| **Topic icon** | `x-ui.topic-icon :topic` — inline line icon per topic (AI bolt, web code, app device, data/marketing chart, cyber shield, hardware chip, book fallback). Use on solid brand tiles. |
+| **Generated icon** | `x-ui.generated-icon :path` — route glyph for a generated Path, window glyph for a Build. |
 | **Avatar with flag** | `x-ui.avatar` overlays the user's self-hosted SVG country flag at bottom-right. Standard sizes are `sm` 28px, `md` 40px, `lg` 56px and `xl` 96px; explicit width/height and lazy loading. No country means no flag. Google avatars are served from our storage, never hotlinked. |
 
-`x-ui.cover` supports `fill` + `label` props for hero backgrounds: `fill` makes it an absolute full-bleed image/gradient, `label=false` hides the topic label. Hero overlays use `from-code` gradients and `text-code-fg`.
+`x-ui.cover` supports `fill` + `label` props for hero backgrounds: `fill` makes it an absolute full-bleed image/gradient, `label=false` hides the topic label. Image-backed learning cards use a theme-aware scrim (`from-canvas/95 via-canvas/85 to-canvas/60`) with normal text tokens so the cover or topic colour still shows through; other hero overlays may use `from-code` gradients with `text-code-fg`.
 
 Grid wrapper: `grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4`. On phones, prefer the compact row inside long lists. Infinite scroll: `<div wire:intersect="loadMore" class="h-px"></div>` plus 3 skeleton cards while loading.
 

@@ -7,18 +7,28 @@
             <p class="text-sm text-muted">Draft or private, these stay available to you even after your plan ends.</p>
         </div>
 
-        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="mt-4 space-y-3">
             @foreach ($items as $generation)
                 @php($subject = $generation->subject)
                 @php($url = \App\Support\Content\ContentLink::url($subject))
+                @php($isPath = $subject instanceof \App\Models\Path)
                 @if ($url)
                     <a href="{{ $url }}" wire:navigate wire:key="generated-{{ $generation->id }}" class="card flex gap-3 p-4 transition hover:shadow-lift">
-                        <div class="w-20 shrink-0">
-                            <x-ui.cover :path="$subject->cover_path" :topic="$subject->topic" :alt="$subject->title" />
-                        </div>
+                        <span @class([
+                            'grid size-14 shrink-0 place-items-center rounded-control',
+                            'bg-chip text-fg-soft' => $isPath,
+                            'bg-brand-50 text-brand-fg' => ! $isPath,
+                        ])>
+                            <x-ui.generated-icon :path="$isPath" />
+                        </span>
+
                         <div class="min-w-0 flex-1">
                             <div class="flex flex-wrap items-center gap-2">
-                                <span class="chip">{{ \App\Support\Content\ContentLink::typeLabel($subject) }}</span>
+                                <span @class([
+                                    'badge',
+                                    'badge-locked' => $isPath,
+                                    'badge-doc' => ! $isPath,
+                                ])>{{ \App\Support\Content\ContentLink::typeLabel($subject) }}</span>
                                 <x-ui.status-badge :status="$subject->status" />
                             </div>
                             <h3 class="mt-1 line-clamp-2 font-semibold">{{ $subject->title }}</h3>

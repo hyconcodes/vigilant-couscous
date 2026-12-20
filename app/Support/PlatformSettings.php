@@ -4,7 +4,7 @@ namespace App\Support;
 
 use App\Enums\SettingKey;
 use App\Models\Setting;
-use Illuminate\Support\Facades\Storage;
+use App\Support\Assets\AssetUrl;
 
 final class PlatformSettings
 {
@@ -110,15 +110,7 @@ final class PlatformSettings
     {
         $path = $this->assistantAvatarPath();
 
-        if (! $path) {
-            return asset('images/beth-avatar.svg');
-        }
-
-        try {
-            return Storage::disk(self::DISK)->url($path);
-        } catch (\Throwable) {
-            return asset('images/beth-avatar.svg');
-        }
+        return AssetUrl::url($path) ?? asset('images/beth-avatar.svg');
     }
 
     private function storedPath(SettingKey $key): ?string
@@ -130,16 +122,6 @@ final class PlatformSettings
 
     private function storedUrl(SettingKey $key): ?string
     {
-        $path = $this->storedPath($key);
-
-        if (! $path) {
-            return null;
-        }
-
-        try {
-            return Storage::disk(self::DISK)->url($path);
-        } catch (\Throwable) {
-            return null;
-        }
+        return AssetUrl::url($this->storedPath($key));
     }
 }

@@ -137,6 +137,8 @@
 
                 <div class="flex items-center gap-2 lg:hidden">
                     @auth
+                        <livewire:theme-switcher variant="toggle" />
+
                         <details class="relative">
                             <summary class="icon-btn list-none" aria-label="Open account menu">
                                 <x-ui.avatar :user="auth()->user()" size="md" />
@@ -235,16 +237,14 @@
                         </a>
                     </li>
 
-                    @if (auth()->user()->role->canPublish())
-                        <li class="flex-1">
-                            <a href="{{ route('studio.dashboard') }}" wire:navigate wire:current="text-brand-fg" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
-                                <span class="grid h-7 w-12 place-items-center rounded-pill">
-                                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M4 5h16M4 12h10M4 19h7" stroke-linecap="round"/></svg>
-                                </span>
-                                Studio
-                            </a>
-                        </li>
-                    @endif
+                    <li class="flex-1">
+                        <a href="{{ route('portfolio.show', auth()->user()->username) }}" wire:navigate wire:current="text-brand-fg" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
+                            <span class="grid h-7 w-12 place-items-center rounded-pill">
+                                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            </span>
+                            Portfolio
+                        </a>
+                    </li>
 
                     <li class="flex-1">
                         <a href="{{ route('settings') }}" wire:navigate wire:current="text-brand-fg" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
@@ -254,17 +254,6 @@
                             Settings
                         </a>
                     </li>
-
-                    @can('access-admin')
-                        <li class="flex-1">
-                            <a href="{{ route('admin.dashboard') }}" wire:navigate wire:current="text-brand-fg" class="flex h-full flex-col items-center justify-center gap-0.5 text-xs font-semibold text-muted">
-                                <span class="grid h-7 w-12 place-items-center rounded-pill">
-                                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><path d="M12 2 3 7v6c0 5 4 8 9 9 5-1 9-4 9-9V7z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                                </span>
-                                Admin
-                            </a>
-                        </li>
-                    @endcan
                 </ul>
             </nav>
         @endauth
