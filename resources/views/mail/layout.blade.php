@@ -42,7 +42,7 @@
 
                     <tr>
                         <td style="padding:20px 28px 26px;border-top:1px solid #e6e3dd;background:#f7f6f3;font-size:12px;line-height:1.6;color:#5c5953;">
-                            <p style="margin:0 0 6px;">{{ $brand }} &middot; Learn tech from zero.</p>
+                            <p style="margin:0 0 6px;">{{ $brand }} &middot; Start from zero. Learn by building</p>
                             <p style="margin:0;">Questions? Reply to this email or contact <a href="mailto:{{ $contact }}" style="color:#c8190a;text-decoration:none;">{{ $contact }}</a>.</p>
                         </td>
                     </tr>

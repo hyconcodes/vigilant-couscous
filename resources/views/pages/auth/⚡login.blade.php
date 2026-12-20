@@ -3,8 +3,8 @@
 use App\Actions\Auth\EmailOtpService;
 use App\Enums\OtpPurpose;
 use App\Models\User;
+use App\Support\Http\RateLimit;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -24,29 +24,39 @@ new class extends Component
             'password' => ['required', 'string'],
         ]);
 
-        $key = 'login:'.Str::lower($this->email).'|'.request()->ip();
+        $email = Str::lower($this->email);
+        $ip = (string) request()->ip();
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
-            throw ValidationException::withMessages([
-                'email' => 'Too many attempts. Try again in '.RateLimiter::availableIn($key).' seconds.',
-            ]);
+        foreach ([
+            ['login', $email.'|'.$ip],
+            ['login_ip', $ip],
+            ['login_email', $email],
+        ] as [$bucket, $identity]) {
+            if (($seconds = RateLimit::remaining($bucket, $identity)) !== null) {
+                throw ValidationException::withMessages([
+                    'email' => 'Too many sign-in attempts. Try again in '.$seconds.' seconds.',
+                ]);
+            }
         }
 
         if (! Auth::validate([
-            'email' => Str::lower($this->email),
+            'email' => $email,
             'password' => $this->password,
             'banned_at' => null,
         ])) {
-            RateLimiter::hit($key, 60);
+            RateLimit::hit('login', $email.'|'.$ip);
+            RateLimit::hit('login_ip', $ip);
+            RateLimit::hit('login_email', $email);
 
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records.',
             ]);
         }
 
-        $user = User::query()->whereRaw('lower(email) = ?', [Str::lower($this->email)])->firstOrFail();
+        $user = User::query()->whereRaw('lower(email) = ?', [$email])->firstOrFail();
 
-        RateLimiter::clear($key);
+        RateLimit::clear('login', $email.'|'.$ip);
+        RateLimit::clear('login_email', $email);
 
         if (! $user->hasVerifiedEmail()) {
             try {
@@ -62,8 +72,23 @@ new class extends Component
             return;
         }
 
+        if ($user->hasEnabledTwoFactorAuthentication()) {
+            session()->put('login.id', $user->id);
+            session()->put('login.remember', $this->remember);
+
+            $this->redirect(route('two-factor.login'), navigate: true);
+
+            return;
+        }
+
         Auth::login($user, $this->remember);
         session()->regenerate();
+
+        if ($user->requiresSecondFactor() && ! $user->hasSecondFactor()) {
+            $this->redirect(route('security.show'), navigate: true);
+
+            return;
+        }
 
         $this->redirectIntended(route('explore'), navigate: true);
     }
@@ -82,6 +107,12 @@ new class extends Component
 
     <div class="mt-8">
         <x-ui.google-button />
+
+        <div class="mt-3" data-passkey-login-wrap hidden>
+            <x-ui.button type="button" variant="secondary" class="w-full" data-passkey-login>
+                <span data-passkey-label>Sign in with a passkey</span>
+            </x-ui.button>
+        </div>
 
         <p class="mt-3 text-center text-xs leading-relaxed text-muted">
             By continuing you agree to the
@@ -118,7 +149,7 @@ new class extends Component
 
         <div class="flex items-center justify-between gap-3">
             <label class="inline-flex items-center gap-2 text-sm text-muted">
-                <input type="checkbox" wire:model="remember" class="size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
+                <input type="checkbox" id="remember" wire:model="remember" class="size-4 rounded border-edge text-brand-fg focus:ring-brand-600">
                 Remember me
             </label>
 

@@ -556,7 +556,7 @@ new class extends Component
                     @endif
 
                     <div class="border-t border-line bg-surface p-4 text-xs text-muted">
-                        {{ $platform->name() }} &middot; Learn tech from zero.
+                        {{ $platform->name() }} &middot; Start from zero. Learn by building
                     </div>
                 </section>
             </div>

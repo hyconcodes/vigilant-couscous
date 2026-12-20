@@ -18,7 +18,7 @@ Praxcamp's differentiator is not "learn tech" — everyone says that. It is that
 
 ## 2. Positioning
 
-> **"Learn tech from zero. Finish real projects. Share a portfolio that proves it."**
+> **"Start from zero. Learn by building. Finish real projects. Share a portfolio that proves it."**
 
 | Alternative | What it gives | What it misses |
 |---|---|---|

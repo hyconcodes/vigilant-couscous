@@ -71,7 +71,7 @@ it('throttles repeated failed logins', function () {
     $component->set('password', 'wrong-password')
         ->call('login')
         ->assertHasErrors('email')
-        ->assertSee('Too many attempts');
+        ->assertSee('Too many sign-in attempts');
 });
 
 it('logs a user out', function () {

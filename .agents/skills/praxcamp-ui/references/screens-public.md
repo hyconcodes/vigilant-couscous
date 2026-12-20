@@ -26,7 +26,7 @@ Public marketing pages are server-rendered Blade views on the shared public layo
 
 ## 2. Home
 
-1. **Hero:** `Learn tech from zero.`; lead `Small steps, real projects, and a portfolio you can share. Start free with the Zero Path.`; goal box. Decorative `aria-hidden` shapes only from 768px: brand ring, success triangle, chip square, amber circle.
+1. **Hero:** `Start from zero. Learn by building`; lead `Small steps, real projects, and a portfolio you can share. Start free with the Zero Path.`; goal box. Decorative `aria-hidden` shapes only from 768px: brand ring, success triangle, chip square, amber circle.
 2. **Steps:** `From your first goal to your first Showcase` with four items: Tell us your goal, Follow your Path, Build and get help, Share your Showcase.
 3. **Feature grid:** 2×2 alternating light and inverted cards: A Path built for beginners (path rail mock), Beth when you are stuck (chat mock), Real projects, small steps (step mock), A portfolio that shows your work (Showcase mock).
 4. **Free Builds:** up to three published free Builds; hide the whole section when empty. Button `Create a free account`.

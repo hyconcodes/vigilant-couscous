@@ -20,8 +20,8 @@ final class HomeController extends Controller
         $brand = $platform->name();
 
         PageMeta::share(
-            $brand.': Learn Tech from Zero',
-            $brand.' is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, get help from Beth, share your portfolio.',
+            $brand.': Start from Zero. Learn by Building',
+            $brand.' helps beginners start from zero and learn by building real projects across web, apps, data, marketing, cybersecurity and AI. Get help from Beth and share your portfolio.',
         );
 
         $plans = Plan::query()->active()->orderBy('sort_order')->get();

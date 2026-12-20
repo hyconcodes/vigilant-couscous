@@ -12,7 +12,7 @@ final class ManifestController extends Controller
         return response()->json([
             'name' => $platform->name(),
             'short_name' => $platform->name(),
-            'description' => $platform->tagline() ?: 'Learn tech from zero. Small steps, real projects, a portfolio you can share.',
+            'description' => $platform->tagline() ?: 'Start from zero. Learn by building. Small steps, real projects, a portfolio you can share.',
             'start_url' => '/',
             'scope' => '/',
             'display' => 'standalone',

@@ -16,6 +16,7 @@ use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StepEvidenceController;
+use App\Http\Middleware\EnsureSecondFactorIsEnabled;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -25,16 +26,27 @@ use Illuminate\Support\Facades\Route;
 require __DIR__.'/auth.php';
 
 Route::post('/webhooks/bachs', BachsWebhookController::class)
+    ->middleware('throttle:webhooks')
     ->withoutMiddleware([VerifyCsrfToken::class])
     ->name('webhooks.bachs');
 
 Route::get('/auth/google/redirect', [GoogleAuthController::class, 'redirect'])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:google-redirect')
     ->name('auth.google.redirect');
 
 Route::get('/auth/google/callback', [GoogleAuthController::class, 'callback'])
-    ->middleware('throttle:20,1')
+    ->middleware('throttle:google-callback')
     ->name('auth.google.callback');
+
+Route::livewire('/two-factor-challenge', 'pages::auth.two-factor')
+    ->middleware('guest')
+    ->name('two-factor.login');
+
+// Fortify asks for this route when a confirm-password protected endpoint is
+// reached without a fresh confirmation. Send the person to Security instead.
+Route::get('/user/confirm-password', fn () => redirect()->route('security.show'))
+    ->middleware('auth')
+    ->name('password.confirm');
 
 Route::livewire('/welcome/profile', 'pages::welcome.profile')
     ->middleware('auth')
@@ -97,7 +109,7 @@ Route::post('/logout', function (Request $request) {
     return redirect()->route('home');
 })->middleware('auth')->name('logout');
 
-Route::middleware(['auth', 'verified', 'profile.complete'])->group(function (): void {
+Route::middleware(['auth', 'verified', 'profile.complete', EnsureSecondFactorIsEnabled::class])->group(function (): void {
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/account/billing', 'pages::account.billing.index')->name('account.billing');
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
@@ -112,10 +124,11 @@ Route::middleware(['auth', 'verified', 'profile.complete'])->group(function (): 
     Route::livewire('/report-bug', 'pages::report-bug')->name('bugs.create');
     Route::livewire('/me/playlists/{personalPlaylist}', 'pages::playlist')->name('playlists.personal.show');
     Route::livewire('/settings', 'pages::settings.index')->name('settings');
+    Route::livewire('/settings/security', 'pages::settings.security')->name('security.show');
     Route::livewire('/mentor/apply', 'pages::mentor.apply')->name('mentor.apply');
 });
 
-Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
+Route::middleware(['auth', 'verified', 'profile.complete', EnsureSecondFactorIsEnabled::class, 'can:access-studio'])->prefix('studio')->name('studio.')->group(function (): void {
     Route::livewire('/', 'pages::studio.dashboard')->name('dashboard');
     Route::livewire('/builds/create', 'pages::studio.builds.create')->name('builds.create');
     Route::livewire('/builds/{build:id}/edit', 'pages::studio.builds.edit')->name('builds.edit');
@@ -129,7 +142,7 @@ Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-studio'])
     Route::livewire('/guide', 'pages::studio.guide')->name('guide');
 });
 
-Route::middleware(['auth', 'verified', 'profile.complete', 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
+Route::middleware(['auth', 'verified', 'profile.complete', EnsureSecondFactorIsEnabled::class, 'can:access-admin'])->prefix('admin')->name('admin.')->group(function (): void {
     Route::livewire('/', 'pages::admin.dashboard')->name('dashboard');
     Route::livewire('/applications', 'pages::admin.mentor-applications.index')->name('applications.index');
     Route::livewire('/settings', 'pages::admin.settings.index')->name('settings');

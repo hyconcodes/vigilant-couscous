@@ -22,6 +22,11 @@ enum Role: string
         return $this !== self::Learner;
     }
 
+    public function requiresSecondFactor(): bool
+    {
+        return $this !== self::Learner;
+    }
+
     public function isAdmin(): bool
     {
         return $this === self::Superadmin;

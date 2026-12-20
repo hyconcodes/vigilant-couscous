@@ -96,6 +96,7 @@
                                     <a href="{{ route('admin.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Admin</a>
                                 @endcan
                                 <a href="{{ route('settings') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Settings</a>
+                                <a href="{{ route('security.show') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Security</a>
                                 <a href="{{ route('bugs.create') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Report a bug</a>
 
                                 <div class="mt-1 border-t border-line px-1 pb-1 pt-2">
@@ -152,6 +153,7 @@
                                     <a href="{{ route('studio.dashboard') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Studio</a>
                                 @endif
                                 <a href="{{ route('settings') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Settings</a>
+                                <a href="{{ route('security.show') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Security</a>
                                 <a href="{{ route('bugs.create') }}" wire:navigate class="block rounded-control px-3 py-2 text-sm text-muted hover:bg-chip hover:text-fg">Report a bug</a>
 
                                 <div class="mt-1 border-t border-line px-1 pb-1 pt-2">

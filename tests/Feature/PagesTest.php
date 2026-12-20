@@ -14,8 +14,8 @@ it('renders the landing page with the configured platform name', function () {
     $this->get('/')
         ->assertOk()
         ->assertSee('Praxcamp Test')
-        ->assertSee('Learn tech from zero.')
-        ->assertSee('<title>Praxcamp Test: Learn Tech from Zero</title>', false)
+        ->assertSee('Start from zero. Learn by building')
+        ->assertSee('<title>Praxcamp Test: Start from Zero. Learn by Building</title>', false)
         ->assertSee('Small steps, real projects, and a portfolio you can share.')
         ->assertDontSee('Ask Ava');
 });

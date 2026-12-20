@@ -18,14 +18,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Fortify\Contracts\PasskeyUser;
+use Laravel\Fortify\PasskeyAuthenticatable;
+use Laravel\Fortify\TwoFactorAuthenticatable;
 use NotificationChannels\WebPush\HasPushSubscriptions;
 
 #[Fillable(['name', 'username', 'email', 'email_verified_at', 'welcome_email_sent_at', 'password', 'password_set_at', 'password_setup_sent_at', 'username_changed_at', 'role', 'preferred_currency', 'country', 'banned_at', 'banned_reason', 'banned_by'])]
 #[Hidden(['password', 'remember_token'])]
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasPushSubscriptions, MustVerifyEmailTrait, Notifiable, SoftDeletes;
+    use HasFactory, HasPushSubscriptions, MustVerifyEmailTrait, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * Get the attributes that should be cast.
@@ -60,6 +63,16 @@ class User extends Authenticatable implements MustVerifyEmail
     public function hasPassword(): bool
     {
         return $this->password !== null;
+    }
+
+    public function requiresSecondFactor(): bool
+    {
+        return $this->role?->requiresSecondFactor() ?? false;
+    }
+
+    public function hasSecondFactor(): bool
+    {
+        return $this->hasEnabledTwoFactorAuthentication() || $this->hasPasskeysEnabled();
     }
 
     public function hasGoogleAccount(): bool

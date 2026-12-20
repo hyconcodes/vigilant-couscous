@@ -6,6 +6,7 @@ use App\Enums\OtpPurpose;
 use App\Models\EmailOtp;
 use App\Models\User;
 use App\Notifications\EmailOtpNotification;
+use App\Support\Http\RateLimit;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -19,6 +20,18 @@ final class EmailOtpService
 
     public function send(User $user, OtpPurpose $purpose, bool $enforceCooldown = true): string
     {
+        if ($enforceCooldown) {
+            $ip = (string) request()->ip();
+
+            if (($seconds = RateLimit::remaining('otp_send', $ip)) !== null) {
+                throw ValidationException::withMessages([
+                    'code' => 'Too many codes requested. Try again in '.$seconds.' seconds.',
+                ]);
+            }
+
+            RateLimit::hit('otp_send', $ip);
+        }
+
         $latest = EmailOtp::query()
             ->where('user_id', $user->id)
             ->where('purpose', $purpose)
@@ -61,6 +74,16 @@ final class EmailOtpService
 
     public function verify(User $user, OtpPurpose $purpose, string $code): void
     {
+        $ip = (string) request()->ip();
+
+        if (($seconds = RateLimit::remaining('otp_verify', $ip)) !== null) {
+            throw ValidationException::withMessages([
+                'code' => 'Too many code attempts. Try again in '.$seconds.' seconds.',
+            ]);
+        }
+
+        RateLimit::hit('otp_verify', $ip);
+
         $otp = EmailOtp::query()
             ->where('user_id', $user->id)
             ->where('purpose', $purpose)

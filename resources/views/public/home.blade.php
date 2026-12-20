@@ -10,7 +10,7 @@
         <div class="relative mx-auto max-w-[1120px] px-4 pb-16 pt-14 md:px-8 md:pb-24 md:pt-24">
             <div class="max-w-3xl">
                 <h1 class="text-[clamp(40px,8vw,84px)] font-extrabold leading-[0.95] tracking-[-0.03em]">
-                    Learn tech from zero.
+                    Start from zero. Learn by building
                 </h1>
                 <p class="mt-5 max-w-2xl text-[18px] leading-relaxed text-muted md:text-[22px]">
                     Small steps, real projects, and a portfolio you can share. Start free with the Zero Path.

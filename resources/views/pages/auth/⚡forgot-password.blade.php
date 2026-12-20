@@ -3,7 +3,7 @@
 use App\Actions\Auth\EmailOtpService;
 use App\Enums\OtpPurpose;
 use App\Models\User;
-use Illuminate\Support\Facades\RateLimiter;
+use App\Support\Http\RateLimit;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Livewire\Component;
@@ -19,15 +19,16 @@ new class extends Component
         ]);
 
         $email = Str::lower(trim($this->email));
-        $key = 'password-reset:'.$email.'|'.request()->ip();
+        $ip = (string) request()->ip();
 
-        if (RateLimiter::tooManyAttempts($key, 5)) {
+        if (RateLimit::remaining('forgot_ip', $ip) !== null || RateLimit::remaining('forgot_email', $email) !== null) {
             $this->dispatch('toast', type: 'success', message: 'If an account matches that email, we sent a code.');
 
             return;
         }
 
-        RateLimiter::hit($key, 60);
+        RateLimit::hit('forgot_ip', $ip);
+        RateLimit::hit('forgot_email', $email);
 
         $user = User::query()->whereRaw('lower(email) = ?', [$email])->first();
 

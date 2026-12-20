@@ -61,14 +61,28 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'role' => Role::Mentor,
-        ]);
+        ])->afterCreating(function (User $user): void {
+            $this->giveTestSecondFactor($user);
+        });
     }
 
     public function superadmin(): static
     {
         return $this->state(fn (array $attributes) => [
             'role' => Role::Superadmin,
-        ]);
+        ])->afterCreating(function (User $user): void {
+            $this->giveTestSecondFactor($user);
+        });
+    }
+
+    public function withoutSecondFactor(): static
+    {
+        return $this->afterCreating(function (User $user): void {
+            $user->forceFill([
+                'two_factor_secret' => null,
+                'two_factor_confirmed_at' => null,
+            ])->save();
+        });
     }
 
     public function withProfile(): static
@@ -83,5 +97,13 @@ class UserFactory extends Factory
                 Profile::factory()->for($user)->create();
             }
         });
+    }
+
+    private function giveTestSecondFactor(User $user): void
+    {
+        $user->forceFill([
+            'two_factor_secret' => encrypt('factory-second-factor'),
+            'two_factor_confirmed_at' => now(),
+        ])->save();
     }
 }

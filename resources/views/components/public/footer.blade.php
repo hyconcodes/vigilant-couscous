@@ -13,7 +13,7 @@
             <div class="max-w-sm">
                 <x-brand.logo />
                 <p class="mt-3 text-sm leading-relaxed text-muted">
-                    Learn tech from zero. Small steps, real projects, a portfolio you can share.
+                    Start from zero. Learn by building. Small steps, real projects, a portfolio you can share.
                 </p>
 
                 <div class="mt-6">

@@ -4,9 +4,11 @@ use App\Actions\Auth\EmailOtpService;
 use App\Actions\Auth\RegisterUser;
 use App\Enums\OtpPurpose;
 use App\Rules\NotReservedUsername;
+use App\Support\Http\RateLimit;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 new class extends Component
@@ -27,6 +29,16 @@ new class extends Component
     {
         $this->username = Str::lower(trim($this->username));
         $this->email = Str::lower(trim($this->email));
+
+        $ip = (string) request()->ip();
+
+        if (($seconds = RateLimit::remaining('register', $ip)) !== null) {
+            throw ValidationException::withMessages([
+                'email' => 'Too many sign-up attempts. Try again in '.$seconds.' seconds.',
+            ]);
+        }
+
+        RateLimit::hit('register', $ip);
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100'],

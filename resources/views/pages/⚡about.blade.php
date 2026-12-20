@@ -18,7 +18,7 @@ new class extends Component
 
         PageMeta::share(
             'About: Praxcamp',
-            'Praxcamp helps beginners learn tech from zero through small Builds, real projects and a Portfolio they can share.',
+            'Praxcamp helps beginners start from zero and learn by building small, real projects with a Portfolio they can share.',
         );
     }
 };
@@ -31,7 +31,7 @@ new class extends Component
             {{ $platformName }} is a place to learn by making.
         </h1>
         <p class="text-base leading-relaxed text-muted md:text-lg">
-            {{ $tagline }} We take big topics and break them into small, practical Steps, so you always know
+            {{ rtrim($tagline, '.') }}. We take big topics and break them into small, practical Steps, so you always know
             what to do next.
         </p>
     </div>

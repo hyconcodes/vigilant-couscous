@@ -1,6 +1,6 @@
 # Praxcamp
 
-**Learn tech from zero.** Small steps, real projects, a portfolio you can share.
+**Start from zero. Learn by building.** Small steps, real projects, a portfolio you can share.
 
 Praxcamp is a Laravel + Livewire learning platform where beginners work through Builds, Courses, Playlists and Paths, then publish Showcases to a Portfolio.
 

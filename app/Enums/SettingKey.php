@@ -53,7 +53,7 @@ enum SettingKey: string
     {
         return match ($this) {
             self::PlatformName => 'Praxcamp',
-            self::PlatformTagline => 'Learn tech from zero.',
+            self::PlatformTagline => 'Start from zero. Learn by building',
             self::PlatformLogoPath => null,
             self::PlatformLogoDarkPath => null,
             self::PwaIcon512Path => null,

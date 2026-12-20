@@ -16,7 +16,7 @@ beforeEach(function () {
 
 it('renders every public page with one h1 and unique metadata', function () {
     $pages = [
-        'home' => 'Praxcamp Test: Learn Tech from Zero',
+        'home' => 'Praxcamp Test: Start from Zero. Learn by Building',
         'how-it-works' => 'How it works: Praxcamp Test',
         'pricing' => 'Pricing: Praxcamp Test',
         'terms' => 'Terms: Praxcamp Test',

@@ -4,6 +4,7 @@ import './beth';
 import './push';
 import './password-toggle';
 import './otp';
+import './passkeys';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

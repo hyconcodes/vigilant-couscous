@@ -22,43 +22,48 @@ final class GoogleAuthController extends Controller
             return $this->backToLogin('Google sign-in is not configured yet. Use your email or contact support.');
         }
 
-        if ($request->user() && $request->query('intent') === 'link') {
-            $request->session()->put('google.intent', 'link');
+        $intent = $request->user() ? $request->query('intent') : null;
+
+        if (in_array($intent, ['link', 'reauth'], true)) {
+            $request->session()->put('google.intent', $intent);
         } else {
+            $intent = null;
             $request->session()->forget('google.intent');
         }
 
-        return Socialite::driver('google')
-            ->setScopes(self::SCOPES)
-            ->redirect();
+        $driver = Socialite::driver('google')->setScopes(self::SCOPES);
+
+        if ($intent === 'reauth') {
+            // Force Google to ask again instead of silently reusing its session.
+            $driver->with(['prompt' => 'login']);
+        }
+
+        return $driver->redirect();
     }
 
     public function callback(Request $request): RedirectResponse
     {
-        if ($request->query('error')) {
-            $request->session()->forget('google.intent');
+        $intent = $request->session()->pull('google.intent');
 
-            return $this->backToLogin('Google sign-in was cancelled. You can try again or use your email.');
+        if ($request->query('error')) {
+            return $this->back($intent, 'Google sign-in was cancelled. You can try again or use your email.');
         }
 
         try {
             $google = Socialite::driver('google')->setScopes(self::SCOPES)->user();
         } catch (InvalidStateException) {
-            $request->session()->forget('google.intent');
-
-            return $this->backToLogin('That Google sign-in link expired. Please try again.');
+            return $this->back($intent, 'That Google sign-in link expired. Please try again.');
         } catch (\Throwable $exception) {
-            $request->session()->forget('google.intent');
             logger()->warning('Google sign-in failed.', ['exception' => $exception::class]);
 
-            return $this->backToLogin('Google sign-in could not finish. Please try again.');
+            return $this->back($intent, 'Google sign-in could not finish. Please try again.');
         }
 
         $email = trim((string) $google->getEmail());
         $providerUserId = trim((string) $google->getId());
 
         if ($email === '' || $providerUserId === '') {
-            return $this->backToLogin('Google did not send the details we need. Please try another way.');
+            return $this->back($intent, 'Google did not send the details we need. Please try another way.');
         }
 
         $account = [
@@ -70,10 +75,12 @@ final class GoogleAuthController extends Controller
             'avatar_url' => $google->getAvatar(),
         ];
 
-        $intent = $request->session()->pull('google.intent');
-
         if ($intent === 'link') {
             return $this->link($request, $account);
+        }
+
+        if ($intent === 'reauth') {
+            return $this->reauth($request, $account);
         }
 
         try {
@@ -84,6 +91,7 @@ final class GoogleAuthController extends Controller
 
         Auth::login($result['user'], true);
         $request->session()->regenerate();
+        $request->session()->put('auth.reauthenticated_at', time());
 
         $goal = $request->session()->get('pending_goal');
 
@@ -92,7 +100,53 @@ final class GoogleAuthController extends Controller
             is_string($goal) ? $goal : null,
         );
 
+        if ($result['user']->requiresSecondFactor() && ! $result['user']->hasSecondFactor()) {
+            return redirect()->route('security.show');
+        }
+
         return redirect()->intended(route('explore'));
+    }
+
+    /**
+     * Confirm the signed-in person with Google before a sensitive change.
+     *
+     * @param  array<string, mixed>  $account
+     */
+    private function reauth(Request $request, array $account): RedirectResponse
+    {
+        $user = $request->user();
+
+        if (! $user) {
+            return redirect()->route('login')->withErrors([
+                'google' => 'That confirmation window expired. Log in and try again.',
+            ]);
+        }
+
+        if (! $account['email_verified']) {
+            return redirect()->route('security.show')->withErrors([
+                'google' => 'Google did not confirm this email address, so it cannot be used to confirm changes.',
+            ]);
+        }
+
+        $linked = $user->socialAccounts()
+            ->where('provider', 'google')
+            ->where('provider_user_id', $account['provider_user_id'])
+            ->exists();
+
+        if (! $linked && mb_strtolower((string) $user->email) !== $account['email']) {
+            return redirect()->route('security.show')->withErrors([
+                'google' => 'Use the Google account that is connected to this Praxcamp account.',
+            ]);
+        }
+
+        $request->session()->put('auth.reauthenticated_at', time());
+
+        $minutes = max(1, (int) round((int) config('auth.password_timeout', 900) / 60));
+
+        return redirect()->route('security.show')->with(
+            'status',
+            "Google confirmed. You can manage passkeys for the next {$minutes} minutes."
+        );
     }
 
     /**
@@ -123,10 +177,20 @@ final class GoogleAuthController extends Controller
         return redirect()->route('settings')->with('status', 'Google connected.');
     }
 
-    private function backToLogin(string $message): RedirectResponse
+    private function back(?string $intent, string $message): RedirectResponse
     {
-        $target = auth()->check() ? route('settings') : route('login');
+        $target = match (true) {
+            $intent === 'reauth' => route('security.show'),
+            $intent === 'link' => route('settings'),
+            auth()->check() => route('settings'),
+            default => route('login'),
+        };
 
         return redirect()->to($target)->withErrors(['google' => $message]);
+    }
+
+    private function backToLogin(string $message): RedirectResponse
+    {
+        return $this->back(null, $message);
     }
 }

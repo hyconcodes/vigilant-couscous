@@ -8,7 +8,7 @@ How to use this file: read sections 1-4 before any task; read the section for th
 
 ## 1. What Praxcamp is
 
-**Learn tech from zero.** Small steps, real projects, a portfolio you can share. Praxcamp is a web app where **anyone can learn any technology topic from absolute zero, in baby steps**, by building real things. Topics span web dev, app dev, data, marketing, cybersecurity, software, hardware and AI. It is **not** an AI-only product.
+**Start from zero. Learn by building.** Small steps, real projects, a portfolio you can share. Praxcamp is a web app where **anyone can learn any technology topic from absolute zero, in baby steps**, by building real things. Topics span web dev, app dev, data, marketing, cybersecurity, software, hardware and AI. It is **not** an AI-only product.
 
 Approved **mentors** and the **superadmin** publish Builds, Courses, Playlists and Paths. Learners buy a **Day Pass** or **Week Pass** that unlocks every published item for that window. They finish Builds, document their work, and publish **Showcases** to a **Portfolio**. The Portfolio and proof of work are the core product.
 
@@ -126,8 +126,8 @@ See section 8 for rules. Summary:
 - **Appearance:** light, dark or system (default system). The choice is per user (`profiles.theme`) and syncs across devices; guests persist locally in the browser. All UI uses semantic tokens from the `praxcamp-ui` skill; no raw colours or per-component `dark:` overrides.
 
 ### 5.8 SEO requirements (implemented 2026-12-09)
-- Every public page has a unique `<title>` and meta description. Pattern: `<Page>: Praxcamp`; home is `Praxcamp: Learn Tech from Zero`.
-- Home meta description: "Praxcamp is where beginners learn tech from zero: web, apps, data, marketing, cybersecurity and AI. Build real projects, get help from Beth, share your portfolio."
+- Every public page has a unique `<title>` and meta description. Pattern: `<Page>: Praxcamp`; home is `Praxcamp: Start from Zero. Learn by Building`.
+- Home meta description: "Praxcamp helps beginners start from zero and learn by building real projects across web, apps, data, marketing, cybersecurity and AI. Get help from Beth and share your portfolio."
 - Canonical URLs on every public page, generated from `APP_URL`; never hardcode a domain.
 - `sitemap.xml` and `robots.txt` are served by controllers. The sitemap lists public static pages, active spaces and threads, published public Builds, published Courses/Playlists/Paths, portfolios with public Showcases and public Showcases. `robots.txt` disallows private application paths and points at the sitemap.
 - Open Graph and Twitter tags on every page, with a default icon image and cover images where available.
@@ -402,3 +402,4 @@ Each milestone is done when it works at 390px and desktop, has empty/loading/err
 | 55 | Email OTP and verification | Decided: keep Google and email/password login. Replace password setup, email verification and password reset links with hashed 6-digit codes (10-minute expiry, 5 attempts, 60-second resend). Email/password registration is unverified until the code is accepted; the authenticated app, Studio and Admin require a verified email. New verified accounts get one branded welcome email that introduces Beth and links to Explore. After login and verification, land on Explore, not My learning (2026-12-18) |
 | 56 | Learning tips and admin email | Decided: the public footer captures learning-tips subscribers, and the superadmin can see, search and export them. Admin has a Gmail-style Markdown composer with live preview, user/mentor/subscriber selection (including select/deselect all), images or video attachments, queued branded sending and a recent-send log (2026-12-18) |
 | 57 | Branded email theme and global Beth | Decided: transactional and admin email use one modern, table-based branded layout with the platform logo and palette. The Beth bubble appears for verified signed-in learners on app and public pages, and works without a Build/Step on general pages (2026-12-18) |
+| 58 | Brand tagline | Decided: tagline changed from **"Learn tech from zero."** to **"Start from zero. Learn by building"** so marketing leads with real projects, baby steps and portfolio evidence; hero, footer, email, SEO and docs updated (2026-12-20) |
