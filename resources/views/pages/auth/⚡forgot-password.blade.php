@@ -6,9 +6,10 @@ use App\Models\User;
 use App\Support\Http\RateLimit;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new class extends Component
+new #[Layout('layouts.auth')] class extends Component
 {
     public string $email = '';
 

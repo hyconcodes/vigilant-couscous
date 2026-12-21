@@ -7,9 +7,10 @@ use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new class extends Component
+new #[Layout('layouts.auth')] class extends Component
 {
     public string $email = '';
 
@@ -124,8 +125,9 @@ new class extends Component
 ?>
 
 <div class="mx-auto flex max-w-md flex-col justify-center px-4 py-12 md:py-20">
+    <x-auth.steps :current="3" :total="3" label="Verify your email" class="mb-6" />
+
     <div class="space-y-2">
-        <span class="chip">One step left</span>
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Verify your email</h1>
         <p class="text-muted">
             We sent a 6-digit code to <span class="font-medium text-fg">{{ $email }}</span>.

@@ -51,8 +51,8 @@ it('limits sign-ups per IP', function () {
             ->set('name', ucfirst($name))
             ->set('username', $name.'_test')
             ->set('email', $name.'_test@example.com')
-            ->set('password', 'password123')
-            ->set('password_confirmation', 'password123')
+            ->set('password', 'Password123')
+            ->set('password_confirmation', 'Password123')
             ->set('termsAccepted', true)
             ->call('register')
             ->assertHasNoErrors();
@@ -62,8 +62,8 @@ it('limits sign-ups per IP', function () {
         ->set('name', 'Chidi')
         ->set('username', 'chidi_test')
         ->set('email', 'chidi_test@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register');
 

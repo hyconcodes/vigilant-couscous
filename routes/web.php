@@ -83,7 +83,7 @@ Route::get('/pricing', [PageController::class, 'pricing'])->name('pricing');
 Route::get('/terms', [PageController::class, 'terms'])->name('terms');
 Route::get('/privacy', [PageController::class, 'privacy'])->name('privacy');
 
-Route::livewire('/about', 'pages::about')->name('about');
+Route::get('/about', [PageController::class, 'about'])->name('about');
 Route::livewire('/explore', 'pages::explore.index')->name('explore');
 Route::livewire('/community', 'pages::community.index')->name('community.index');
 Route::livewire('/community/{space:slug}', 'pages::community.space')->name('community.space');

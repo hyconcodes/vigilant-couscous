@@ -103,3 +103,27 @@ it('forbids non-superadmins from settings', function () {
     expect(Gate::forUser($learner)->allows('viewAny', Setting::class))->toBeFalse()
         ->and(Gate::forUser($learner)->allows('update', Setting::class))->toBeFalse();
 });
+
+it('saves fixed and custom social links', function () {
+    $admin = User::factory()->superadmin()->create();
+    $this->actingAs($admin);
+
+    Livewire::test('pages::admin.settings.index')
+        ->set('socialInstagram', 'https://instagram.com/praxcamp')
+        ->set('socialLinks', [
+            ['label' => 'Substack', 'url' => 'https://example.com/substack'],
+        ])
+        ->call('save')
+        ->assertHasNoErrors();
+
+    expect(Setting::get(SettingKey::SocialInstagram))->toBe('https://instagram.com/praxcamp')
+        ->and(Setting::get(SettingKey::SocialLinks))->toBe([
+            ['label' => 'Substack', 'url' => 'https://example.com/substack'],
+        ]);
+
+    $links = app(PlatformSettings::class)->socialLinks();
+
+    expect($links)->toHaveCount(2)
+        ->and($links[0]['label'])->toBe('Instagram')
+        ->and($links[1]['label'])->toBe('Substack');
+});

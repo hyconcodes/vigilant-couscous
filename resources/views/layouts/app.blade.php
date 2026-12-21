@@ -1,5 +1,6 @@
 @php
     $platform = app(\App\Support\PlatformSettings::class);
+    $socialLinks = $platform->socialLinks();
     $canonical = $canonicalUrl ?? \App\Support\Seo\PageMeta::canonical();
     $robots = $robots ?? 'noindex, nofollow';
     $ogImage = $ogImage ?? $platform->ogImageUrl();
@@ -195,14 +196,17 @@
         <footer class="border-t border-line bg-canvas">
             <div class="mx-auto flex max-w-[1200px] flex-col gap-3 px-4 py-8 text-sm text-muted md:flex-row md:items-center md:justify-between md:px-6">
                 <p>&copy; {{ date('Y') }} {{ $platform->name() }}. Learner-documented proof of work.</p>
-                <nav class="flex items-center gap-4" aria-label="Footer">
+                <nav class="flex flex-wrap items-center gap-x-4 gap-y-2" aria-label="Footer">
                     <a href="{{ route('explore') }}" wire:navigate class="hover:text-fg">Explore</a>
                     <a href="{{ route('community.index') }}" wire:navigate class="hover:text-fg">Community</a>
-                    <a href="{{ route('about') }}" wire:navigate class="hover:text-fg">About</a>
+                    <a href="{{ route('about') }}" class="hover:text-fg">About</a>
                     <a href="{{ route('contact') }}" wire:navigate class="hover:text-fg">Contact</a>
                     @auth
                         <a href="{{ route('settings') }}" wire:navigate class="hover:text-fg">Settings</a>
                     @endauth
+                    @foreach ($socialLinks as $link)
+                        <a href="{{ $link['url'] }}" target="_blank" rel="noopener noreferrer" class="hover:text-fg">{{ $link['label'] }}</a>
+                    @endforeach
                 </nav>
             </div>
         </footer>

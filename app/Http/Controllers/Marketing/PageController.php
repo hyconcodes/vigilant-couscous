@@ -100,6 +100,31 @@ final class PageController extends Controller
         ]);
     }
 
+    public function about(PlatformSettings $platform): View
+    {
+        $brand = $platform->name();
+        $markdown = $this->legalFile('about');
+        $toc = $this->legalToc($markdown);
+        $socialLinks = $platform->socialLinks();
+
+        if ($socialLinks !== []) {
+            $toc[] = ['id' => 'find-us', 'title' => 'Find us online'];
+        }
+
+        PageMeta::share(
+            'About: '.$brand,
+            $brand.' helps beginners start from zero and learn by building small, real projects with a Portfolio they can share.',
+        );
+
+        return view('public.about', [
+            'brand' => $brand,
+            'description' => 'A project-based learning platform. Start from zero, build real things in small Steps, and share the proof in a Portfolio.',
+            'bodyHtml' => $this->legalHtml($markdown),
+            'toc' => $toc,
+            'socialLinks' => $socialLinks,
+        ]);
+    }
+
     public function terms(PlatformSettings $platform): View
     {
         return $this->legal(

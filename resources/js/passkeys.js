@@ -81,7 +81,13 @@ document.addEventListener('click', async (event) => {
             return;
         }
 
-        notify(describe(error));
+        if (error instanceof UserCancelledError) {
+            notify('No passkey was used. Log in with email or password first, then set up a passkey from Security.');
+        } else if (error instanceof ServerError && (error.status === 422 || error.status === 404)) {
+            notify('Log in with email or password first, then set up a passkey from Security.');
+        } else {
+            notify(describe(error));
+        }
     } finally {
         button.disabled = false;
         button.removeAttribute('aria-busy');
@@ -136,3 +142,7 @@ window.addEventListener('passkey-register', async (event) => {
 document.addEventListener('DOMContentLoaded', syncLoginButton);
 document.addEventListener('livewire:navigated', syncLoginButton);
 syncLoginButton();
+
+if (document.body) {
+    new MutationObserver(() => syncLoginButton()).observe(document.body, { childList: true, subtree: true });
+}

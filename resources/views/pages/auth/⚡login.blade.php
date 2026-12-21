@@ -7,18 +7,35 @@ use App\Support\Http\RateLimit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new class extends Component
+new #[Layout('layouts.auth')] class extends Component
 {
+    public string $step = 'choices';
+
     public string $email = '';
 
     public string $password = '';
 
     public bool $remember = false;
 
+    public function showEmail(): void
+    {
+        $this->step = 'email';
+        $this->resetValidation();
+    }
+
+    public function showChoices(): void
+    {
+        $this->step = 'choices';
+        $this->resetValidation();
+    }
+
     public function login(): void
     {
+        $this->step = 'email';
+
         $this->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -95,26 +112,38 @@ new class extends Component
 };
 ?>
 
-<div class="mx-auto flex max-w-md flex-col justify-center px-4 py-12 md:py-20">
+<div>
+@if ($step === 'choices')
     <div class="space-y-2">
+        <span class="chip">Welcome back</span>
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Log in</h1>
-        <p class="text-muted">Welcome back. Pick up where you left off.</p>
+        <p class="text-muted">Pick up where you left off.</p>
     </div>
 
     @error('google')
         <x-ui.alert tone="danger" class="mt-6">{{ $message }}</x-ui.alert>
     @enderror
 
-    <div class="mt-8">
+    <div class="mt-8 space-y-3">
         <x-ui.google-button />
 
-        <div class="mt-3" data-passkey-login-wrap hidden>
+        <div data-passkey-login-wrap hidden>
             <x-ui.button type="button" variant="secondary" class="w-full" data-passkey-login>
-                <span data-passkey-label>Sign in with a passkey</span>
+                <span class="grid size-9 shrink-0 place-items-center rounded-full bg-brand-600 text-white shadow-soft">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M12 9.25a3.25 3.25 0 0 1 3.25 3.25v2.75c0 1.2.16 2.37.47 3.5" />
+                        <path d="M9 12.5a3 3 0 0 1 6 0v2.75c0 1.5.22 2.94.65 4.25" />
+                        <path d="M6 12.5a6 6 0 0 1 12 0v2.75c0 1.8.24 3.52.7 5" />
+                        <path d="M3.25 12.5a8.75 8.75 0 0 1 17.5 0v2.75c0 1.55.18 3.05.52 4.5" />
+                        <path d="M9.25 20.75A15 15 0 0 1 8.8 17v-4.5" />
+                        <path d="M12 16.75v1.5" />
+                    </svg>
+                </span>
+                <span data-passkey-label>Passkey</span>
             </x-ui.button>
         </div>
 
-        <p class="mt-3 text-center text-xs leading-relaxed text-muted">
+        <p class="text-center text-xs leading-relaxed text-muted">
             By continuing you agree to the
             <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
             and
@@ -128,7 +157,19 @@ new class extends Component
         <span class="h-px flex-1 bg-line"></span>
     </div>
 
-    <form wire:submit="login" class="mt-6 space-y-4">
+    <x-ui.button type="button" wire:click="showEmail" variant="secondary" class="mt-6 w-full">
+        Log in with email or password
+    </x-ui.button>
+@else
+    <div class="space-y-2">
+        <button type="button" wire:click="showChoices" class="text-sm font-medium text-brand-fg hover:underline">
+            All sign-in options
+        </button>
+        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Log in with email</h1>
+        <p class="text-muted">Use the email and password on your account.</p>
+    </div>
+
+    <form wire:submit="login" class="mt-8 space-y-4">
         <x-ui.field
             name="email"
             label="Email"
@@ -163,9 +204,5 @@ new class extends Component
             <span wire:loading wire:target="login">Logging in…</span>
         </x-ui.button>
     </form>
-
-    <p class="mt-6 text-sm text-muted">
-        New here?
-        <a href="{{ route('register') }}" wire:navigate class="font-medium text-brand-fg hover:underline">Create an account</a>.
-    </p>
+@endif
 </div>

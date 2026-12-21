@@ -27,6 +27,23 @@ new class extends Component
 
     public $assistantAvatar = null;
 
+    public string $socialInstagram = '';
+
+    public string $socialLinkedIn = '';
+
+    public string $socialX = '';
+
+    public string $socialYouTube = '';
+
+    public string $socialTikTok = '';
+
+    /** @var list<array{label: string, url: string}> */
+    public array $socialLinks = [];
+
+    public $authArtLight = null;
+
+    public $authArtDark = null;
+
     public string $freePreviewsPerBuild = '';
 
     public string $dayPassReminderHours = '';
@@ -70,6 +87,16 @@ new class extends Component
             'logoLight' => ['nullable', 'image', 'max:30720'],
             'logoDark' => ['nullable', 'image', 'max:30720'],
             'appIcon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:30720', 'dimensions:min_width=512,min_height=512,ratio=1/1'],
+            'socialInstagram' => ['nullable', 'url', 'max:255'],
+            'socialLinkedIn' => ['nullable', 'url', 'max:255'],
+            'socialX' => ['nullable', 'url', 'max:255'],
+            'socialYouTube' => ['nullable', 'url', 'max:255'],
+            'socialTikTok' => ['nullable', 'url', 'max:255'],
+            'socialLinks' => ['array'],
+            'socialLinks.*.label' => ['nullable', 'string', 'max:40'],
+            'socialLinks.*.url' => ['nullable', 'url', 'max:255'],
+            'authArtLight' => ['nullable', 'image', 'max:30720'],
+            'authArtDark' => ['nullable', 'image', 'max:30720'],
         ]);
 
         $values = [
@@ -84,7 +111,33 @@ new class extends Component
             SettingKey::WeekPassReminderHours->value => $this->intOrNull($this->weekPassReminderHours),
             SettingKey::AiDailyBuildQuota->value => $this->intOrNull($this->aiDailyBuildQuota),
             SettingKey::AiDailyAssistQuota->value => $this->intOrNull($this->aiDailyAssistQuota),
+            SettingKey::SocialInstagram->value => $this->urlOrNull($this->socialInstagram),
+            SettingKey::SocialLinkedIn->value => $this->urlOrNull($this->socialLinkedIn),
+            SettingKey::SocialX->value => $this->urlOrNull($this->socialX),
+            SettingKey::SocialYouTube->value => $this->urlOrNull($this->socialYouTube),
+            SettingKey::SocialTikTok->value => $this->urlOrNull($this->socialTikTok),
         ];
+
+        $customLinks = [];
+
+        foreach ($this->socialLinks as $link) {
+            $label = trim((string) ($link['label'] ?? ''));
+            $url = trim((string) ($link['url'] ?? ''));
+
+            if ($label === '' && $url === '') {
+                continue;
+            }
+
+            if ($label === '' || $url === '' || ! filter_var($url, FILTER_VALIDATE_URL)) {
+                $this->addError('socialLinks', 'Each custom social link needs a name and a valid URL.');
+
+                return;
+            }
+
+            $customLinks[] = ['label' => $label, 'url' => $url];
+        }
+
+        $values[SettingKey::SocialLinks->value] = $customLinks;
 
         if ($this->logoLight) {
             try {
@@ -196,14 +249,70 @@ new class extends Component
             }
         }
 
+        foreach ([
+            'authArtLight' => SettingKey::AuthArtLightPath,
+            'authArtDark' => SettingKey::AuthArtDarkPath,
+        ] as $property => $settingKey) {
+            if (! $this->{$property}) {
+                continue;
+            }
+
+            try {
+                $path = $this->{$property}->store('auth', 'r2');
+            } catch (\Throwable) {
+                $path = false;
+            }
+
+            if (! $path) {
+                $this->addError($property, 'Upload failed. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Auth artwork upload failed.');
+
+                return;
+            }
+
+            $oldPath = Setting::get($settingKey);
+            $values[$settingKey->value] = $path;
+
+            if (is_string($oldPath) && $oldPath !== '') {
+                try {
+                    Storage::disk('r2')->delete($oldPath);
+                } catch (\Throwable) {
+                    // A leftover old image is harmless.
+                }
+            }
+        }
+
         app(UpdateSettings::class)->handle(auth()->user(), $values);
 
         $this->logoLight = null;
         $this->logoDark = null;
         $this->appIcon = null;
         $this->assistantAvatar = null;
+        $this->authArtLight = null;
+        $this->authArtDark = null;
         $this->dispatch('toast', type: 'success', message: 'Settings saved.');
         $this->loadSettings();
+    }
+
+    public function addSocialLink(): void
+    {
+        $this->socialLinks[] = ['label' => '', 'url' => ''];
+    }
+
+    public function removeSocialLink(int $index): void
+    {
+        unset($this->socialLinks[$index]);
+        $this->socialLinks = array_values($this->socialLinks);
+    }
+
+    public function removeAuthArtLight(): void
+    {
+        $this->removeAuthArt(SettingKey::AuthArtLightPath, 'authArtLight', 'Light auth artwork reset to the built-in illustration.');
+    }
+
+    public function removeAuthArtDark(): void
+    {
+        $this->removeAuthArt(SettingKey::AuthArtDarkPath, 'authArtDark', 'Dark auth artwork reset to the built-in illustration.');
     }
 
     public function removeAssistantAvatar(): void
@@ -317,6 +426,37 @@ new class extends Component
         $this->loadSettings();
     }
 
+    private function removeAuthArt(SettingKey $key, string $property, string $message): void
+    {
+        $this->authorize('update', Setting::class);
+
+        $oldPath = Setting::get($key);
+
+        if (is_string($oldPath) && $oldPath !== '') {
+            try {
+                Storage::disk('r2')->delete($oldPath);
+            } catch (\Throwable) {
+                $this->addError($property, 'Could not delete the old auth artwork. Check the Cloudflare R2 configuration.');
+                $this->dispatch('toast', type: 'error', message: 'Could not remove the auth artwork.');
+
+                return;
+            }
+        }
+
+        app(UpdateSettings::class)->handle(auth()->user(), [$key->value => null]);
+
+        $this->{$property} = null;
+        $this->dispatch('toast', type: 'success', message: $message);
+        $this->loadSettings();
+    }
+
+    private function urlOrNull(string $value): ?string
+    {
+        $value = trim($value);
+
+        return $value === '' ? null : $value;
+    }
+
     private function loadSettings(): void
     {
         $this->platformName = (string) Setting::get(SettingKey::PlatformName);
@@ -325,6 +465,19 @@ new class extends Component
         $this->googleLoginEnabled = app(PlatformSettings::class)->googleLoginEnabled();
         $this->publicThemeToggle = app(PlatformSettings::class)->publicThemeToggle();
         $this->assistantName = app(PlatformSettings::class)->assistantName();
+        $this->socialInstagram = (string) (Setting::get(SettingKey::SocialInstagram) ?? '');
+        $this->socialLinkedIn = (string) (Setting::get(SettingKey::SocialLinkedIn) ?? '');
+        $this->socialX = (string) (Setting::get(SettingKey::SocialX) ?? '');
+        $this->socialYouTube = (string) (Setting::get(SettingKey::SocialYouTube) ?? '');
+        $this->socialTikTok = (string) (Setting::get(SettingKey::SocialTikTok) ?? '');
+
+        $customLinks = Setting::get(SettingKey::SocialLinks);
+        $this->socialLinks = is_array($customLinks)
+            ? array_values(array_map(fn (mixed $link): array => [
+                'label' => is_array($link) ? (string) ($link['label'] ?? '') : '',
+                'url' => is_array($link) ? (string) ($link['url'] ?? '') : '',
+            ], $customLinks))
+            : [];
         $this->freePreviewsPerBuild = $this->stringValue(Setting::get(SettingKey::FreePreviewsPerBuild) ?? SettingKey::FreePreviewsPerBuild->default());
         $this->dayPassReminderHours = $this->stringValue(Setting::get(SettingKey::DayPassReminderHours) ?? SettingKey::DayPassReminderHours->default());
         $this->weekPassReminderHours = $this->stringValue(Setting::get(SettingKey::WeekPassReminderHours) ?? SettingKey::WeekPassReminderHours->default());
@@ -597,6 +750,132 @@ new class extends Component
         </section>
 
         <section class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Social links</h2>
+            <p class="mt-1 text-sm text-muted">
+                These appear in the public footer, the About page and email footers. Leave a field blank to hide it.
+            </p>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <x-ui.field name="socialInstagram" label="Instagram" type="url" wire:model="socialInstagram" placeholder="https://instagram.com/…" />
+                <x-ui.field name="socialLinkedIn" label="LinkedIn" type="url" wire:model="socialLinkedIn" placeholder="https://linkedin.com/…" />
+                <x-ui.field name="socialX" label="X" type="url" wire:model="socialX" placeholder="https://x.com/…" />
+                <x-ui.field name="socialYouTube" label="YouTube" type="url" wire:model="socialYouTube" placeholder="https://youtube.com/…" />
+                <x-ui.field name="socialTikTok" label="TikTok" type="url" wire:model="socialTikTok" placeholder="https://tiktok.com/…" />
+            </div>
+
+            <div class="mt-5 space-y-3 border-t border-line pt-5">
+                <p class="text-sm font-medium text-fg">More links</p>
+
+                @foreach ($socialLinks as $index => $link)
+                    <div class="flex flex-col gap-2 sm:flex-row sm:items-start" wire:key="social-link-{{ $index }}">
+                        <x-ui.field
+                            :name="'socialLinks.'.$index.'.label'"
+                            label="Name"
+                            wire:model="socialLinks.{{ $index }}.label"
+                            placeholder="Substack"
+                            class="flex-1"
+                        />
+                        <x-ui.field
+                            :name="'socialLinks.'.$index.'.url'"
+                            label="URL"
+                            type="url"
+                            wire:model="socialLinks.{{ $index }}.url"
+                            placeholder="https://…"
+                            class="flex-[1.4]"
+                        />
+                        <button
+                            type="button"
+                            wire:click="removeSocialLink({{ $index }})"
+                            class="self-end pb-3 text-sm font-medium text-danger-ink hover:underline"
+                        >
+                            Remove
+                        </button>
+                    </div>
+                @endforeach
+
+                @error('socialLinks')
+                    <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+                @enderror
+
+                <x-ui.button type="button" wire:click="addSocialLink" variant="secondary" class="w-auto">
+                    Add another link
+                </x-ui.button>
+            </div>
+        </section>
+
+        <section class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">Auth page artwork</h2>
+            <p class="mt-1 text-sm text-muted">
+                Shown on the left of login, register, password reset and verification pages. Leave blank to use the
+                built-in illustration.
+            </p>
+
+            <div class="mt-5 grid gap-5 sm:grid-cols-2">
+                <div class="space-y-2">
+                    <p class="text-sm font-medium text-fg">Light artwork</p>
+                    @if ($authArtLight)
+                        <img src="{{ $authArtLight->temporaryUrl() }}" alt="New light auth artwork preview" class="aspect-[4/3] w-full rounded-control object-cover">
+                    @elseif (app(PlatformSettings::class)->authArtLightUrl())
+                        <img src="{{ app(PlatformSettings::class)->authArtLightUrl() }}" alt="" class="aspect-[4/3] w-full rounded-control object-cover">
+                    @else
+                        <div class="grid aspect-[4/3] place-items-center rounded-control bg-chip text-sm text-muted">
+                            Built-in illustration
+                        </div>
+                    @endif
+
+                    <label for="authArtLight" class="block text-sm font-medium text-fg">Upload light artwork</label>
+                    <input
+                        id="authArtLight"
+                        type="file"
+                        wire:model="authArtLight"
+                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
+                    >
+                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 30 MB.</p>
+                    @error('authArtLight')
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+                    @enderror
+                    @if (app(PlatformSettings::class)->authArtLightUrl())
+                        <button type="button" wire:click="removeAuthArtLight" class="text-sm font-medium text-danger-ink hover:underline">
+                            Reset to built-in
+                        </button>
+                    @endif
+                </div>
+
+                <div class="space-y-2">
+                    <p class="text-sm font-medium text-fg">Dark artwork</p>
+                    @if ($authArtDark)
+                        <img src="{{ $authArtDark->temporaryUrl() }}" alt="New dark auth artwork preview" class="aspect-[4/3] w-full rounded-control object-cover">
+                    @elseif (app(PlatformSettings::class)->authArtDarkUrl())
+                        <img src="{{ app(PlatformSettings::class)->authArtDarkUrl() }}" alt="" class="aspect-[4/3] w-full rounded-control object-cover">
+                    @else
+                        <div class="grid aspect-[4/3] place-items-center rounded-control bg-chip text-sm text-muted">
+                            Built-in illustration
+                        </div>
+                    @endif
+
+                    <label for="authArtDark" class="block text-sm font-medium text-fg">Upload dark artwork</label>
+                    <input
+                        id="authArtDark"
+                        type="file"
+                        wire:model="authArtDark"
+                        accept="image/jpeg,image/png,image/webp,image/svg+xml"
+                        class="block w-full text-sm text-muted file:mr-3 file:rounded-control file:border-0 file:bg-chip file:px-3 file:py-2 file:text-sm file:font-medium file:text-fg"
+                    >
+                    <p class="text-xs text-muted">PNG, JPG, WebP or SVG, up to 30 MB.</p>
+                    @error('authArtDark')
+                        <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+                    @enderror
+                    @if (app(PlatformSettings::class)->authArtDarkUrl())
+                        <button type="button" wire:click="removeAuthArtDark" class="text-sm font-medium text-danger-ink hover:underline">
+                            Reset to built-in
+                        </button>
+                    @endif
+                </div>
+            </div>
+        </section>
+
+        <section class="card p-5 md:p-6">
             <h2 class="text-lg font-bold">Passes and free previews</h2>
             <p class="mt-1 text-sm text-muted">
                 Cap how many Steps a mentor can mark as free previews, and when pass reminders are sent.
@@ -651,9 +930,9 @@ new class extends Component
         </section>
 
         <div class="flex items-center gap-4">
-            <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save,logoLight,logoDark,appIcon">
-                <span wire:loading.remove wire:target="save,logoLight,logoDark,appIcon">Save settings</span>
-                <span wire:loading wire:target="save,logoLight,logoDark,appIcon">Saving…</span>
+            <x-ui.button type="submit" wire:loading.attr="disabled" wire:target="save,logoLight,logoDark,appIcon,authArtLight,authArtDark">
+                <span wire:loading.remove wire:target="save,logoLight,logoDark,appIcon,authArtLight,authArtDark">Save settings</span>
+                <span wire:loading wire:target="save,logoLight,logoDark,appIcon,authArtLight,authArtDark">Saving…</span>
             </x-ui.button>
             <p class="text-xs text-muted">Changes are logged in the audit log.</p>
         </div>

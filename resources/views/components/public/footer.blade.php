@@ -5,6 +5,7 @@
     $whatsapp = is_string($whatsapp) && filter_var($whatsapp, FILTER_VALIDATE_URL) ? $whatsapp : null;
     $zeroPath = \App\Models\Path::query()->published()->where('slug', \App\Models\Path::ZERO_SLUG)->first();
     $initialTheme = auth()->user()?->profile?->theme?->value ?? 'system';
+    $socialLinks = app(\App\Support\PlatformSettings::class)->socialLinks();
 @endphp
 
 <footer class="border-t border-line bg-canvas">
@@ -65,6 +66,26 @@
                         </svg>
                         Chat on WhatsApp
                     </a>
+                @endif
+
+                @if ($socialLinks !== [])
+                    <div class="mt-6">
+                        <h2 class="text-xs font-bold uppercase tracking-wide text-subtle">Follow us</h2>
+                        <ul class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                            @foreach ($socialLinks as $link)
+                                <li>
+                                    <a
+                                        href="{{ $link['url'] }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        class="text-sm text-muted transition hover:text-brand-fg"
+                                    >
+                                        {{ $link['label'] }}
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
                 @endif
             </div>
 

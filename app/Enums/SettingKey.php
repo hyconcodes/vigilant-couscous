@@ -21,6 +21,14 @@ enum SettingKey: string
     case WeekPassReminderHours = 'week_pass_reminder_hours';
     case AssistantName = 'assistant_name';
     case AssistantAvatarPath = 'assistant_avatar_path';
+    case SocialInstagram = 'social_instagram';
+    case SocialLinkedIn = 'social_linkedin';
+    case SocialX = 'social_x';
+    case SocialYouTube = 'social_youtube';
+    case SocialTikTok = 'social_tiktok';
+    case SocialLinks = 'social_links';
+    case AuthArtLightPath = 'auth_art_light_path';
+    case AuthArtDarkPath = 'auth_art_dark_path';
     case AiDailyBuildQuota = 'ai_daily_build_quota';
     case AiDailyAssistQuota = 'ai_daily_assist_quota';
 
@@ -44,6 +52,14 @@ enum SettingKey: string
             self::WeekPassReminderHours => 'Week Pass reminder (hours before end)',
             self::AssistantName => 'Learning companion name',
             self::AssistantAvatarPath => 'Learning companion avatar',
+            self::SocialInstagram => 'Instagram URL',
+            self::SocialLinkedIn => 'LinkedIn URL',
+            self::SocialX => 'X URL',
+            self::SocialYouTube => 'YouTube URL',
+            self::SocialTikTok => 'TikTok URL',
+            self::SocialLinks => 'Custom social links',
+            self::AuthArtLightPath => 'Auth artwork (light)',
+            self::AuthArtDarkPath => 'Auth artwork (dark)',
             self::AiDailyBuildQuota => 'Daily learner AI Build quota',
             self::AiDailyAssistQuota => 'Daily publisher AI assist quota',
         };
@@ -69,6 +85,14 @@ enum SettingKey: string
             self::WeekPassReminderHours => 24,
             self::AssistantName => 'Beth',
             self::AssistantAvatarPath => null,
+            self::SocialInstagram => null,
+            self::SocialLinkedIn => null,
+            self::SocialX => null,
+            self::SocialYouTube => null,
+            self::SocialTikTok => null,
+            self::SocialLinks => [],
+            self::AuthArtLightPath => null,
+            self::AuthArtDarkPath => null,
             self::AiDailyBuildQuota => 3,
             self::AiDailyAssistQuota => 10,
         };

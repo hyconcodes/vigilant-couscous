@@ -97,8 +97,8 @@ it('lets a superadmin publish directly', function () {
 });
 
 it('adds a password visibility toggle to auth and settings password fields', function () {
-    $this->get(route('login'))
-        ->assertOk()
+    Livewire::test('pages::auth.login')
+        ->call('showEmail')
         ->assertSee('data-password-toggle="password"', false);
 
     $user = User::factory()->create();

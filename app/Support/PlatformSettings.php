@@ -113,6 +113,60 @@ final class PlatformSettings
         return AssetUrl::url($path) ?? asset('images/beth-avatar.svg');
     }
 
+    /**
+     * Platform social links, including admin-named custom links.
+     *
+     * @return list<array{key: string, label: string, url: string}>
+     */
+    public function socialLinks(): array
+    {
+        $links = [
+            ['key' => 'instagram', 'label' => 'Instagram', 'url' => $this->storedString(SettingKey::SocialInstagram)],
+            ['key' => 'linkedin', 'label' => 'LinkedIn', 'url' => $this->storedString(SettingKey::SocialLinkedIn)],
+            ['key' => 'x', 'label' => 'X', 'url' => $this->storedString(SettingKey::SocialX)],
+            ['key' => 'youtube', 'label' => 'YouTube', 'url' => $this->storedString(SettingKey::SocialYouTube)],
+            ['key' => 'tiktok', 'label' => 'TikTok', 'url' => $this->storedString(SettingKey::SocialTikTok)],
+        ];
+
+        $custom = Setting::get(SettingKey::SocialLinks);
+
+        if (is_array($custom)) {
+            foreach ($custom as $link) {
+                if (! is_array($link)) {
+                    continue;
+                }
+
+                $links[] = [
+                    'key' => 'custom',
+                    'label' => trim((string) ($link['label'] ?? '')),
+                    'url' => trim((string) ($link['url'] ?? '')),
+                ];
+            }
+        }
+
+        return array_values(array_filter(
+            $links,
+            fn (array $link): bool => $link['label'] !== '' && $link['url'] !== '',
+        ));
+    }
+
+    public function authArtLightUrl(): ?string
+    {
+        return AssetUrl::url($this->storedPath(SettingKey::AuthArtLightPath));
+    }
+
+    public function authArtDarkUrl(): ?string
+    {
+        return AssetUrl::url($this->storedPath(SettingKey::AuthArtDarkPath));
+    }
+
+    private function storedString(SettingKey $key): string
+    {
+        $value = Setting::get($key);
+
+        return is_string($value) ? trim($value) : '';
+    }
+
     private function storedPath(SettingKey $key): ?string
     {
         $path = Setting::get($key);

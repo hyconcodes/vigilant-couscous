@@ -83,3 +83,19 @@ it('logs a user out', function () {
 
     $this->assertGuest();
 });
+
+it('shows the sign-in choices and opens the email step', function () {
+    $this->get(route('login'))
+        ->assertOk()
+        ->assertSee('Start from zero. Learn by building')
+        ->assertSee('Passkey')
+        ->assertSee('Log in with email or password');
+
+    Livewire::test('pages::auth.login')
+        ->assertSee('Passkey')
+        ->assertSee('bg-brand-600', false)
+        ->assertSee('data-passkey-label', false)
+        ->call('showEmail')
+        ->assertSet('step', 'email')
+        ->assertSee('Log in with email');
+});

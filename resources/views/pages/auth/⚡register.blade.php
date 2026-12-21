@@ -1,18 +1,21 @@
 <?php
 
 use App\Actions\Auth\EmailOtpService;
+use App\Actions\Auth\GenerateUsername;
 use App\Actions\Auth\RegisterUser;
 use App\Enums\OtpPurpose;
-use App\Rules\NotReservedUsername;
 use App\Support\Http\RateLimit;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Layout;
 use Livewire\Component;
 
-new class extends Component
+new #[Layout('layouts.auth')] class extends Component
 {
+    public int $step = 1;
+
     public string $name = '';
 
     public string $username = '';
@@ -25,9 +28,80 @@ new class extends Component
 
     public bool $termsAccepted = false;
 
+    /** @var array{length: bool, upper: bool, lower: bool, number: bool} */
+    public array $passwordRuleState = [
+        'length' => false,
+        'upper' => false,
+        'lower' => false,
+        'number' => false,
+    ];
+
+    public ?bool $passwordMatch = null;
+
+    public function nextStep(): void
+    {
+        if ($this->step === 1) {
+            $this->validate(['name' => ['required', 'string', 'max:100']]);
+
+            $this->step = 2;
+            $this->passwordRuleState = $this->passwordRules();
+            $this->dispatchPasswordToasts($this->passwordRuleState);
+
+            return;
+        }
+
+        $this->register();
+    }
+
+    public function back(): void
+    {
+        $this->step = 1;
+        $this->resetValidation();
+    }
+
+    public function updatedPassword(): void
+    {
+        $rules = $this->passwordRules();
+
+        foreach ($rules as $rule => $met) {
+            if (($this->passwordRuleState[$rule] ?? null) === $met) {
+                continue;
+            }
+
+            $this->dispatch('toast', type: $met ? 'success' : 'error', message: $this->ruleMessage($rule, $met), duration: 2200);
+        }
+
+        $this->passwordRuleState = $rules;
+
+        if ($this->password_confirmation !== '') {
+            $this->updatedPasswordConfirmation();
+        }
+    }
+
+    public function updatedPasswordConfirmation(): void
+    {
+        $match = $this->password !== '' && $this->password === $this->password_confirmation;
+
+        if ($this->passwordMatch === $match) {
+            return;
+        }
+
+        $this->passwordMatch = $match;
+
+        if ($this->password_confirmation === '' && $this->password !== '') {
+            return;
+        }
+
+        $this->dispatch(
+            'toast',
+            type: $match ? 'success' : 'error',
+            message: $match ? 'Passwords match.' : 'Passwords do not match.',
+            duration: 2200,
+        );
+    }
+
     public function register(): void
     {
-        $this->username = Str::lower(trim($this->username));
         $this->email = Str::lower(trim($this->email));
 
         $ip = (string) request()->ip();
@@ -42,20 +116,12 @@ new class extends Component
 
         $validated = $this->validate([
             'name' => ['required', 'string', 'max:100'],
-            'username' => [
-                'required',
-                'string',
-                'lowercase',
-                'min:3',
-                'max:20',
-                'regex:/^[a-z0-9_]+$/',
-                new NotReservedUsername,
-                Rule::unique('users', 'username'),
-            ],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', Rule::unique('users', 'email')],
-            'password' => ['required', 'string', 'confirmed', Password::defaults()],
+            'password' => ['required', 'string', 'confirmed', Password::min(8)->mixedCase()->numbers()],
             'termsAccepted' => ['accepted'],
         ]);
+
+        $validated['username'] = app(GenerateUsername::class)->handle($this->email);
 
         $user = app(RegisterUser::class)->handle($validated);
 
@@ -65,103 +131,141 @@ new class extends Component
 
         $this->redirect(route('verification.notice'), navigate: true);
     }
+
+    /**
+     * @return array{length: bool, upper: bool, lower: bool, number: bool}
+     */
+    private function passwordRules(): array
+    {
+        return [
+            'length' => mb_strlen($this->password) >= 8,
+            'upper' => preg_match('/[A-Z]/', $this->password) === 1,
+            'lower' => preg_match('/[a-z]/', $this->password) === 1,
+            'number' => preg_match('/[0-9]/', $this->password) === 1,
+        ];
+    }
+
+    private function ruleMessage(string $rule, bool $met): string
+    {
+        return match ($rule) {
+            'length' => $met ? '8+ characters — met.' : '8+ characters — needed.',
+            'upper' => $met ? 'Uppercase letter — met.' : 'Uppercase letter — needed.',
+            'lower' => $met ? 'Lowercase letter — met.' : 'Lowercase letter — needed.',
+            'number' => $met ? 'Number — met.' : 'Number — needed.',
+        };
+    }
+
+    /**
+     * @param  array{length: bool, upper: bool, lower: bool, number: bool}  $rules
+     */
+    private function dispatchPasswordToasts(array $rules): void
+    {
+        foreach ($rules as $rule => $met) {
+            $this->dispatch('toast', type: $met ? 'success' : 'error', message: $this->ruleMessage($rule, $met), duration: 2200);
+        }
+    }
 };
 ?>
 
-<div class="mx-auto flex max-w-md flex-col justify-center px-4 py-12 md:py-20">
-    <div class="space-y-2">
-        <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Create your account</h1>
-        <p class="text-muted">Start with one Build. You can change your details later.</p>
-    </div>
+<div>
+@if ($step === 1)
+    <div>
+        <x-auth.steps :current="1" :total="3" label="Your name" />
 
-    @error('google')
-        <x-ui.alert tone="danger" class="mt-6">{{ $message }}</x-ui.alert>
-    @enderror
+        <div class="mt-6 space-y-2">
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Create your account</h1>
+            <p class="text-muted">Start with your name, or sign up with Google.</p>
+        </div>
 
-    <div class="mt-8">
-        <x-ui.google-button />
-
-        <p class="mt-3 text-center text-xs leading-relaxed text-muted">
-            By continuing you agree to the
-            <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
-            and
-            <a href="{{ route('privacy') }}" class="font-medium text-brand-fg hover:underline">Privacy Policy</a>.
-        </p>
-    </div>
-
-    <div class="mt-6 flex items-center gap-3" aria-hidden="true">
-        <span class="h-px flex-1 bg-line"></span>
-        <span class="text-xs font-semibold uppercase tracking-wide text-subtle">or</span>
-        <span class="h-px flex-1 bg-line"></span>
-    </div>
-
-    <form wire:submit="register" class="mt-6 space-y-4">
-        <x-ui.field
-            name="name"
-            label="Name"
-            wire:model="name"
-            autocomplete="name"
-            required
-        />
-
-        <x-ui.field
-            name="username"
-            label="Username"
-            wire:model="username"
-            autocomplete="username"
-            help="3–20 characters: lowercase letters, numbers or underscores."
-            required
-        />
-
-        <x-ui.field
-            name="email"
-            label="Email"
-            type="email"
-            wire:model="email"
-            autocomplete="email"
-            required
-        />
-
-        <x-ui.field
-            name="password"
-            label="Password"
-            type="password"
-            wire:model="password"
-            autocomplete="new-password"
-            help="Use at least 8 characters."
-            required
-        />
-
-        <x-ui.field
-            name="password_confirmation"
-            label="Confirm password"
-            type="password"
-            wire:model="password_confirmation"
-            autocomplete="new-password"
-            required
-        />
-
-        <label class="flex items-start gap-2 text-sm text-muted">
-            <input type="checkbox" wire:model="termsAccepted" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600" required>
-            <span>
-                I agree to the
-                <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
-                and
-                <a href="{{ route('privacy') }}" class="font-medium text-brand-fg hover:underline">Privacy Policy</a>.
-            </span>
-        </label>
-        @error('termsAccepted')
-            <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+        @error('google')
+            <x-ui.alert tone="danger" class="mt-6">{{ $message }}</x-ui.alert>
         @enderror
 
-        <x-ui.button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="register">
-            <span wire:loading.remove wire:target="register">Create account</span>
-            <span wire:loading wire:target="register">Creating account…</span>
-        </x-ui.button>
-    </form>
+        <div class="mt-8">
+            <x-ui.google-button label="Sign up with Google" />
+        </div>
 
-    <p class="mt-6 text-sm text-muted">
-        Already have an account?
-        <a href="{{ route('login') }}" wire:navigate class="font-medium text-brand-fg hover:underline">Log in</a>.
-    </p>
+        <div class="mt-6 flex items-center gap-3" aria-hidden="true">
+            <span class="h-px flex-1 bg-line"></span>
+            <span class="text-xs font-semibold uppercase tracking-wide text-subtle">or with email</span>
+            <span class="h-px flex-1 bg-line"></span>
+        </div>
+
+        <form wire:submit="nextStep" class="mt-6 space-y-4">
+            <x-ui.field
+                name="name"
+                label="Full name"
+                wire:model="name"
+                autocomplete="name"
+                placeholder="e.g. John Adeleke"
+                required
+            />
+
+            <x-ui.button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="nextStep">
+                <span wire:loading.remove wire:target="nextStep">Continue</span>
+                <span wire:loading wire:target="nextStep">Checking…</span>
+            </x-ui.button>
+        </form>
+    </div>
+@else
+    <div>
+        <x-auth.steps :current="2" :total="3" label="Your email and password" />
+
+        <div class="mt-6 space-y-2">
+            <button type="button" wire:click="back" class="text-sm font-medium text-brand-fg hover:underline">
+                Back to your name
+            </button>
+            <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">Create your account</h1>
+            <p class="text-muted">Use an email and a password you will remember.</p>
+        </div>
+
+        <form wire:submit="register" class="mt-8 space-y-4">
+            <x-ui.field
+                name="email"
+                label="Email"
+                type="email"
+                wire:model="email"
+                autocomplete="email"
+                required
+            />
+
+            <x-ui.field
+                name="password"
+                label="Password"
+                type="password"
+                wire:model.live.debounce.300ms="password"
+                autocomplete="new-password"
+                help="8+ characters, with an uppercase letter, a lowercase letter and a number."
+                required
+            />
+
+            <x-ui.field
+                name="password_confirmation"
+                label="Confirm password"
+                type="password"
+                wire:model.live.debounce.300ms="password_confirmation"
+                autocomplete="new-password"
+                required
+            />
+
+            <label class="flex items-start gap-2 text-sm text-muted">
+                <input type="checkbox" wire:model="termsAccepted" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600" required>
+                <span>
+                    I agree to the
+                    <a href="{{ route('terms') }}" class="font-medium text-brand-fg hover:underline">Terms</a>
+                    and
+                    <a href="{{ route('privacy') }}" class="font-medium text-brand-fg hover:underline">Privacy Policy</a>.
+                </span>
+            </label>
+            @error('termsAccepted')
+                <p class="text-xs font-medium text-danger-ink">{{ $message }}</p>
+            @enderror
+
+            <x-ui.button type="submit" class="w-full" wire:loading.attr="disabled" wire:target="register">
+                <span wire:loading.remove wire:target="register">Create account</span>
+                <span wire:loading wire:target="register">Creating account…</span>
+            </x-ui.button>
+        </form>
+    </div>
+@endif
 </div>

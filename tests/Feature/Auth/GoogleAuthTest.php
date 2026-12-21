@@ -47,8 +47,9 @@ it('shows the Google button and consent line on login and register', function ()
 
     $this->get(route('register'))
         ->assertOk()
-        ->assertSee('Continue with Google')
-        ->assertSee('I agree to the');
+        ->assertSee('Sign up with Google')
+        ->assertSee('Step 1 of 3')
+        ->assertSee('Full name');
 });
 
 it('creates a complete account for a new Google user', function () {

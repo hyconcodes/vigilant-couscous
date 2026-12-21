@@ -69,3 +69,26 @@ it('protects authenticated and admin routes', function () {
         ->get('/admin')
         ->assertForbidden();
 });
+
+it('shows the main public navigation and configured social links', function () {
+    Setting::set(SettingKey::PlatformName, 'Praxcamp Test');
+    Setting::set(SettingKey::SocialInstagram, 'https://instagram.com/praxcamp');
+    Setting::set(SettingKey::SocialLinks, [
+        ['label' => 'Substack', 'url' => 'https://example.com/substack'],
+    ]);
+
+    $this->get('/')
+        ->assertOk()
+        ->assertSee(route('explore'))
+        ->assertSee(route('community.index'))
+        ->assertSee(route('about'))
+        ->assertSee(route('contact'))
+        ->assertSee('https://instagram.com/praxcamp')
+        ->assertSee('Substack');
+
+    $this->get('/about')
+        ->assertOk()
+        ->assertSee('Find us online')
+        ->assertSee('Instagram')
+        ->assertSee('Substack');
+});

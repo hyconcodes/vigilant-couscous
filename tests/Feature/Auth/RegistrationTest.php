@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Auth\GenerateUsername;
 use App\Enums\Currency;
 use App\Enums\OtpPurpose;
 use App\Enums\Role;
@@ -26,8 +27,8 @@ it('registers an unverified learner and creates a profile', function () {
         ->set('name', 'Amaka Obi')
         ->set('username', 'amaka_obi')
         ->set('email', 'amaka@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register')
         ->assertHasNoErrors()
@@ -36,7 +37,7 @@ it('registers an unverified learner and creates a profile', function () {
     $user = User::query()->where('email', 'amaka@example.com')->firstOrFail();
 
     expect($user->role)->toBe(Role::Learner)
-        ->and($user->username)->toBe('amaka_obi')
+        ->and($user->username)->toBe('amaka')
         ->and($user->country)->toBeNull()
         ->and($user->preferred_currency)->toBe(Currency::Ngn)
         ->and($user->email_verified_at)->toBeNull()
@@ -53,8 +54,8 @@ it('verifies the code, welcomes the learner and sends them to Explore', function
         ->set('name', 'Amaka Obi')
         ->set('username', 'amaka_obi')
         ->set('email', 'amaka@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register')
         ->assertRedirect(route('verification.notice'));
@@ -83,8 +84,8 @@ it('rejects a wrong verification code', function () {
         ->set('name', 'Amaka Obi')
         ->set('username', 'amaka_obi')
         ->set('email', 'amaka@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register');
 
@@ -99,7 +100,7 @@ it('rejects a wrong verification code', function () {
     $this->assertGuest();
 });
 
-it('rejects duplicate usernames and emails', function () {
+it('rejects a duplicate email', function () {
     User::factory()->create([
         'username' => 'taken_name',
         'email' => 'taken@example.com',
@@ -107,38 +108,62 @@ it('rejects duplicate usernames and emails', function () {
 
     Livewire::test('pages::auth.register')
         ->set('name', 'Tobi Ade')
-        ->set('username', 'taken_name')
         ->set('email', 'taken@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register')
-        ->assertHasErrors(['username', 'email']);
+        ->assertHasErrors('email');
 });
 
-it('rejects a reserved username', function () {
+it('ignores a manually supplied reserved username and generates a safe one', function () {
     Livewire::test('pages::auth.register')
         ->set('name', 'Tobi Ade')
         ->set('username', 'admin')
         ->set('email', 'tobi@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register')
-        ->assertHasErrors('username');
+        ->assertHasNoErrors();
+
+    $username = User::query()->where('email', 'tobi@example.com')->firstOrFail()->username;
+
+    expect($username)->toBe('tobi')
+        ->and(GenerateUsername::isReserved($username))->toBeFalse();
 });
 
-it('normalizes the username to lowercase', function () {
+it('generates a lowercase username', function () {
     Livewire::test('pages::auth.register')
         ->set('name', 'Tobi Ade')
-        ->set('username', 'TobiAde')
-        ->set('email', 'tobi@example.com')
-        ->set('password', 'password123')
-        ->set('password_confirmation', 'password123')
+        ->set('email', 'Tobi@example.com')
+        ->set('password', 'Password123')
+        ->set('password_confirmation', 'Password123')
         ->set('termsAccepted', true)
         ->call('register')
         ->assertHasNoErrors();
 
     expect(User::query()->where('email', 'tobi@example.com')->firstOrFail()->username)
-        ->toBe('tobiade');
+        ->toBe('tobi');
+});
+
+it('walks through the name and email steps and announces password rules', function () {
+    Notification::fake();
+
+    Livewire::test('pages::auth.register')
+        ->set('name', 'Amaka Obi')
+        ->call('nextStep')
+        ->assertSet('step', 2)
+        ->assertDispatched('toast');
+
+    Livewire::test('pages::auth.register')
+        ->set('step', 2)
+        ->set('password', 'Password1')
+        ->assertDispatched('toast', type: 'success', message: 'Uppercase letter — met.');
+
+    Livewire::test('pages::auth.register')
+        ->set('step', 2)
+        ->set('password', 'Password1')
+        ->set('password_confirmation', 'Password1')
+        ->assertDispatched('toast', type: 'success', message: 'Passwords match.');
 });
