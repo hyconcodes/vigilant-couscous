@@ -18,6 +18,9 @@ final class FakeBachsGateway implements BachsGateway
 
     public int $productCounter = 0;
 
+    /** @var array{payload: string, signature: ?string, signatureV2: ?string, timestamp: ?string}|null */
+    public ?array $lastSignature = null;
+
     /** @var list<array{order_id: int, product_ids: list<string>}> */
     public array $checkoutSessions = [];
 
@@ -64,8 +67,19 @@ final class FakeBachsGateway implements BachsGateway
         return 'prod_test_'.$this->productCounter;
     }
 
-    public function verifyWebhookSignature(string $payload, ?string $signature): bool
-    {
+    public function verifyWebhookSignature(
+        string $payload,
+        ?string $signature,
+        ?string $signatureV2 = null,
+        ?string $timestamp = null,
+    ): bool {
+        $this->lastSignature = [
+            'payload' => $payload,
+            'signature' => $signature,
+            'signatureV2' => $signatureV2,
+            'timestamp' => $timestamp,
+        ];
+
         return $this->signatureValid;
     }
 

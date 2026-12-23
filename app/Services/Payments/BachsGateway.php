@@ -29,7 +29,17 @@ interface BachsGateway
         array $metadata = [],
     ): string;
 
-    public function verifyWebhookSignature(string $payload, ?string $signature): bool;
+    /**
+     * @param  string|null  $signature  Legacy X-Bachs-Signature header.
+     * @param  string|null  $signatureV2  Preferred X-Bachs-Signature-V2 header.
+     * @param  string|null  $timestamp  Legacy X-Bachs-Timestamp header.
+     */
+    public function verifyWebhookSignature(
+        string $payload,
+        ?string $signature,
+        ?string $signatureV2 = null,
+        ?string $timestamp = null,
+    ): bool;
 
     /**
      * The Bachs environment currently configured: "sandbox" or "live".

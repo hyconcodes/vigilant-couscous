@@ -18,7 +18,12 @@ final class BachsWebhookController extends Controller
     ): JsonResponse {
         $raw = $request->getContent();
 
-        if (! $gateway->verifyWebhookSignature($raw, $request->header('X-Bachs-Signature'))) {
+        if (! $gateway->verifyWebhookSignature(
+            $raw,
+            $request->header('X-Bachs-Signature'),
+            $request->header('X-Bachs-Signature-V2'),
+            $request->header('X-Bachs-Timestamp'),
+        )) {
             return response()->json(['message' => 'Invalid signature.'], 401);
         }
 

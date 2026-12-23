@@ -6,6 +6,7 @@ use App\Models\Pass;
 use App\Models\PaymentWebhookEvent;
 use App\Models\Plan;
 use App\Models\PlanPrice;
+use App\Services\Payments\BachsClient;
 use App\Services\Payments\BachsGateway;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -109,4 +110,44 @@ it('expires a pending order when checkout.expired arrives', function () {
     ], ['X-Bachs-Signature' => 'sig'])->assertOk();
 
     expect($order->fresh()->status)->toBe(OrderStatus::Expired);
+});
+
+it('passes both Bachs signature headers to the verifier', function () {
+    $this->postJson(route('webhooks.bachs'), [
+        'id' => 'evt_headers',
+        'type' => 'payout.paid',
+        'data' => [],
+    ], [
+        'X-Bachs-Signature' => 'legacy-signature',
+        'X-Bachs-Signature-V2' => 't=1700000000,v1=abc123',
+        'X-Bachs-Timestamp' => '1700000000',
+    ])->assertOk();
+
+    expect($this->gateway->lastSignature)->toMatchArray([
+        'signature' => 'legacy-signature',
+        'signatureV2' => 't=1700000000,v1=abc123',
+        'timestamp' => '1700000000',
+    ]);
+});
+
+it('verifies Bachs V2 and legacy signatures from the raw body and timestamp', function () {
+    config([
+        'services.bachs.webhook_secret' => 'whsec_test_secret',
+        'services.bachs.webhook_tolerance' => 300,
+    ]);
+
+    $client = app(BachsClient::class);
+    $body = '{"id":"evt_signature","type":"checkout.completed","data":{"checkout_id":"chk_signature"}}';
+    $timestamp = (string) time();
+    $signature = hash_hmac('sha256', $timestamp.'.'.$body, 'whsec_test_secret');
+    $staleTimestamp = (string) (time() - 301);
+    $staleSignature = hash_hmac('sha256', $staleTimestamp.'.'.$body, 'whsec_test_secret');
+
+    expect($client->verifyWebhookSignature($body, null, 't='.$timestamp.',v1='.$signature, $timestamp))->toBeTrue()
+        ->and($client->verifyWebhookSignature($body, null, 't='.$timestamp.',v1=wrong,v1='.$signature, $timestamp))->toBeTrue()
+        ->and($client->verifyWebhookSignature($body, $signature, null, $timestamp))->toBeTrue()
+        ->and($client->verifyWebhookSignature($body, 'v1='.$signature, null, $timestamp))->toBeTrue()
+        ->and($client->verifyWebhookSignature($body, null, 't='.$staleTimestamp.',v1='.$staleSignature, $staleTimestamp))->toBeFalse()
+        ->and($client->verifyWebhookSignature($body.'x', $signature, null, $timestamp))->toBeFalse()
+        ->and($client->verifyWebhookSignature($body, 'wrong', null, $timestamp))->toBeFalse();
 });

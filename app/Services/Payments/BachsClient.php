@@ -116,34 +116,104 @@ final class BachsClient implements BachsGateway
     }
 
     /**
-     * Provisional: HMAC-SHA256 hex digest of the raw body. Isolated here so it can
-     * be replaced when Bachs confirms the exact signature scheme.
+     * Bachs signs "{timestamp}.{raw_body}" with HMAC-SHA256. Prefer the V2
+     * header because it can carry multiple v1 signatures during secret rotation.
      */
-    public function verifyWebhookSignature(string $payload, ?string $signature): bool
-    {
+    public function verifyWebhookSignature(
+        string $payload,
+        ?string $signature,
+        ?string $signatureV2 = null,
+        ?string $timestamp = null,
+    ): bool {
         $secret = (string) config('services.bachs.webhook_secret');
 
-        if ($secret === '' || $signature === null || $signature === '') {
+        if ($secret === '') {
             return false;
         }
 
-        $candidate = $signature;
+        $tolerance = max(1, (int) config('services.bachs.webhook_tolerance', 300));
+
+        if (is_string($signatureV2) && trim($signatureV2) !== '') {
+            return $this->verifySignatureV2($payload, $signatureV2, $secret, $tolerance);
+        }
+
+        $timestamp = is_string($timestamp) ? trim($timestamp) : null;
+
+        if (! is_string($signature) || $signature === ''
+            || $timestamp === null || ! ctype_digit($timestamp)) {
+            return false;
+        }
+
+        $timestamp = (int) $timestamp;
+
+        if (abs(time() - $timestamp) > $tolerance) {
+            return false;
+        }
+
+        $candidate = $this->legacySignatureValue($signature);
+        $expected = hash_hmac('sha256', $timestamp.'.'.$payload, $secret);
+
+        return hash_equals($expected, strtolower($candidate));
+    }
+
+    private function verifySignatureV2(string $payload, string $header, string $secret, int $tolerance): bool
+    {
+        $timestamp = null;
+        $signatures = [];
+
+        foreach (explode(',', $header) as $part) {
+            [$key, $value] = array_pad(explode('=', trim($part), 2), 2, null);
+
+            if ($key === null || $value === null) {
+                continue;
+            }
+
+            $key = trim($key);
+            $value = trim($value);
+
+            if ($key === 't' && ctype_digit($value)) {
+                $timestamp = (int) $value;
+            }
+
+            if ($key === 'v1' && $value !== '') {
+                $signatures[] = strtolower($value);
+            }
+        }
+
+        if ($timestamp === null || $timestamp <= 0 || $signatures === []) {
+            return false;
+        }
+
+        if (abs(time() - $timestamp) > $tolerance) {
+            return false;
+        }
+
+        $expected = hash_hmac('sha256', $timestamp.'.'.$payload, $secret);
+
+        foreach ($signatures as $candidate) {
+            if (hash_equals($expected, $candidate)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function legacySignatureValue(string $signature): string
+    {
+        $candidate = trim($signature);
 
         if (str_contains($candidate, '=')) {
             foreach (explode(',', $candidate) as $part) {
                 [$key, $value] = array_pad(explode('=', trim($part), 2), 2, null);
 
                 if ($key !== null && in_array(trim($key), ['v1', 'sha256', 'signature'], true) && $value !== null) {
-                    $candidate = trim($value);
-
-                    break;
+                    return trim($value);
                 }
             }
         }
 
-        $expected = hash_hmac('sha256', $payload, $secret);
-
-        return hash_equals($expected, $candidate);
+        return $candidate;
     }
 
     private function request(): PendingRequest
