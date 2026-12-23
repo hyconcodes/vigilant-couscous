@@ -92,3 +92,14 @@ it('shows the main public navigation and configured social links', function () {
         ->assertSee('Instagram')
         ->assertSee('Substack');
 });
+
+it('markets the pass model as a focused deadline', function () {
+    $this->get(route('pricing'))
+        ->assertOk()
+        ->assertSee('A pass is a finish line, not a subscription.')
+        ->assertSee('Your hours')
+        ->assertSee('Your rhythm')
+        ->assertSee('Your finish line')
+        ->assertSee('Is a pass a subscription?')
+        ->assertSee('What if I don');
+});

@@ -31,7 +31,7 @@ it('redirects signed-in visitors after storing the goal', function () {
 
     $this->actingAs($user)
         ->post(route('goal.capture'), ['goal' => 'Learn CSS layouts'])
-        ->assertRedirect(route('me'))
+        ->assertRedirect(route('quiz.show'))
         ->assertSessionHas('pending_goal', 'Learn CSS layouts');
 });
 

@@ -5,6 +5,7 @@ use App\Actions\Auth\SendWelcomeEmail;
 use App\Enums\OtpPurpose;
 use App\Models\User;
 use App\Notifications\PasswordWasSetNotification;
+use App\Support\Auth\LoginDestination;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -78,7 +79,7 @@ new #[Layout('layouts.auth')] class extends Component
 
         session()->flash('status', 'Password reset. You are signed in.');
 
-        $this->redirect(route('explore'), navigate: true);
+        $this->redirect(app(LoginDestination::class)->for($user), navigate: true);
     }
 
     public function resend(): void

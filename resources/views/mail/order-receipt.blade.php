@@ -9,7 +9,7 @@
             <tr>
                 <td style="padding:16px 18px;">
                     <p style="margin:0 0 4px;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#5c5953;">Your pass</p>
-                    <p style="margin:0;font-size:17px;font-weight:700;color:#171715;">{{ $order->plan->name }} &middot; {{ $order->plan->durationLabel() }}</p>
+                    <p style="margin:0;font-size:17px;font-weight:700;color:#171715;">{{ $order->plan->name }} &middot; {{ $order->durationLabel() }}</p>
                 </td>
             </tr>
         </table>

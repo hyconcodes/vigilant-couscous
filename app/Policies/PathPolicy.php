@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\BuildStatus;
 use App\Models\Path;
 use App\Models\User;
 
@@ -14,6 +15,10 @@ class PathPolicy
 
     public function view(?User $user, Path $path): bool
     {
+        if ($path->status === BuildStatus::Suspended) {
+            return $user !== null && $user->isSuperadmin();
+        }
+
         if ($path->isVisibleTo($user)) {
             return true;
         }
@@ -28,6 +33,10 @@ class PathPolicy
 
     public function update(User $user, Path $path): bool
     {
+        if ($path->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $path->isOwnedBy($user);
     }
 
@@ -38,11 +47,19 @@ class PathPolicy
 
     public function publish(User $user, Path $path): bool
     {
+        if ($path->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $path->isOwnedBy($user);
     }
 
     public function unpublish(User $user, Path $path): bool
     {
+        if ($path->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $path->isOwnedBy($user);
     }
 }

@@ -22,7 +22,7 @@ You may sign in with Google or with an email address and password. Email and pas
 
 ## 5. Passes and access
 
-Access to pass-only content is sold as a **Day Pass** or **Week Pass**. The price and duration shown at checkout apply to that purchase. Prices and durations may change for future purchases. Passes do not renew automatically.
+Access to pass-only content is sold as a **Day Pass**, **Week Pass** or **Flex Pass**. The Flex Pass is bought in 24-hour blocks, priced from the Day Pass 24-hour price, up to the maximum shown at checkout. The price and duration shown at checkout apply to that purchase. Prices, durations and the Flex Pass maximum may change for future purchases. Passes do not renew automatically.
 
 A pass starts when payment is confirmed. While a pass is active you cannot buy another one; the option returns when your current pass ends. Passes are for the account that purchased them and may not be transferred or resold. A pass we add for support reasons starts when your current pass ends.
 

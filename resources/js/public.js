@@ -1,5 +1,6 @@
 import './theme';
 import './beth';
+import './flex-pass';
 
 const closeMenus = () => {
     document.querySelectorAll('[data-public-menu][open]').forEach((menu) => {

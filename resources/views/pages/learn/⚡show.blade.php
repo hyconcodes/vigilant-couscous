@@ -37,10 +37,7 @@ new class extends Component
 
     public function mount(Build $build, ?string $step = null): void
     {
-        $visible = $build->isPublished()
-            || (auth()->check() && (auth()->id() === $build->owner_id || auth()->user()->isSuperadmin() || auth()->user()->canAccessContent($build)));
-
-        abort_unless($visible, 404);
+        abort_unless($build->isVisibleTo(auth()->user()), 404);
 
         $this->build = $build->load(['steps', 'topic', 'owner']);
 

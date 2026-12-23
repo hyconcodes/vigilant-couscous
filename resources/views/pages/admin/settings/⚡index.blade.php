@@ -5,6 +5,7 @@ use App\Enums\SettingKey;
 use App\Models\Setting;
 use App\Support\Branding\AppIconProcessor;
 use App\Support\PlatformSettings;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -50,9 +51,21 @@ new class extends Component
 
     public string $weekPassReminderHours = '';
 
+    public string $flexPassMaxHours = '';
+
     public string $aiDailyBuildQuota = '';
 
     public string $aiDailyAssistQuota = '';
+
+    public string $aiProvider = '';
+
+    public string $aiModel = '';
+
+    public string $aiBaseUrl = '';
+
+    public string $aiApiKey = '';
+
+    public bool $hasAiApiKey = false;
 
     public $logoLight = null;
 
@@ -82,8 +95,13 @@ new class extends Component
             'freePreviewsPerBuild' => ['nullable', 'integer', 'min:0', 'max:20'],
             'dayPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:48'],
             'weekPassReminderHours' => ['nullable', 'integer', 'min:0', 'max:168'],
+            'flexPassMaxHours' => ['nullable', 'integer', 'min:24', 'max:8760', 'multiple_of:24'],
             'aiDailyBuildQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
             'aiDailyAssistQuota' => ['nullable', 'integer', 'min:0', 'max:10000'],
+            'aiProvider' => ['nullable', 'string', 'max:80'],
+            'aiModel' => ['nullable', 'string', 'max:120'],
+            'aiBaseUrl' => ['nullable', 'url', 'max:255'],
+            'aiApiKey' => ['nullable', 'string', 'max:2048'],
             'logoLight' => ['nullable', 'image', 'max:30720'],
             'logoDark' => ['nullable', 'image', 'max:30720'],
             'appIcon' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:30720', 'dimensions:min_width=512,min_height=512,ratio=1/1'],
@@ -109,8 +127,12 @@ new class extends Component
             SettingKey::FreePreviewsPerBuild->value => $this->intOrNull($this->freePreviewsPerBuild),
             SettingKey::DayPassReminderHours->value => $this->intOrNull($this->dayPassReminderHours),
             SettingKey::WeekPassReminderHours->value => $this->intOrNull($this->weekPassReminderHours),
+            SettingKey::FlexPassMaxHours->value => $this->intOrNull($this->flexPassMaxHours),
             SettingKey::AiDailyBuildQuota->value => $this->intOrNull($this->aiDailyBuildQuota),
             SettingKey::AiDailyAssistQuota->value => $this->intOrNull($this->aiDailyAssistQuota),
+            SettingKey::AiProvider->value => $this->aiProvider !== '' ? $this->aiProvider : null,
+            SettingKey::AiModel->value => $this->aiModel !== '' ? $this->aiModel : null,
+            SettingKey::AiBaseUrl->value => $this->aiBaseUrl !== '' ? $this->aiBaseUrl : null,
             SettingKey::SocialInstagram->value => $this->urlOrNull($this->socialInstagram),
             SettingKey::SocialLinkedIn->value => $this->urlOrNull($this->socialLinkedIn),
             SettingKey::SocialX->value => $this->urlOrNull($this->socialX),
@@ -138,6 +160,10 @@ new class extends Component
         }
 
         $values[SettingKey::SocialLinks->value] = $customLinks;
+
+        if ($this->aiApiKey !== '') {
+            $values[SettingKey::AiApiKey->value] = Crypt::encryptString($this->aiApiKey);
+        }
 
         if ($this->logoLight) {
             try {
@@ -290,7 +316,21 @@ new class extends Component
         $this->assistantAvatar = null;
         $this->authArtLight = null;
         $this->authArtDark = null;
+        $this->aiApiKey = '';
         $this->dispatch('toast', type: 'success', message: 'Settings saved.');
+        $this->loadSettings();
+    }
+
+    public function clearAiApiKey(): void
+    {
+        $this->authorize('update', Setting::class);
+
+        app(UpdateSettings::class)->handle(auth()->user(), [
+            SettingKey::AiApiKey->value => null,
+        ]);
+
+        $this->aiApiKey = '';
+        $this->dispatch('toast', type: 'success', message: 'AI API key reset. The .env key will be used.');
         $this->loadSettings();
     }
 
@@ -481,8 +521,13 @@ new class extends Component
         $this->freePreviewsPerBuild = $this->stringValue(Setting::get(SettingKey::FreePreviewsPerBuild) ?? SettingKey::FreePreviewsPerBuild->default());
         $this->dayPassReminderHours = $this->stringValue(Setting::get(SettingKey::DayPassReminderHours) ?? SettingKey::DayPassReminderHours->default());
         $this->weekPassReminderHours = $this->stringValue(Setting::get(SettingKey::WeekPassReminderHours) ?? SettingKey::WeekPassReminderHours->default());
+        $this->flexPassMaxHours = $this->stringValue(Setting::get(SettingKey::FlexPassMaxHours) ?? SettingKey::FlexPassMaxHours->default());
         $this->aiDailyBuildQuota = $this->stringValue(Setting::get(SettingKey::AiDailyBuildQuota) ?? SettingKey::AiDailyBuildQuota->default());
         $this->aiDailyAssistQuota = $this->stringValue(Setting::get(SettingKey::AiDailyAssistQuota) ?? SettingKey::AiDailyAssistQuota->default());
+        $this->aiProvider = (string) (Setting::get(SettingKey::AiProvider) ?? config('ai.default'));
+        $this->aiModel = (string) (Setting::get(SettingKey::AiModel) ?? config('ai.model'));
+        $this->aiBaseUrl = (string) (Setting::get(SettingKey::AiBaseUrl) ?? config('ai.providers.openai-compatible.url'));
+        $this->hasAiApiKey = filled(Setting::get(SettingKey::AiApiKey));
     }
 
     private function stringValue(mixed $value): string
@@ -904,6 +949,79 @@ new class extends Component
                     wire:model="weekPassReminderHours"
                     help="Default 24."
                 />
+                <x-ui.field
+                    name="flexPassMaxHours"
+                    label="Flex Pass maximum hours"
+                    type="number"
+                    step="24"
+                    wire:model="flexPassMaxHours"
+                    help="Default 192. Must be a multiple of 24. The Flex Pass price follows the Day Pass rate."
+                />
+            </div>
+        </section>
+
+        <section class="card p-5 md:p-6">
+            <h2 class="text-lg font-bold">AI provider</h2>
+            <p class="mt-1 text-sm text-muted">
+                These values override the AI settings in <code class="text-fg">.env</code>. Leave a field blank to fall
+                back to <code class="text-fg">AI_PROVIDER</code>, <code class="text-fg">AI_MODEL</code> and
+                <code class="text-fg">OPENAI_COMPATIBLE_*</code>. The key and URL apply to the
+                <code class="text-fg">openai-compatible</code> provider.
+            </p>
+
+            <div class="mt-5 grid gap-4 sm:grid-cols-2">
+                <label class="block">
+                    <span class="text-sm font-medium text-fg">Provider</span>
+                    <select wire:model="aiProvider" class="field mt-1.5">
+                        <option value="">Use .env default ({{ config('ai.default') }})</option>
+
+                        @if ($aiProvider !== '' && ! array_key_exists($aiProvider, config('ai.providers', [])))
+                            <option value="{{ $aiProvider }}">{{ $aiProvider }}</option>
+                        @endif
+
+                        @foreach (array_keys(config('ai.providers', [])) as $provider)
+                            <option value="{{ $provider }}">{{ $provider }}</option>
+                        @endforeach
+                    </select>
+                    @error('aiProvider')
+                        <p class="mt-1.5 text-xs font-medium text-danger-ink">{{ $message }}</p>
+                    @enderror
+                </label>
+
+                <x-ui.field
+                    name="aiModel"
+                    label="Model"
+                    wire:model="aiModel"
+                    placeholder="{{ config('ai.model') ?: 'e.g. gpt-5' }}"
+                    help="The model name sent to the provider. Leave blank for AI_MODEL."
+                />
+
+                <x-ui.field
+                    name="aiBaseUrl"
+                    label="OpenAI-compatible URL"
+                    type="url"
+                    wire:model="aiBaseUrl"
+                    placeholder="{{ config('ai.providers.openai-compatible.url') ?: 'https://…/v1' }}"
+                    help="Used by the openai-compatible provider. Leave blank for OPENAI_COMPATIBLE_URL."
+                />
+
+                <div class="space-y-2">
+                    <x-ui.field
+                        name="aiApiKey"
+                        label="API key"
+                        type="password"
+                        wire:model="aiApiKey"
+                        autocomplete="new-password"
+                        :placeholder="$hasAiApiKey ? 'Stored key — leave blank to keep' : 'Using .env key — enter to override'"
+                        :help="$hasAiApiKey ? 'A key is stored in the database. Leave blank to keep it.' : 'Using OPENAI_COMPATIBLE_API_KEY from .env.'"
+                    />
+
+                    @if ($hasAiApiKey)
+                        <button type="button" wire:click="clearAiApiKey" class="text-sm font-medium text-danger-ink hover:underline">
+                            Remove stored key
+                        </button>
+                    @endif
+                </div>
             </div>
         </section>
 

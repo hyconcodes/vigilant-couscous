@@ -56,7 +56,7 @@ it('creates a complete account for a new Google user', function () {
     Socialite::fake('google', fakeGoogle());
 
     $this->get(route('auth.google.callback'))
-        ->assertRedirect(route('explore'));
+        ->assertRedirect(route('quiz.show'));
 
     $user = User::query()->where('email', 'ada@example.com')->firstOrFail();
 
@@ -89,7 +89,7 @@ it('keeps a missing Google name empty and requires confirmation', function () {
         'email' => 'tayo.ade@example.com',
     ]));
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('quiz.show'));
 
     $user = User::query()->where('email', 'tayo.ade@example.com')->firstOrFail();
 
@@ -118,7 +118,7 @@ it('logs a returning Google user in through the social account', function () {
         'email' => 'ada@example.com',
     ]));
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('quiz.show'));
 
     $this->assertAuthenticatedAs($user);
     expect(User::query()->count())->toBe(1);
@@ -133,7 +133,7 @@ it('links a verified local account with the same email', function () {
 
     Socialite::fake('google', fakeGoogle());
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('quiz.show'));
 
     expect($user->fresh()->password)->not->toBeNull()
         ->and($user->fresh()->socialAccounts()->where('provider', 'google')->exists())->toBeTrue();
@@ -149,7 +149,7 @@ it('wipes an unverified local password when Google proves the email', function (
 
     Socialite::fake('google', fakeGoogle());
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('quiz.show'));
 
     expect($user->fresh()->password)->toBeNull()
         ->and($user->fresh()->password_set_at)->toBeNull()

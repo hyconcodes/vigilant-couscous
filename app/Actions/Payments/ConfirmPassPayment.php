@@ -110,11 +110,13 @@ final class ConfirmPassPayment
             ->max('ends_at');
 
         $startsAt = $latestEnds ? Carbon::parse($latestEnds) : now();
-        $endsAt = $startsAt->copy()->addHours(max(1, (int) $order->plan->duration_hours));
+        $durationHours = $order->durationHours();
+        $endsAt = $startsAt->copy()->addHours($durationHours);
 
         return Pass::query()->create([
             'user_id' => $order->user_id,
             'plan_id' => $order->plan_id,
+            'duration_hours' => $durationHours,
             'order_id' => $order->id,
             'source' => Pass::SOURCE_PURCHASE,
             'starts_at' => $startsAt,
@@ -137,7 +139,7 @@ final class ConfirmPassPayment
         $order->user->notify(new WebPushNotification(
             'purchase_receipt',
             'Pass confirmed',
-            $order->plan->name.' is active. Your access ends '.$endsAt.' (Lagos time).',
+            $order->plan->name.' ('.$order->durationLabel().') is active. Your access ends '.$endsAt.' (Lagos time).',
             route('account.billing'),
         ));
     }

@@ -51,7 +51,7 @@ it('resets the password with a valid code and signs the learner in', function ()
         ->set('password_confirmation', 'new-password-123')
         ->call('resetPassword')
         ->assertHasNoErrors()
-        ->assertRedirect(route('explore'));
+        ->assertRedirect(route('quiz.show'));
 
     expect(Hash::check('new-password-123', $user->fresh()->password))->toBeTrue();
 

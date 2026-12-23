@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Marketing;
 
 use App\Http\Controllers\Controller;
+use App\Support\Auth\LoginDestination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
@@ -34,7 +35,7 @@ final class GoalCaptureController extends Controller
         $request->session()->put('pending_goal', $goal);
 
         if ($request->user()) {
-            return redirect()->route('me');
+            return redirect(app(LoginDestination::class)->for($request->user()));
         }
 
         return redirect()->route('register');

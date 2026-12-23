@@ -45,7 +45,6 @@ new #[Layout('layouts.auth')] class extends Component
 
             $this->step = 2;
             $this->passwordRuleState = $this->passwordRules();
-            $this->dispatchPasswordToasts($this->passwordRuleState);
 
             return;
         }
@@ -61,17 +60,7 @@ new #[Layout('layouts.auth')] class extends Component
 
     public function updatedPassword(): void
     {
-        $rules = $this->passwordRules();
-
-        foreach ($rules as $rule => $met) {
-            if (($this->passwordRuleState[$rule] ?? null) === $met) {
-                continue;
-            }
-
-            $this->dispatch('toast', type: $met ? 'success' : 'error', message: $this->ruleMessage($rule, $met), duration: 2200);
-        }
-
-        $this->passwordRuleState = $rules;
+        $this->passwordRuleState = $this->passwordRules();
 
         if ($this->password_confirmation !== '') {
             $this->updatedPasswordConfirmation();
@@ -80,24 +69,8 @@ new #[Layout('layouts.auth')] class extends Component
 
     public function updatedPasswordConfirmation(): void
     {
-        $match = $this->password !== '' && $this->password === $this->password_confirmation;
-
-        if ($this->passwordMatch === $match) {
-            return;
-        }
-
-        $this->passwordMatch = $match;
-
-        if ($this->password_confirmation === '' && $this->password !== '') {
-            return;
-        }
-
-        $this->dispatch(
-            'toast',
-            type: $match ? 'success' : 'error',
-            message: $match ? 'Passwords match.' : 'Passwords do not match.',
-            duration: 2200,
-        );
+        $this->passwordMatch = $this->password !== ''
+            && $this->password === $this->password_confirmation;
     }
 
     public function register(): void
@@ -143,26 +116,6 @@ new #[Layout('layouts.auth')] class extends Component
             'lower' => preg_match('/[a-z]/', $this->password) === 1,
             'number' => preg_match('/[0-9]/', $this->password) === 1,
         ];
-    }
-
-    private function ruleMessage(string $rule, bool $met): string
-    {
-        return match ($rule) {
-            'length' => $met ? '8+ characters — met.' : '8+ characters — needed.',
-            'upper' => $met ? 'Uppercase letter — met.' : 'Uppercase letter — needed.',
-            'lower' => $met ? 'Lowercase letter — met.' : 'Lowercase letter — needed.',
-            'number' => $met ? 'Number — met.' : 'Number — needed.',
-        };
-    }
-
-    /**
-     * @param  array{length: bool, upper: bool, lower: bool, number: bool}  $rules
-     */
-    private function dispatchPasswordToasts(array $rules): void
-    {
-        foreach ($rules as $rule => $met) {
-            $this->dispatch('toast', type: $met ? 'success' : 'error', message: $this->ruleMessage($rule, $met), duration: 2200);
-        }
     }
 };
 ?>
@@ -239,6 +192,40 @@ new #[Layout('layouts.auth')] class extends Component
                 required
             />
 
+            @if ($password !== '')
+                @php($met = collect($passwordRuleState)->filter()->count())
+
+                <div class="-mt-1 space-y-2" aria-live="polite">
+                    <div class="flex items-center justify-between gap-2 text-xs">
+                        <span class="font-medium text-muted">{{ $met }} of 4 rules met</span>
+                        @if ($met === 4)
+                            <span class="font-medium text-success-ink">Ready</span>
+                        @endif
+                    </div>
+
+                    <div class="h-1.5 overflow-hidden rounded-pill bg-chip" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow="{{ $met }}">
+                        <span class="block h-full rounded-pill bg-success transition-[width] duration-300" style="width: {{ $met * 25 }}%"></span>
+                    </div>
+
+                    <ul class="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
+                        @foreach (['length' => '8+ characters', 'upper' => 'Uppercase letter', 'lower' => 'Lowercase letter', 'number' => 'Number'] as $rule => $label)
+                            <li @class(['flex items-center gap-1.5', 'text-success-ink' => $passwordRuleState[$rule], 'text-danger-ink' => ! $passwordRuleState[$rule]])>
+                                @if ($passwordRuleState[$rule])
+                                    <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                @else
+                                    <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+                                    </svg>
+                                @endif
+                                {{ $label }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
             <x-ui.field
                 name="password_confirmation"
                 label="Confirm password"
@@ -247,6 +234,21 @@ new #[Layout('layouts.auth')] class extends Component
                 autocomplete="new-password"
                 required
             />
+
+            @if ($password_confirmation !== '')
+                <p @class(['-mt-1 flex items-center gap-1.5 text-xs font-medium', 'text-success-ink' => $passwordMatch, 'text-danger-ink' => ! $passwordMatch])>
+                    @if ($passwordMatch)
+                        <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="m5 13 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    @else
+                        <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="M18 6 6 18M6 6l12 12" stroke-linecap="round" />
+                        </svg>
+                    @endif
+                    {{ $passwordMatch ? 'Passwords match.' : 'Passwords do not match.' }}
+                </p>
+            @endif
 
             <label class="flex items-start gap-2 text-sm text-muted">
                 <input type="checkbox" wire:model="termsAccepted" class="mt-0.5 size-4 rounded border-edge text-brand-fg focus:ring-brand-600" required>

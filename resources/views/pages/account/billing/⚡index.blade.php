@@ -92,7 +92,9 @@ new class extends Component
 
         @if ($this->activePass)
             <div class="mt-3 flex flex-wrap items-center gap-3">
-                <p class="font-semibold">{{ $this->activePass->plan?->name }}</p>
+                <p class="font-semibold">{{ $this->activePass->plan?->name }}
+                    <span class="text-sm font-normal text-muted">&middot; {{ $this->activePass->durationLabel() }}</span>
+                </p>
                 <x-ui.pass-timer :ends-at="$this->activePass->ends_at" />
             </div>
             <p class="mt-2 text-sm text-muted">
@@ -101,7 +103,7 @@ new class extends Component
         @else
             <p class="mt-2 text-sm text-muted">
                 @if ($this->hasEndedPass)
-                    Your pass has ended. Pick up where you left off.
+                    Your pass has ended. Pick up where you left off. Choose another window when you are ready.
                 @else
                     You do not have an active pass. Your first Build is free, and free-preview Steps stay open.
                 @endif
@@ -116,7 +118,9 @@ new class extends Component
         <h2 class="text-lg font-bold">Queued pass</h2>
 
         @if ($this->queuedPass)
-            <p class="mt-2 font-semibold">{{ $this->queuedPass->plan?->name }}</p>
+            <p class="mt-2 font-semibold">{{ $this->queuedPass->plan?->name }}
+                <span class="text-sm font-normal text-muted">&middot; {{ $this->queuedPass->durationLabel() }}</span>
+            </p>
             <p class="mt-1 text-sm text-muted">
                 Starts {{ $this->queuedPass->starts_at->timezone('Africa/Lagos')->format('j M Y, H:i') }}
                 and ends {{ $this->queuedPass->ends_at->timezone('Africa/Lagos')->format('j M Y, H:i') }} (Lagos time).
@@ -170,7 +174,9 @@ new class extends Component
                         @foreach ($this->receipts as $receipt)
                             <tr>
                                 <td class="px-3 py-3 text-muted">{{ $receipt->paid_at?->timezone('Africa/Lagos')->format('j M Y, H:i') }}</td>
-                                <td class="px-3 py-3">{{ $receipt->plan?->name ?? 'Pass' }}</td>
+                                <td class="px-3 py-3">{{ $receipt->plan?->name ?? 'Pass' }}
+                                    <span class="text-xs text-muted">&middot; {{ $receipt->durationLabel() }}</span>
+                                </td>
                                 <td class="px-3 py-3 text-right tabular-nums">{{ $receipt->formattedTotal() }}</td>
                                 <td class="px-3 py-3 text-right text-muted tabular-nums">#{{ $receipt->id }}</td>
                             </tr>

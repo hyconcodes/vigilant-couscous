@@ -143,6 +143,7 @@ final class BethStreamController extends Controller
 
         $assistantName = app(PlatformSettings::class)->assistantName();
         $startedAt = microtime(true);
+        app(PlatformSettings::class)->applyAiConfig();
         $provider = (string) config('ai.default');
         $model = config('ai.model') ?: null;
         $learnerContext = $build

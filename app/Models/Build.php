@@ -104,6 +104,10 @@ class Build extends Model
 
     public function isVisibleTo(?User $user): bool
     {
+        if ($this->status === BuildStatus::Suspended) {
+            return $user !== null && $user->isSuperadmin();
+        }
+
         if ($this->visibility === Visibility::Private) {
             return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
         }

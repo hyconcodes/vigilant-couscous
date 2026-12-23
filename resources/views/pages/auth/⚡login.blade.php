@@ -3,6 +3,7 @@
 use App\Actions\Auth\EmailOtpService;
 use App\Enums\OtpPurpose;
 use App\Models\User;
+use App\Support\Auth\LoginDestination;
 use App\Support\Http\RateLimit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Str;
@@ -107,7 +108,7 @@ new #[Layout('layouts.auth')] class extends Component
             return;
         }
 
-        $this->redirectIntended(route('explore'), navigate: true);
+        $this->redirectIntended(app(LoginDestination::class)->for($user), navigate: true);
     }
 };
 ?>

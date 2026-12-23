@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\BuildStatus;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -24,6 +25,7 @@ class PersonalPlaylist extends Model
     public function builds(): BelongsToMany
     {
         return $this->belongsToMany(Build::class, 'personal_playlist_items', 'personal_playlist_id', 'build_id')
+            ->where('builds.status', '!=', BuildStatus::Suspended->value)
             ->withPivot('position')
             ->withTimestamps()
             ->orderBy('personal_playlist_items.position');

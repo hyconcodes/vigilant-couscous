@@ -111,8 +111,12 @@ new class extends Component
                         </a>
                     @else
                         <div class="min-w-0 flex-1">
-                            <h3 class="font-semibold">{{ $content?->title ?? 'Item unavailable' }}</h3>
-                            <p class="mt-1 text-sm text-muted">This item is not published.</p>
+                            <h3 class="font-semibold">
+                                {{ $content?->status === \App\Enums\BuildStatus::Suspended ? 'Item unavailable' : ($content?->title ?? 'Item unavailable') }}
+                            </h3>
+                            <p class="mt-1 text-sm text-muted">
+                                {{ $content?->status === \App\Enums\BuildStatus::Suspended ? 'This item is not available right now.' : 'This item is not published.' }}
+                            </p>
                         </div>
                     @endif
 

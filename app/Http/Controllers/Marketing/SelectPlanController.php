@@ -16,7 +16,11 @@ final class SelectPlanController extends Controller
     {
         abort_unless($plan->is_active, 404);
 
+        $hours = $request->integer('hours');
+        $hours = $hours > 0 ? $hours : null;
+
         $request->session()->put('pending_plan', $plan->id);
+        $request->session()->put('pending_hours', $hours);
 
         if (! $request->user()) {
             return redirect()->route('register');
@@ -27,7 +31,7 @@ final class SelectPlanController extends Controller
         }
 
         try {
-            $order = $checkout->handle($request->user(), $plan, Currency::Ngn);
+            $order = $checkout->handle($request->user(), $plan, Currency::Ngn, $hours);
 
             return redirect()->route('checkout.show', $order);
         } catch (ValidationException $exception) {

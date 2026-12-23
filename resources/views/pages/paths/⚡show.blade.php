@@ -141,7 +141,9 @@ new class extends Component
                                     @if ($content && $url && $content->isPublished())
                                         <a href="{{ $url }}" wire:navigate class="font-semibold hover:underline">{{ $content->title }}</a>
                                     @else
-                                        <span class="font-semibold">{{ $content?->title ?? 'Item unavailable' }}</span>
+                                        <span class="font-semibold">
+                                            {{ $content?->status === \App\Enums\BuildStatus::Suspended ? 'Item unavailable' : ($content?->title ?? 'Item unavailable') }}
+                                        </span>
                                     @endif
                                     @if ($completed)
                                         <x-ui.badge tone="free">Done</x-ui.badge>

@@ -1,9 +1,11 @@
 <?php
 
+use App\Actions\Audit\RecordAuditEntry;
 use App\Models\Space;
 use App\Models\Thread;
 use App\Support\Community\CommunityFeed;
 use App\Support\Seo\PageMeta;
+use Illuminate\Support\Facades\Gate;
 use Livewire\Attributes\Computed;
 use Livewire\Component;
 
@@ -44,6 +46,23 @@ new class extends Component
             ->latest('last_activity_at')
             ->limit(5)
             ->get();
+    }
+
+    public function deleteSpace(int $spaceId, RecordAuditEntry $audit): void
+    {
+        $space = Space::query()->findOrFail($spaceId);
+
+        Gate::authorize('delete', $space);
+
+        $audit->handle(auth()->user(), 'space.deleted', $space, [
+            'name' => $space->name,
+            'slug' => $space->slug,
+        ]);
+
+        $space->delete();
+
+        unset($this->spaces, $this->recentThreads, $this->feed);
+        $this->dispatch('toast', type: 'success', message: 'Space deleted.');
     }
 };
 ?>
@@ -129,13 +148,25 @@ new class extends Component
                 @else
                     <div class="mt-4 space-y-2">
                         @foreach ($this->spaces as $space)
-                            <a href="{{ route('community.space', $space) }}" wire:navigate wire:key="space-{{ $space->id }}" class="flex items-center justify-between gap-3 rounded-control border border-line bg-canvas px-4 py-3 transition hover:shadow-lift">
-                                <div class="min-w-0">
-                                    <p class="truncate font-semibold">{{ $space->name }}</p>
-                                    <p class="truncate text-xs text-muted">{{ $space->topic?->name ?? 'General' }}</p>
-                                </div>
-                                <span class="chip">{{ $space->threads_count }}</span>
-                            </a>
+                            <div class="flex items-center gap-2" wire:key="space-{{ $space->id }}">
+                                <a href="{{ route('community.space', $space) }}" wire:navigate class="flex min-w-0 flex-1 items-center justify-between gap-3 rounded-control border border-line bg-canvas px-4 py-3 transition hover:shadow-lift">
+                                    <div class="min-w-0">
+                                        <p class="truncate font-semibold">{{ $space->name }}</p>
+                                        <p class="truncate text-xs text-muted">{{ $space->topic?->name ?? 'General' }}</p>
+                                    </div>
+                                    <span class="chip">{{ $space->threads_count }}</span>
+                                </a>
+                                @can('delete', $space)
+                                    <button
+                                        type="button"
+                                        wire:click="deleteSpace({{ $space->id }})"
+                                        wire:confirm="Delete this space and every thread inside it?"
+                                        class="shrink-0 text-xs font-medium text-danger-ink hover:underline"
+                                    >
+                                        Delete
+                                    </button>
+                                @endcan
+                            </div>
                         @endforeach
                     </div>
                 @endif

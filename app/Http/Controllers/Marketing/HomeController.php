@@ -44,7 +44,7 @@ final class HomeController extends Controller
         $faqs = [
             [
                 'q' => 'How does a pass work?',
-                'a' => 'Pay once for a Day Pass or a Week Pass. You get full access to everything until it ends. When you want to learn again, pick another.',
+                'a' => 'Pay once for a Day Pass, a Week Pass, or a Flex Pass with the hours you choose. You get full access to everything until it ends. When you want to learn again, pick another.',
             ],
             [
                 'q' => 'Do passes renew automatically?',

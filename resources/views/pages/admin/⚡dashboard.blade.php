@@ -127,7 +127,7 @@ new class extends Component
         <a href="{{ route('admin.plans.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
             <div>
                 <h2 class="text-lg font-bold">Plans and prices</h2>
-                <p class="mt-1 text-sm text-muted">Edit Day Pass and Week Pass duration and NGN price.</p>
+                <p class="mt-1 text-sm text-muted">Edit Day, Week and Flex Pass duration and NGN price.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>
@@ -142,6 +142,13 @@ new class extends Component
             <div>
                 <h2 class="text-lg font-bold">Content review</h2>
                 <p class="mt-1 text-sm text-muted">Approve, decline with a note, or ban a mentor.</p>
+            </div>
+            <span aria-hidden="true">→</span>
+        </a>
+        <a href="{{ route('admin.content.index') }}" wire:navigate class="card flex items-center justify-between gap-4 p-5 transition hover:shadow-lift">
+            <div>
+                <h2 class="text-lg font-bold">All content</h2>
+                <p class="mt-1 text-sm text-muted">Every Build, Course, Playlist and Path, with learners and progress.</p>
             </div>
             <span aria-hidden="true">→</span>
         </a>

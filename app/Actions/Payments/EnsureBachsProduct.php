@@ -2,6 +2,7 @@
 
 namespace App\Actions\Payments;
 
+use App\Enums\Currency;
 use App\Models\Plan;
 use App\Models\PlanPrice;
 use App\Services\Payments\BachsGateway;
@@ -29,5 +30,21 @@ final class EnsureBachsProduct
         $price->forceFill(['gateway_product_id' => $productId])->save();
 
         return $productId;
+    }
+
+    public function handleCustom(Plan $plan, Currency $currency, int $hours, int $amountMinor): string
+    {
+        return app(BachsGateway::class)->createProduct(
+            'Praxcamp '.$plan->name.' · '.Plan::labelForHours($hours),
+            Plan::labelForHours($hours).' of full access to every published item.',
+            $currency,
+            $amountMinor,
+            [
+                'plan_slug' => $plan->slug,
+                'plan_id' => (string) $plan->id,
+                'currency' => $currency->value,
+                'duration_hours' => (string) $hours,
+            ],
+        );
     }
 }

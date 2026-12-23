@@ -4,6 +4,7 @@ use App\Actions\Auth\EmailOtpService;
 use App\Actions\Auth\SendWelcomeEmail;
 use App\Enums\OtpPurpose;
 use App\Models\User;
+use App\Support\Auth\LoginDestination;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Computed;
@@ -44,7 +45,7 @@ new #[Layout('layouts.auth')] class extends Component
                 session()->regenerate();
             }
 
-            $this->redirect(route('explore'), navigate: true);
+            $this->redirect(app(LoginDestination::class)->for($user), navigate: true);
 
             return;
         }
@@ -88,7 +89,10 @@ new #[Layout('layouts.auth')] class extends Component
 
         app(SendWelcomeEmail::class)->handle($user->fresh(), is_string($goal) ? $goal : null);
 
-        $this->redirect($alreadySignedIn ? route('settings') : route('explore'), navigate: true);
+        $this->redirect(
+            $alreadySignedIn ? route('settings') : app(LoginDestination::class)->for($user),
+            navigate: true,
+        );
     }
 
     public function resend(): void

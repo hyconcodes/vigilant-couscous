@@ -156,11 +156,32 @@
     @if ($plans->isNotEmpty())
         <x-public.section>
             <x-public.section-header
-                title="Pick a pass. Learn at your own hours."
-                lead="A short window of full access. No renewals, no surprises."
+                title="A pass is a finish line, not a subscription."
+                lead="Choose the hours you can protect. Build a small rhythm. Give the project a deadline that helps you finish."
             />
 
-            <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="mt-8 grid gap-3 md:grid-cols-3">
+                <div class="card p-4">
+                    <h3 class="text-sm font-bold">Your hours</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-muted">
+                        6am, a lunch break, or 11pm. A Day Pass or Flex Pass lets you set the window.
+                    </p>
+                </div>
+                <div class="card p-4">
+                    <h3 class="text-sm font-bold">Your rhythm</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-muted">
+                        A Week Pass gives you seven days to build momentum, one small Step at a time.
+                    </p>
+                </div>
+                <div class="card p-4">
+                    <h3 class="text-sm font-bold">Your finish line</h3>
+                    <p class="mt-1 text-sm leading-relaxed text-muted">
+                        The pass ends, so the project stops being “later”. Finish the Build, publish the Showcase, keep the Portfolio.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($plans as $plan)
                     <x-public.plan-card :plan="$plan" :highlighted="$plan->is_highlighted" :available="$available" />
                 @endforeach

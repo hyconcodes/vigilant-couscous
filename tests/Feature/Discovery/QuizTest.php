@@ -218,3 +218,50 @@ it('can retake the quiz', function () {
         ->assertSet('goal', '')
         ->assertSet('topics', []);
 });
+
+it('selects and clears topic chips when a learner clicks them', function () {
+    $this->actingAs(User::factory()->create());
+    $topic = Topic::factory()->create();
+
+    Livewire::test('pages::quiz.show')
+        ->set('step', 2)
+        ->call('toggleTopic', $topic->id)
+        ->assertSet('topics', [$topic->id])
+        ->assertSee('aria-pressed="true"', false)
+        ->call('toggleTopic', $topic->id)
+        ->assertSet('topics', [])
+        ->assertSee('aria-pressed="false"', false);
+});
+
+it('stops topic selection at three', function () {
+    $this->actingAs(User::factory()->create());
+    $topics = Topic::factory()->count(4)->create();
+
+    $component = Livewire::test('pages::quiz.show')->set('step', 2);
+
+    foreach ($topics->take(3) as $topic) {
+        $component->call('toggleTopic', $topic->id);
+    }
+
+    $component
+        ->assertSet('topics', $topics->take(3)->pluck('id')->all())
+        ->call('toggleTopic', $topics[3]->id)
+        ->assertHasErrors('topics')
+        ->assertSet('topics', $topics->take(3)->pluck('id')->all());
+});
+
+it('prompts a learner who has not taken the quiz on the dashboard', function () {
+    $user = User::factory()->create();
+
+    $this->actingAs($user)
+        ->get(route('me'))
+        ->assertOk()
+        ->assertSee('Take your starting-point quiz');
+
+    QuizAttempt::factory()->for($user)->create();
+
+    $this->actingAs($user->fresh())
+        ->get(route('me'))
+        ->assertOk()
+        ->assertDontSee('Take your starting-point quiz');
+});

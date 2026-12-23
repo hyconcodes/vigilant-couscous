@@ -69,7 +69,7 @@ it('verifies the code, welcomes the learner and sends them to Explore', function
         ->set('code', $code)
         ->call('verify')
         ->assertHasNoErrors()
-        ->assertRedirect(route('explore'));
+        ->assertRedirect(route('quiz.show'));
 
     $this->assertAuthenticatedAs($user);
 
@@ -147,23 +147,25 @@ it('generates a lowercase username', function () {
         ->toBe('tobi');
 });
 
-it('walks through the name and email steps and announces password rules', function () {
+it('walks through the name and email steps and shows password progress', function () {
     Notification::fake();
 
     Livewire::test('pages::auth.register')
         ->set('name', 'Amaka Obi')
         ->call('nextStep')
         ->assertSet('step', 2)
-        ->assertDispatched('toast');
+        ->assertNotDispatched('toast');
 
     Livewire::test('pages::auth.register')
         ->set('step', 2)
         ->set('password', 'Password1')
-        ->assertDispatched('toast', type: 'success', message: 'Uppercase letter — met.');
-
-    Livewire::test('pages::auth.register')
-        ->set('step', 2)
-        ->set('password', 'Password1')
+        ->assertSet('passwordRuleState.length', true)
+        ->assertSet('passwordRuleState.upper', true)
+        ->assertSet('passwordRuleState.lower', true)
+        ->assertSet('passwordRuleState.number', true)
         ->set('password_confirmation', 'Password1')
-        ->assertDispatched('toast', type: 'success', message: 'Passwords match.');
+        ->assertSet('passwordMatch', true)
+        ->set('password_confirmation', 'nope')
+        ->assertSet('passwordMatch', false)
+        ->assertNotDispatched('toast');
 });

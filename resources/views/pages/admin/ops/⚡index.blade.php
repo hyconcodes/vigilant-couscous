@@ -635,25 +635,25 @@ OPS_MCP_TOKEN=…</pre>
                 @php($r2 = $native['r2'] ?? [])
                 @php($mail = $native['mail'] ?? [])
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Database</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         <span class="size-2 rounded-full {{ ($db['connected'] ?? false) ? 'bg-success' : 'bg-danger-bright' }}"></span>
                         {{ ($db['connected'] ?? false) ? ($db['latency_ms'].' ms') : 'Unreachable' }}
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Cache</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         <span class="size-2 rounded-full {{ ($cache['healthy'] ?? false) ? 'bg-success' : 'bg-danger-bright' }}"></span>
                         {{ $cache['store'] ?? '—' }}{{ isset($cache['latency_ms']) ? ' · '.$cache['latency_ms'].' ms' : '' }}
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Queue</dt>
-                    <dd class="font-medium tabular-nums">
+                    <dd class="min-w-0 break-words text-right font-medium tabular-nums">
                         {{ $queue['pending'] ?? '—' }} waiting
                         @if (($queue['oldest_minutes'] ?? null) !== null)
                             · oldest {{ $queue['oldest_minutes'] }}m
@@ -664,9 +664,9 @@ OPS_MCP_TOKEN=…</pre>
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Scheduler</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         <span class="size-2 rounded-full {{ ($scheduler['running'] ?? false) ? 'bg-success' : 'bg-amber-ink' }}"></span>
                         {{ ($scheduler['running'] ?? false) ? 'Running' : 'Not running' }}
                         @if (($scheduler['minutes_ago'] ?? null) !== null)
@@ -675,9 +675,9 @@ OPS_MCP_TOKEN=…</pre>
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Storage</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         <span class="size-2 rounded-full {{ ($storage['writable'] ?? false) ? 'bg-success' : 'bg-danger-bright' }}"></span>
                         {{ ($storage['writable'] ?? false) ? 'Writable' : 'Not writable' }}
                         @if (($storage['free_mb'] ?? null) !== null)
@@ -686,9 +686,9 @@ OPS_MCP_TOKEN=…</pre>
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Object storage</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         @if (($r2['configured'] ?? false) === false)
                             <span class="text-muted">Not configured</span>
                         @else
@@ -698,9 +698,9 @@ OPS_MCP_TOKEN=…</pre>
                     </dd>
                 </div>
 
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Mail</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         <span class="size-2 rounded-full {{ ($mail['queued_only'] ?? false) ? 'bg-amber-ink' : 'bg-success' }}"></span>
                         {{ $mail['mailer'] ?? '—' }}
                         <span class="text-muted">· {{ $mail['from'] ?? '—' }}</span>
@@ -723,7 +723,7 @@ OPS_MCP_TOKEN=…</pre>
                 </div>
                 <div>
                     <dt class="text-xs font-semibold uppercase tracking-wide text-subtle">Load (1m)</dt>
-                    <dd class="mt-1 font-medium tabular-nums">{{ data_get($native, 'host.load_1m', '—') }}</dd>
+                    <dd class="mt-1 min-w-0 break-words text-right font-medium tabular-nums">{{ data_get($native, 'host.load_1m', '—') }}</dd>
                 </div>
             </dl>
         </section>
@@ -732,25 +732,25 @@ OPS_MCP_TOKEN=…</pre>
             <h2 class="text-xl font-bold">Hosting</h2>
 
             <dl class="mt-4 space-y-3 text-sm">
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Domain</dt>
-                    <dd class="font-medium">{{ $this->domain() }}</dd>
+                    <dd class="min-w-0 break-words text-right font-medium">{{ $this->domain() }}</dd>
                 </div>
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Site status</dt>
-                    <dd class="flex items-center gap-2 font-medium">
+                    <dd class="flex min-w-0 flex-wrap items-center justify-end gap-2 font-medium">
                         @php($status = $this->siteStatus())
                         <span class="size-2 rounded-full {{ $status === 200 ? 'bg-success' : ($serverLoading ? 'bg-chip' : 'bg-danger-bright') }}"></span>
                         {{ $serverLoading ? 'Reading…' : ($status ?? '—') }}
                     </dd>
                 </div>
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">TLS expires in</dt>
-                    <dd class="font-medium tabular-nums">{{ $serverLoading ? 'Reading…' : ($this->sslDays() === null ? '—' : $this->sslDays().' days') }}</dd>
+                    <dd class="min-w-0 break-words text-right font-medium tabular-nums">{{ $serverLoading ? 'Reading…' : ($this->sslDays() === null ? '—' : $this->sslDays().' days') }}</dd>
                 </div>
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
                     <dt class="text-muted">Disk quota</dt>
-                    <dd class="font-medium">
+                    <dd class="min-w-0 break-words text-right font-medium">
                         {{ $serverLoading ? 'Reading…' : (($this->limits['disk_limit_mb'] ?? 0) ? $this->limits['disk_limit_mb'].' MB' : 'Unlimited') }}
                     </dd>
                 </div>
@@ -765,8 +765,8 @@ OPS_MCP_TOKEN=…</pre>
             @else
                 <ul class="mt-2 space-y-2 text-sm">
                     @foreach ($cronRows as $row)
-                        <li class="flex items-start justify-between gap-3" wire:key="cron-{{ $loop->index }}">
-                            <code class="min-w-0 truncate text-xs text-muted" title="{{ $row['command'] }}">{{ $row['schedule'] }} · {{ $row['command'] }}</code>
+                        <li class="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between sm:gap-3" wire:key="cron-{{ $loop->index }}">
+                            <code class="block min-w-0 truncate text-xs text-muted" title="{{ $row['command'] }}">{{ $row['schedule'] }} · {{ $row['command'] }}</code>
                             <span class="shrink-0 text-xs {{ $row['enabled'] ? 'text-success' : 'text-muted' }}">{{ $row['enabled'] ? 'on' : 'off' }}</span>
                         </li>
                     @endforeach

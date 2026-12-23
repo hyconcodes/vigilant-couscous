@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Enums\SettingKey;
 use App\Models\Setting;
 use App\Support\Assets\AssetUrl;
+use Illuminate\Support\Facades\Crypt;
 
 final class PlatformSettings
 {
@@ -79,6 +80,15 @@ final class PlatformSettings
     public function googleLoginEnabled(): bool
     {
         return (bool) Setting::get(SettingKey::GoogleLoginEnabled, false);
+    }
+
+    public function flexPassMaxHours(): int
+    {
+        $stored = Setting::get(SettingKey::FlexPassMaxHours);
+        $stored = is_numeric($stored) && (int) $stored > 0 ? (int) $stored : 192;
+        $blocks = intdiv(max(24, $stored), 24);
+
+        return max(24, $blocks * 24);
     }
 
     public function publicThemeToggle(): string
@@ -158,6 +168,72 @@ final class PlatformSettings
     public function authArtDarkUrl(): ?string
     {
         return AssetUrl::url($this->storedPath(SettingKey::AuthArtDarkPath));
+    }
+
+    public function aiProvider(): string
+    {
+        return $this->storedString(SettingKey::AiProvider)
+            ?: (string) config('ai.default', 'openai-compatible');
+    }
+
+    public function aiModel(): string
+    {
+        return $this->storedString(SettingKey::AiModel)
+            ?: (string) (config('ai.model') ?? '');
+    }
+
+    public function aiBaseUrl(): string
+    {
+        return $this->storedString(SettingKey::AiBaseUrl)
+            ?: (string) (config('ai.providers.openai-compatible.url') ?? '');
+    }
+
+    public function aiApiKey(): string
+    {
+        $stored = Setting::get(SettingKey::AiApiKey);
+
+        if (is_string($stored) && $stored !== '') {
+            try {
+                return Crypt::decryptString($stored);
+            } catch (\Throwable) {
+                // An unreadable stored key falls back to the environment.
+            }
+        }
+
+        return (string) (config('ai.providers.openai-compatible.key') ?? '');
+    }
+
+    /**
+     * Apply the database AI settings to the SDK config for this request.
+     */
+    public function applyAiConfig(): void
+    {
+        $overrides = [];
+
+        $provider = $this->aiProvider();
+        $model = $this->aiModel();
+        $baseUrl = $this->aiBaseUrl();
+        $apiKey = $this->aiApiKey();
+
+        if ($provider !== '') {
+            $overrides['ai.default'] = $provider;
+        }
+
+        if ($model !== '') {
+            $overrides['ai.model'] = $model;
+        }
+
+        if ($baseUrl !== '') {
+            $overrides['ai.providers.openai-compatible.url'] = $baseUrl;
+        }
+
+        if ($apiKey !== '') {
+            $overrides['ai.providers.openai-compatible.key'] = $apiKey;
+        }
+
+        if ($overrides !== []) {
+            config($overrides);
+        }
     }
 
     private function storedString(SettingKey $key): string

@@ -3,11 +3,16 @@
 namespace App\Ai;
 
 use App\Ai\Contracts\AiTask;
+use App\Support\PlatformSettings;
 
 final class LaravelAiGateway implements AiGateway
 {
+    public function __construct(private readonly PlatformSettings $settings) {}
+
     public function run(AiTask $task, array $input): AiResult
     {
+        $this->settings->applyAiConfig();
+
         $provider = (string) config('ai.default');
         $model = config('ai.model') ?: null;
         $attempts = 0;

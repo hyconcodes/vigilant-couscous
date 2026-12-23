@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Contracts\HasAccess;
+use App\Enums\BuildStatus;
 use App\Enums\Currency;
 use App\Enums\Role;
 use Database\Factories\UserFactory;
@@ -135,6 +136,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function pinnedBuilds(): BelongsToMany
     {
         return $this->belongsToMany(Build::class, 'build_pins')
+            ->where('builds.status', '!=', BuildStatus::Suspended->value)
             ->withTimestamps()
             ->orderBy('build_pins.created_at');
     }

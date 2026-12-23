@@ -12,7 +12,9 @@ A **Build** is a hands-on project made of Steps. A Step takes about five to ten 
 
 Praxcamp is mobile-first and low bandwidth. Pages are light, images lazy-load, and there is no video hosting. It should work on a mid-range phone and a slow connection.
 
-Every published Build, Course, Playlist and Path is included while a Day Pass or Week Pass is active. Access is decided on the server and ends when the pass ends.
+Every published Build, Course, Playlist and Path is included while a Day, Week or Flex Pass is active. Access is decided on the server and ends when the pass ends.
+
+Access is time-boxed on purpose: a pass gives you a focused window and a deadline that helps you finish, not a subscription that lets you postpone.
 
 ## How the pieces fit
 

@@ -97,7 +97,7 @@ it('does not keep a reauth intent for a guest', function () {
 it('marks a normal Google sign-in as freshly confirmed', function () {
     Socialite::fake('google', fakeReauthGoogle());
 
-    $this->get(route('auth.google.callback'))->assertRedirect(route('explore'));
+    $this->get(route('auth.google.callback'))->assertRedirect(route('quiz.show'));
 
     expect(session('auth.reauthenticated_at'))->not->toBeNull();
 });

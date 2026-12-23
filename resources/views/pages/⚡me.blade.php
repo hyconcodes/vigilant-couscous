@@ -43,7 +43,8 @@ new class extends Component
             ->latest('updated_at')
             ->take(3)
             ->get()
-            ->filter(fn ($enrollment): bool => $enrollment->enrollable instanceof Build)
+            ->filter(fn ($enrollment): bool => $enrollment->enrollable instanceof Build
+                && $enrollment->enrollable->status !== \App\Enums\BuildStatus::Suspended)
             ->values();
     }
 
@@ -126,6 +127,15 @@ new class extends Component
 
         $this->dispatch('toast', type: 'success', message: '“'.$playlist->title.'” created.');
     }
+
+    #[Computed]
+    public function needsStartingPointQuiz(): bool
+    {
+        $user = auth()->user();
+
+        return $user->role === \App\Enums\Role::Learner
+            && $user->quizAttempts()->doesntExist();
+    }
 };
 ?>
 
@@ -141,6 +151,18 @@ new class extends Component
             This is your learning home. Your Builds, progress and Showcases will appear here as you start them.
         </p>
     </div>
+
+    @if ($this->needsStartingPointQuiz)
+        <div class="card mt-6 flex flex-wrap items-center justify-between gap-3 border border-brand-100 p-5">
+            <div class="min-w-0">
+                <p class="font-bold">Take your starting-point quiz</p>
+                <p class="mt-1 text-sm text-muted">
+                    Tell us what you want to learn and we will point you at a starting Path. It takes about a minute.
+                </p>
+            </div>
+            <x-ui.button href="{{ route('quiz.show') }}" wire:navigate class="w-auto">Start the quiz</x-ui.button>
+        </div>
+    @endif
 
     <div class="mt-6 grid grid-cols-3 gap-3">
         @foreach ([

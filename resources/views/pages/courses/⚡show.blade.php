@@ -13,10 +13,7 @@ new class extends Component
 
     public function mount(Course $course): void
     {
-        $visible = $course->isPublished()
-            || (auth()->check() && (auth()->id() === $course->owner_id || auth()->user()->isSuperadmin() || auth()->user()->canAccessContent($course)));
-
-        abort_unless($visible, 404);
+        abort_unless($course->isVisibleTo(auth()->user()), 404);
 
         $this->course = $course->load(['items.build.owner', 'items.build.topic', 'topic', 'owner']);
         $this->hasAccess = $course->access === \App\Enums\AccessType::Free
@@ -92,8 +89,12 @@ new class extends Component
                         </a>
                     @else
                         <div class="min-w-0 flex-1">
-                            <h3 class="font-semibold">{{ $build->title }}</h3>
-                            <p class="mt-1 text-sm text-muted">This Build is not published yet.</p>
+                            <h3 class="font-semibold">
+                                {{ $build->status === \App\Enums\BuildStatus::Suspended ? 'Build unavailable' : $build->title }}
+                            </h3>
+                            <p class="mt-1 text-sm text-muted">
+                                {{ $build->status === \App\Enums\BuildStatus::Suspended ? 'This Build is not available right now.' : 'This Build is not published yet.' }}
+                            </p>
                         </div>
                     @endif
 

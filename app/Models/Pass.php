@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['user_id', 'plan_id', 'order_id', 'source', 'starts_at', 'ends_at', 'revoked_at'])]
+#[Fillable(['user_id', 'plan_id', 'duration_hours', 'order_id', 'source', 'starts_at', 'ends_at', 'revoked_at'])]
 class Pass extends Model
 {
     use HasFactory;
@@ -25,6 +25,7 @@ class Pass extends Model
     protected function casts(): array
     {
         return [
+            'duration_hours' => 'integer',
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'revoked_at' => 'datetime',
@@ -80,5 +81,15 @@ class Pass extends Model
         return $this->revoked_at === null
             && $this->starts_at !== null
             && $this->starts_at->isFuture();
+    }
+
+    public function durationHours(): int
+    {
+        return max(1, (int) ($this->duration_hours ?? $this->plan?->duration_hours ?? 24));
+    }
+
+    public function durationLabel(): string
+    {
+        return Plan::labelForHours($this->durationHours());
     }
 }

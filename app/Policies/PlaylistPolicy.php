@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\BuildStatus;
 use App\Models\Playlist;
 use App\Models\User;
 
@@ -14,6 +15,10 @@ class PlaylistPolicy
 
     public function view(?User $user, Playlist $playlist): bool
     {
+        if ($playlist->status === BuildStatus::Suspended) {
+            return $user !== null && $user->isSuperadmin();
+        }
+
         if ($playlist->isVisibleTo($user)) {
             return true;
         }
@@ -28,6 +33,10 @@ class PlaylistPolicy
 
     public function update(User $user, Playlist $playlist): bool
     {
+        if ($playlist->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $playlist->isOwnedBy($user);
     }
 
@@ -38,11 +47,19 @@ class PlaylistPolicy
 
     public function publish(User $user, Playlist $playlist): bool
     {
+        if ($playlist->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $playlist->isOwnedBy($user);
     }
 
     public function unpublish(User $user, Playlist $playlist): bool
     {
+        if ($playlist->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $playlist->isOwnedBy($user);
     }
 }

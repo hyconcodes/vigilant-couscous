@@ -86,20 +86,32 @@
 
     <x-public.section>
         <x-public.section-header
-            title="Passes in 30 seconds"
-            lead="A pass is a short window of full access. It does not renew."
+            title="A pass fits the process"
+            lead="A short window, a real deadline, and a Build you can finish."
         />
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div class="mt-8 grid gap-4 md:grid-cols-3">
             <div class="card p-5">
                 <h3 class="text-lg font-bold">Day Pass</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">24 hours of full access. Learn anything, at any hour that suits you.</p>
+                <p class="mt-2 text-xs font-medium text-brand-fg">For one focused Build or a single study day.</p>
+            </div>
+            <div class="card p-5">
+                <h3 class="text-lg font-bold">Flex Pass</h3>
+                <p class="mt-2 text-sm leading-relaxed text-muted">Choose your own hours in 24-hour blocks, up to the current maximum.</p>
+                <p class="mt-2 text-xs font-medium text-brand-fg">For a project that needs a few days, not a fixed week.</p>
             </div>
             <div class="card p-5">
                 <h3 class="text-lg font-bold">Week Pass</h3>
                 <p class="mt-2 text-sm leading-relaxed text-muted">7 days of full access. Build the habit and finish a Build.</p>
+                <p class="mt-2 text-xs font-medium text-brand-fg">For a Build you want to finish this week — and a habit that sticks.</p>
             </div>
         </div>
+
+        <p class="mt-6 max-w-3xl text-sm leading-relaxed text-muted">
+            <strong class="text-fg">Your hours. Your rhythm. Your finish line.</strong>
+            A pass is not a subscription that lets you postpone; it is a focused window that helps you finish.
+        </p>
 
         <x-ui.button href="{{ route('pricing') }}" variant="secondary" class="mt-6 w-auto">
             See pass details

@@ -73,6 +73,19 @@ class Course extends Model
         return $this->status === BuildStatus::Published;
     }
 
+    public function isVisibleTo(?User $user): bool
+    {
+        if ($this->status === BuildStatus::Suspended) {
+            return $user !== null && $user->isSuperadmin();
+        }
+
+        if ($this->isPublished()) {
+            return true;
+        }
+
+        return $user !== null && ($this->isOwnedBy($user) || $user->isSuperadmin());
+    }
+
     public function isOwnedBy(User $user): bool
     {
         return $this->owner_id === $user->id;

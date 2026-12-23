@@ -1,10 +1,18 @@
 @props(['plan', 'highlighted' => false, 'available' => true])
 
-@php
-    $amount = $plan->priceFor(\App\Enums\Currency::Ngn);
-    $isWeek = $plan->slug === 'week-pass';
-    $badge = $isWeek ? 'Best for building a habit' : 'Recommended';
-@endphp
+@if ($plan->isFlexPass())
+    <x-flex-plan-card :plan="$plan" :highlighted="$highlighted" :available="$available" />
+@else
+    @php
+        $amount = $plan->priceFor(\App\Enums\Currency::Ngn);
+        $isWeek = $plan->slug === 'week-pass';
+        $badge = $isWeek ? 'Best for building a habit' : 'Recommended';
+        $benefit = match ($plan->slug) {
+            'day-pass' => 'For one focused Build or a single study day.',
+            'week-pass' => 'For a Build you want to finish this week — and a habit that sticks.',
+            default => null,
+        };
+    @endphp
 
 <article @class([
     'card flex flex-col p-5 md:p-6',
@@ -30,6 +38,10 @@
 
     <p class="mt-3 flex-1 text-sm leading-relaxed text-muted">{{ $plan->description }}</p>
 
+    @if ($benefit)
+        <p class="mt-2 text-xs font-medium text-brand-fg">{{ $benefit }}</p>
+    @endif
+
     @if ($amount === null)
         <button type="button" disabled class="btn btn-commit mt-6 w-full cursor-not-allowed opacity-50">
             Available at launch
@@ -47,3 +59,4 @@
         </form>
     @endif
 </article>
+@endif

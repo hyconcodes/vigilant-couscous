@@ -17,6 +17,7 @@ use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\StepEvidenceController;
 use App\Http\Middleware\EnsureSecondFactorIsEnabled;
+use App\Support\Auth\LoginDestination;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Artisan;
@@ -110,6 +111,10 @@ Route::post('/logout', function (Request $request) {
 })->middleware('auth')->name('logout');
 
 Route::middleware(['auth', 'verified', 'profile.complete', EnsureSecondFactorIsEnabled::class])->group(function (): void {
+    Route::get('/after-login', function () {
+        return redirect(app(LoginDestination::class)->for(request()->user()));
+    })->name('after-login');
+
     Route::livewire('/start', 'pages::quiz.show')->name('quiz.show');
     Route::livewire('/account/billing', 'pages::account.billing.index')->name('account.billing');
     Route::livewire('/checkout/{order}', 'pages::checkout.show')->name('checkout.show');
@@ -149,6 +154,7 @@ Route::middleware(['auth', 'verified', 'profile.complete', EnsureSecondFactorIsE
     Route::livewire('/plans', 'pages::admin.plans.index')->name('plans.index');
     Route::livewire('/passes', 'pages::admin.passes.index')->name('passes.index');
     Route::livewire('/reviews', 'pages::admin.reviews.index')->name('reviews.index');
+    Route::livewire('/content', 'pages::admin.content.index')->name('content.index');
     Route::livewire('/topics', 'pages::admin.topics.index')->name('topics.index');
     Route::livewire('/reports', 'pages::admin.reports.index')->name('reports.index');
     Route::livewire('/spaces', 'pages::admin.spaces.index')->name('spaces.index');

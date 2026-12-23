@@ -1,5 +1,8 @@
 @props(['plan', 'action' => null, 'href' => null])
 
+@if ($plan->isFlexPass())
+    <x-flex-plan-card :plan="$plan" :highlighted="$plan->is_highlighted" :available="(bool) config('features.pass_checkout', true)" />
+@else
 @php
     $amount = $plan->priceFor(\App\Enums\Currency::Ngn);
     $label = 'Get '.$plan->name;
@@ -36,3 +39,4 @@
         </x-ui.button>
     @endif
 </article>
+@endif

@@ -5,6 +5,7 @@ import './push';
 import './password-toggle';
 import './otp';
 import './passkeys';
+import './flex-pass';
 
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {

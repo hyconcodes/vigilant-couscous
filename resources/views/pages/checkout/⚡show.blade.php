@@ -90,7 +90,8 @@ new class extends Component
         @if ($order->plan)
             <div class="mt-5 rounded-control border border-line bg-canvas p-4">
                 <p class="font-semibold">{{ $order->plan->name }}</p>
-                <p class="mt-1 text-sm text-muted">{{ $order->plan->durationLabel() }} of full Praxcamp access.</p>
+                <p class="mt-1 text-sm text-muted">{{ $order->durationLabel() }} of full Praxcamp access.</p>
+                <p class="mt-2 text-xs text-muted">One payment. No auto-renewal. Your Showcases and Portfolio stay yours.</p>
 
                 @if ($order->pass)
                     <p class="mt-2 text-sm text-muted">

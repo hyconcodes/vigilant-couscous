@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Audit\RecordAuditEntry;
 use App\Actions\Community\PostThreadReply;
 use App\Enums\PostStatus;
 use App\Models\Space;
@@ -74,6 +75,42 @@ new class extends Component
         unset($this->posts);
         $this->dispatch('toast', type: 'success', message: 'Reply posted.');
     }
+
+    public function deleteThread(RecordAuditEntry $audit): void
+    {
+        Gate::authorize('delete', $this->thread);
+
+        $space = $this->space;
+
+        $audit->handle(auth()->user(), 'thread.deleted', $this->thread, [
+            'title' => $this->thread->title,
+            'space' => $space->name,
+        ]);
+
+        $this->thread->delete();
+
+        $this->redirect(route('community.space', $space), navigate: true);
+    }
+
+    public function deletePost(int $postId, RecordAuditEntry $audit): void
+    {
+        $post = ThreadPost::query()
+            ->where('thread_id', $this->thread->id)
+            ->findOrFail($postId);
+
+        Gate::authorize('delete', $post);
+
+        $audit->handle(auth()->user(), 'thread_post.deleted', $post, [
+            'thread_id' => $this->thread->id,
+            'title' => $this->thread->title,
+        ]);
+
+        $post->delete();
+
+        unset($this->posts);
+        $this->thread = $this->thread->refresh();
+        $this->dispatch('toast', type: 'success', message: 'Reply deleted.');
+    }
 };
 ?>
 
@@ -104,6 +141,16 @@ new class extends Component
                     <livewire:report-button :reportable="$thread" :key="'report-thread-'.$thread->id" />
                 @endif
             @endauth
+            @can('delete', $thread)
+                <button
+                    type="button"
+                    wire:click="deleteThread"
+                    wire:confirm="Delete this thread and all its replies?"
+                    class="text-sm font-medium text-danger-ink hover:underline"
+                >
+                    Delete thread
+                </button>
+            @endcan
         </div>
         <div class="lesson mt-4 text-sm">
             {!! MarkdownRenderer::toHtml($thread->body) !!}
@@ -130,6 +177,16 @@ new class extends Component
                                             <livewire:report-button :reportable="$post" :key="'report-post-'.$post->id" />
                                         @endif
                                     @endauth
+                                    @can('delete', $post)
+                                        <button
+                                            type="button"
+                                            wire:click="deletePost({{ $post->id }})"
+                                            wire:confirm="Delete this reply?"
+                                            class="text-xs font-medium text-danger-ink hover:underline"
+                                        >
+                                            Delete
+                                        </button>
+                                    @endcan
                                 </div>
                                 <div class="lesson mt-2 text-sm">
                                     {!! MarkdownRenderer::toHtml($post->body) !!}

@@ -83,6 +83,10 @@ class Path extends Model
 
     public function isVisibleTo(?User $user): bool
     {
+        if ($this->status === BuildStatus::Suspended) {
+            return $user !== null && $user->isSuperadmin();
+        }
+
         if ($this->isPublished()) {
             return true;
         }

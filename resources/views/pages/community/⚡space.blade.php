@@ -1,5 +1,6 @@
 <?php
 
+use App\Actions\Audit\RecordAuditEntry;
 use App\Actions\Community\CreateThread;
 use App\Models\Space;
 use App\Models\Thread;
@@ -64,6 +65,39 @@ new class extends Component
 
         $this->redirect(route('community.thread', ['space' => $this->space, 'thread' => $thread]), navigate: true);
     }
+
+    public function deleteThread(int $threadId, RecordAuditEntry $audit): void
+    {
+        $thread = Thread::query()
+            ->where('space_id', $this->space->id)
+            ->findOrFail($threadId);
+
+        Gate::authorize('delete', $thread);
+
+        $audit->handle(auth()->user(), 'thread.deleted', $thread, [
+            'title' => $thread->title,
+            'space' => $this->space->name,
+        ]);
+
+        $thread->delete();
+
+        unset($this->threads);
+        $this->dispatch('toast', type: 'success', message: 'Thread deleted.');
+    }
+
+    public function deleteSpace(RecordAuditEntry $audit): void
+    {
+        Gate::authorize('delete', $this->space);
+
+        $audit->handle(auth()->user(), 'space.deleted', $this->space, [
+            'name' => $this->space->name,
+            'slug' => $this->space->slug,
+        ]);
+
+        $this->space->delete();
+
+        $this->redirect(route('community.index'), navigate: true);
+    }
 };
 ?>
 
@@ -80,6 +114,16 @@ new class extends Component
             <p class="text-muted">{{ $space->description }}</p>
         @endif
         <p class="text-sm text-muted">{{ $this->threads->count() }} {{ \Illuminate\Support\Str::plural('thread', $this->threads->count()) }}</p>
+        @can('delete', $space)
+            <button
+                type="button"
+                wire:click="deleteSpace"
+                wire:confirm="Delete this space and every thread inside it?"
+                class="text-sm font-medium text-danger-ink hover:underline"
+            >
+                Delete space
+            </button>
+        @endcan
     </div>
 
     @auth
@@ -128,6 +172,16 @@ new class extends Component
                                     · {{ $thread->last_activity_at?->diffForHumans() ?? $thread->created_at?->diffForHumans() }}
                                 </p>
                             </div>
+                            @can('delete', $thread)
+                                <button
+                                    type="button"
+                                    wire:click="deleteThread({{ $thread->id }})"
+                                    wire:confirm="Delete this thread and all its replies?"
+                                    class="shrink-0 text-xs font-medium text-danger-ink hover:underline"
+                                >
+                                    Delete
+                                </button>
+                            @endcan
                         </div>
                     </article>
                 @endforeach

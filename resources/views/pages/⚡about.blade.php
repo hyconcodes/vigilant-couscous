@@ -64,7 +64,7 @@ new class extends Component
         <section class="card p-5 md:p-6">
             <h2 class="text-lg font-bold">One pass, everything included</h2>
             <p class="mt-2 text-sm leading-relaxed text-muted">
-                Every published Build, Course, Playlist and Path is included while a Day Pass or Week Pass is active.
+                Every published Build, Course, Playlist and Path is included while a Day, Week or Flex Pass is active.
                 Access is decided on the server and ends when the pass ends.
             </p>
         </section>

@@ -4,6 +4,7 @@ namespace App\Services\Access;
 
 use App\Contracts\HasAccess;
 use App\Enums\AccessType;
+use App\Enums\BuildStatus;
 use App\Enums\SettingKey;
 use App\Models\Build;
 use App\Models\Setting;
@@ -22,6 +23,11 @@ final class AccessGate implements HasAccess
     {
         if ($user->isSuperadmin()) {
             return true;
+        }
+
+        if (($content->getAttribute('status') ?? null) === BuildStatus::Suspended
+            || ($content->getAttribute('status') ?? null) === BuildStatus::Suspended->value) {
+            return false;
         }
 
         if (method_exists($content, 'isOwnedBy') && $content->isOwnedBy($user)) {

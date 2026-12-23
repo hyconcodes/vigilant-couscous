@@ -9,6 +9,7 @@ enum BuildStatus: string
     case Published = 'published';
     case Declined = 'declined';
     case Unpublished = 'unpublished';
+    case Suspended = 'suspended';
 
     public function label(): string
     {

@@ -16,6 +16,12 @@ class Plan extends Model
 {
     use HasFactory;
 
+    public const DAY_PASS_SLUG = 'day-pass';
+
+    public const WEEK_PASS_SLUG = 'week-pass';
+
+    public const FLEX_PASS_SLUG = 'flex-pass';
+
     /**
      * @return array<string, string>
      */
@@ -49,9 +55,23 @@ class Plan extends Model
         $currency = $currency instanceof Currency ? $currency : Currency::tryFrom(strtoupper((string) $currency));
         $currency ??= Currency::Ngn;
 
-        return $this->planPrices()
-            ->where('currency', $currency->value)
-            ->value('amount_minor');
+        if ($this->isFlexPass()) {
+            $dayPass = self::query()->where('slug', self::DAY_PASS_SLUG)->first();
+
+            return $dayPass?->storedPriceFor($currency);
+        }
+
+        return $this->storedPriceFor($currency);
+    }
+
+    public function isFlexPass(): bool
+    {
+        return $this->slug === self::FLEX_PASS_SLUG;
+    }
+
+    public function durationHours(): int
+    {
+        return max(1, (int) $this->duration_hours);
     }
 
     public function formattedPrice(Currency $currency): string
@@ -61,9 +81,9 @@ class Plan extends Model
         return $amount === null ? '—' : MoneyFormatter::format($amount, $currency);
     }
 
-    public function durationLabel(): string
+    public static function labelForHours(int $hours): string
     {
-        $hours = max(1, (int) $this->duration_hours);
+        $hours = max(1, $hours);
 
         if ($hours === 24) {
             return '24 hours';
@@ -76,8 +96,20 @@ class Plan extends Model
         return $hours.' hours';
     }
 
+    public function durationLabel(): string
+    {
+        return self::labelForHours($this->durationHours());
+    }
+
     public function endsAtFrom(CarbonInterface $start): CarbonInterface
     {
-        return $start->copy()->addHours((int) $this->duration_hours);
+        return $start->copy()->addHours($this->durationHours());
+    }
+
+    private function storedPriceFor(Currency $currency): ?int
+    {
+        return $this->planPrices()
+            ->where('currency', $currency->value)
+            ->value('amount_minor');
     }
 }

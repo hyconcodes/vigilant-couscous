@@ -37,6 +37,14 @@ final class PageController extends Controller
                 'q' => 'Can I stop and come back?',
                 'a' => 'Yes. Your progress and saved answers stay with your account, so you can pick up where you left off.',
             ],
+            [
+                'q' => 'Is a pass a subscription?',
+                'a' => 'No. A pass is one payment for one focused window. It does not renew automatically, and your Showcases and Portfolio stay yours.',
+            ],
+            [
+                'q' => 'What if I do not finish in the window?',
+                'a' => 'Your work and progress stay. Pick another window when you are ready; there is no penalty and no auto-renewal.',
+            ],
         ];
 
         return view('public.how-it-works', [
@@ -52,25 +60,37 @@ final class PageController extends Controller
 
         PageMeta::share(
             'Pricing: '.$brand,
-            'A Day Pass or Week Pass unlocks every '.$brand.' Build, Course, Playlist and Path. Your first Build is free.',
+            'Day, Week and Flex Passes for focused learning. Learn at your own hours, build a weekly rhythm, and finish a real Build without a subscription.',
         );
 
         $faqs = [
             [
                 'q' => 'How does a pass work?',
-                'a' => 'Pay once for a Day Pass or a Week Pass. You get full access to everything until it ends. When you want to learn again, pick another.',
+                'a' => 'A Day Pass gives you 24 hours of full access; a Week Pass gives you 7 days. A Flex Pass lets you choose 24-hour blocks up to the current maximum. A pass is a focused window, not a subscription. Your first Build is free, so you can try the process before you choose a window.',
             ],
             [
-                'q' => 'Do passes renew automatically?',
-                'a' => 'No. A pass ends when its time is up and nothing is charged again unless you buy another.',
+                'q' => 'Is a pass a subscription?',
+                'a' => 'No. A pass is one payment for one window. It does not renew automatically. Your Showcases and Portfolio stay yours.',
+            ],
+            [
+                'q' => 'What if I don\'t finish?',
+                'a' => 'Your work and progress stay. Pick another window when you are ready; there is no penalty and no auto-renewal.',
+            ],
+            [
+                'q' => 'What if I am busy?',
+                'a' => 'Start with the free Build. When you can protect a day, take the Day Pass; when you need a few days, build a Flex Pass; when you can protect 20 minutes a day for a week, take the Week Pass.',
+            ],
+            [
+                'q' => 'Can I learn at night or on my phone?',
+                'a' => 'Yes. Praxcamp is phone-first, low bandwidth, and works at any hour.',
             ],
             [
                 'q' => 'What stays free?',
                 'a' => 'Your first Build, free preview Steps, public Path overviews and public Showcases. Your own Showcases and Portfolio are never locked.',
             ],
             [
-                'q' => 'Can I learn on my phone?',
-                'a' => 'Yes. The experience works on a phone first. For serious coding later, a laptop helps, even a shared one.',
+                'q' => 'Why not a monthly plan?',
+                'a' => 'A deadline is the point. A short window helps you finish instead of postponing; when it ends, you choose another window only if you are ready.',
             ],
         ];
 

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Actions\Auth\LinkSocialAccount;
 use App\Actions\Auth\ResolveGoogleUser;
 use App\Actions\Auth\SendWelcomeEmail;
+use App\Support\Auth\LoginDestination;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -104,7 +105,7 @@ final class GoogleAuthController extends Controller
             return redirect()->route('security.show');
         }
 
-        return redirect()->intended(route('explore'));
+        return redirect()->intended(app(LoginDestination::class)->for($result['user']));
     }
 
     /**

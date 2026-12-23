@@ -77,6 +77,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Authentication Redirects
+    |--------------------------------------------------------------------------
+    |
+    | Fortify reads this when it needs a post-login destination. New learners
+    | are sent through the starting-point quiz first, then to Explore.
+    |
+    */
+
+    'redirects' => [
+        'login' => '/after-login',
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Fortify Routes Prefix / Subdomain
     |--------------------------------------------------------------------------
     |

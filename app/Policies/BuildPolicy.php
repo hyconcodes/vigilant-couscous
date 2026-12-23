@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Enums\BuildStatus;
 use App\Models\Build;
 use App\Models\User;
 
@@ -14,6 +15,10 @@ class BuildPolicy
 
     public function view(?User $user, Build $build): bool
     {
+        if ($build->status === BuildStatus::Suspended) {
+            return $user !== null && $user->isSuperadmin();
+        }
+
         if ($build->isVisibleTo($user)) {
             return true;
         }
@@ -28,6 +33,10 @@ class BuildPolicy
 
     public function update(User $user, Build $build): bool
     {
+        if ($build->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $build->isOwnedBy($user);
     }
 
@@ -38,16 +47,28 @@ class BuildPolicy
 
     public function publish(User $user, Build $build): bool
     {
+        if ($build->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $build->isOwnedBy($user);
     }
 
     public function unpublish(User $user, Build $build): bool
     {
+        if ($build->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $build->isOwnedBy($user);
     }
 
     public function preview(User $user, Build $build): bool
     {
+        if ($build->status === BuildStatus::Suspended) {
+            return $user->isSuperadmin();
+        }
+
         return $user->isSuperadmin() || $build->isOwnedBy($user);
     }
 }

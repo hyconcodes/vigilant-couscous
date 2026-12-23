@@ -2,6 +2,7 @@
 
 use App\Actions\Audit\RecordAuditEntry;
 use App\Models\User;
+use App\Support\Auth\LoginDestination;
 use App\Support\Http\RateLimit;
 use Illuminate\Support\Facades\Auth;
 use Laravel\Fortify\Contracts\TwoFactorAuthenticationProvider;
@@ -112,7 +113,7 @@ new #[Layout('layouts.auth')] class extends Component
         session()->forget(['login.id', 'login.remember']);
         session()->regenerate();
 
-        $this->redirectIntended(route('explore'), navigate: true);
+        $this->redirectIntended(app(LoginDestination::class)->for($user), navigate: true);
     }
 };
 ?>

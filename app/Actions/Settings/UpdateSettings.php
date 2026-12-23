@@ -34,7 +34,9 @@ final class UpdateSettings
                 }
 
                 Setting::set($settingKey, $value);
-                $changes[$key] = ['old' => $old, 'new' => $value];
+                $changes[$key] = $settingKey->isSecret()
+                    ? ['old' => '[redacted]', 'new' => '[redacted]']
+                    : ['old' => $old, 'new' => $value];
             }
 
             if ($changes === []) {

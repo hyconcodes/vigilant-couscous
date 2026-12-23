@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\QuizAttempt;
 use App\Models\User;
 use App\Notifications\EmailOtpNotification;
 use Illuminate\Support\Facades\Hash;
@@ -17,9 +18,41 @@ it('logs a learner in', function () {
         ->set('password', 'password')
         ->call('login')
         ->assertHasNoErrors()
+        ->assertRedirect(route('quiz.show'));
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('sends a learner with a completed quiz to Explore', function () {
+    $user = User::factory()->create([
+        'email' => 'tobi@example.com',
+        'password' => Hash::make('password'),
+    ]);
+
+    QuizAttempt::factory()->for($user)->create();
+
+    Livewire::test('pages::auth.login')
+        ->set('email', 'tobi@example.com')
+        ->set('password', 'password')
+        ->call('login')
+        ->assertHasNoErrors()
         ->assertRedirect(route('explore'));
 
     $this->assertAuthenticatedAs($user);
+});
+
+it('uses the quiz first for passkey and other post-login redirects', function () {
+    $learner = User::factory()->create();
+
+    $this->actingAs($learner)
+        ->get(route('after-login'))
+        ->assertRedirect(route('quiz.show'));
+
+    QuizAttempt::factory()->for($learner)->create();
+
+    $this->actingAs($learner->fresh())
+        ->get(route('after-login'))
+        ->assertRedirect(route('explore'));
 });
 
 it('sends a code instead of logging in an unverified account', function () {

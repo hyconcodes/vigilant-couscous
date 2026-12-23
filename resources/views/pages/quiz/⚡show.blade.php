@@ -70,6 +70,25 @@ new class extends Component
         $this->step = max(0, $this->step - 1);
     }
 
+    public function toggleTopic(int $topicId): void
+    {
+        if (in_array($topicId, $this->topics, true)) {
+            $this->topics = array_values(array_diff($this->topics, [$topicId]));
+            $this->resetValidation('topics');
+
+            return;
+        }
+
+        if (count($this->topics) >= 3) {
+            $this->addError('topics', 'Pick up to three topics.');
+
+            return;
+        }
+
+        $this->topics[] = $topicId;
+        $this->resetValidation('topics');
+    }
+
     public function skip(): void
     {
         session()->flash('status', 'You can take the onboarding quiz anytime from Settings.');
@@ -215,10 +234,16 @@ new class extends Component
 
                 <div class="mt-5 flex flex-wrap gap-2">
                     @foreach ($this->topicOptions as $topic)
-                        <label @class(['chip cursor-pointer', 'chip-on' => in_array($topic->id, $topics, true)])>
-                            <input type="checkbox" wire:model.live="topics" value="{{ $topic->id }}" class="sr-only">
+                        @php($selected = in_array($topic->id, $topics, true))
+                        <button
+                            type="button"
+                            wire:click="toggleTopic({{ $topic->id }})"
+                            wire:key="quiz-topic-{{ $topic->id }}"
+                            @class(['chip cursor-pointer', 'chip-on' => $selected])
+                            aria-pressed="{{ $selected ? 'true' : 'false' }}"
+                        >
                             {{ $topic->name }}
-                        </label>
+                        </button>
                     @endforeach
                 </div>
                 @error('topics') <p class="mt-2 text-xs font-medium text-danger-ink">{{ $message }}</p> @enderror

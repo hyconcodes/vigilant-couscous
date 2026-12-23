@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['user_id', 'plan_id', 'currency', 'total_minor', 'amount_minor', 'status', 'gateway', 'gateway_reference', 'gateway_checkout_url', 'failure_reason', 'paid_at', 'expires_at'])]
+#[Fillable(['user_id', 'plan_id', 'duration_hours', 'currency', 'total_minor', 'amount_minor', 'status', 'gateway', 'gateway_reference', 'gateway_checkout_url', 'failure_reason', 'paid_at', 'expires_at'])]
 class Order extends Model
 {
     use HasFactory;
@@ -23,6 +23,7 @@ class Order extends Model
     {
         return [
             'currency' => Currency::class,
+            'duration_hours' => 'integer',
             'total_minor' => 'integer',
             'amount_minor' => 'integer',
             'status' => OrderStatus::class,
@@ -54,6 +55,16 @@ class Order extends Model
     public function formattedTotal(): string
     {
         return MoneyFormatter::format($this->amount_minor ?? $this->total_minor, $this->currency);
+    }
+
+    public function durationHours(): int
+    {
+        return max(1, (int) ($this->duration_hours ?? $this->plan?->duration_hours ?? 24));
+    }
+
+    public function durationLabel(): string
+    {
+        return Plan::labelForHours($this->durationHours());
     }
 
     public function pass(): HasOne

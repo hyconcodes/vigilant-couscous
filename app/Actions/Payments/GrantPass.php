@@ -22,11 +22,13 @@ final class GrantPass
                 ->max('ends_at');
 
             $startsAt = $latestEnds ? Carbon::parse($latestEnds) : now();
-            $endsAt = $startsAt->copy()->addHours(max(1, (int) $plan->duration_hours));
+            $durationHours = $plan->durationHours();
+            $endsAt = $startsAt->copy()->addHours($durationHours);
 
             $pass = Pass::query()->create([
                 'user_id' => $learner->id,
                 'plan_id' => $plan->id,
+                'duration_hours' => $durationHours,
                 'source' => Pass::SOURCE_ADMIN_GRANT,
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
@@ -35,6 +37,7 @@ final class GrantPass
             $this->audit->handle($actor, 'pass.granted', $pass, [
                 'user_id' => $learner->id,
                 'plan_id' => $plan->id,
+                'duration_hours' => $durationHours,
                 'starts_at' => $startsAt->toIso8601String(),
                 'ends_at' => $endsAt->toIso8601String(),
             ]);

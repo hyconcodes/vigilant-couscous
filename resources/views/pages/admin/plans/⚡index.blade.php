@@ -29,6 +29,8 @@ new class extends Component
 
     public bool $isHighlighted = false;
 
+    public bool $isEditingFlex = false;
+
     public function mount(): void
     {
         Gate::authorize('access-admin');
@@ -56,6 +58,7 @@ new class extends Component
         $this->sortOrder = (string) $plan->sort_order;
         $this->isActive = $plan->is_active;
         $this->isHighlighted = $plan->is_highlighted;
+        $this->isEditingFlex = $plan->isFlexPass();
     }
 
     public function save(RecordAuditEntry $audit): void
@@ -72,8 +75,17 @@ new class extends Component
 
         $ngn = MoneyFormatter::toMinor($validated['priceNgn'], Currency::Ngn);
 
+        $editingPlan = $this->editingId ? Plan::query()->find($this->editingId) : null;
+
+        if ($editingPlan?->isFlexPass()) {
+            $ngn = $editingPlan->priceFor(Currency::Ngn) ?? 0;
+            $validated['durationHours'] = (string) $editingPlan->durationHours();
+        }
+
         if ($ngn <= 0) {
-            $this->addError('priceNgn', 'The price must be greater than zero.');
+            $this->addError('priceNgn', $editingPlan?->isFlexPass()
+                ? 'Set the Day Pass price first; the Flex Pass derives from it.'
+                : 'The price must be greater than zero.');
 
             return;
         }
@@ -152,7 +164,7 @@ new class extends Component
 
     public function resetForm(): void
     {
-        $this->reset('editingId', 'name', 'description', 'durationHours', 'priceNgn', 'sortOrder', 'isActive', 'isHighlighted');
+        $this->reset('editingId', 'name', 'description', 'durationHours', 'priceNgn', 'sortOrder', 'isActive', 'isHighlighted', 'isEditingFlex');
         $this->durationHours = '24';
         $this->sortOrder = '0';
         $this->isActive = true;
@@ -200,14 +212,17 @@ new class extends Component
 
             <div>
                 <label for="plan-hours" class="block text-sm font-medium text-fg">Duration (hours) *</label>
-                <input id="plan-hours" type="number" min="1" wire:model="durationHours" class="field mt-1.5">
+                <input id="plan-hours" type="number" min="1" wire:model="durationHours" class="field mt-1.5" @readonly($isEditingFlex)>
                 @error('durationHours') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
             </div>
 
             <div>
                 <label for="plan-ngn" class="block text-sm font-medium text-fg">Price (NGN) *</label>
-                <input id="plan-ngn" type="text" inputmode="decimal" wire:model="priceNgn" class="field mt-1.5" placeholder="2,000">
+                <input id="plan-ngn" type="text" inputmode="decimal" wire:model="priceNgn" class="field mt-1.5" placeholder="1,500" @readonly($isEditingFlex)>
                 @error('priceNgn') <p class="mt-1 text-xs text-danger-ink">{{ $message }}</p> @enderror
+                @if ($isEditingFlex)
+                    <p class="mt-1 text-xs text-muted">Derived from the Day Pass 24-hour price. Change it on the Day Pass.</p>
+                @endif
             </div>
 
             <div class="flex flex-wrap items-center gap-4 pt-6">
@@ -250,7 +265,12 @@ new class extends Component
                                 <p class="text-xs text-muted">{{ $plan->slug }}</p>
                             </td>
                             <td class="px-4 py-3 text-muted">{{ $plan->durationLabel() }}</td>
-                            <td class="px-4 py-3 text-right tabular-nums">{{ $plan->formattedPrice(\App\Enums\Currency::Ngn) }}</td>
+                            <td class="px-4 py-3 text-right tabular-nums">
+                                {{ $plan->formattedPrice(\App\Enums\Currency::Ngn) }}
+                                @if ($plan->isFlexPass())
+                                    <span class="block text-xs font-normal text-muted">per 24 hours</span>
+                                @endif
+                            </td>
                             <td class="px-4 py-3">
                                 <x-ui.badge :tone="$plan->is_active ? 'free' : 'locked'">{{ $plan->is_active ? 'Active' : 'Paused' }}</x-ui.badge>
                             </td>
