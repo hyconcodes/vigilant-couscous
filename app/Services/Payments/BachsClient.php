@@ -16,6 +16,18 @@ final class BachsClient implements BachsGateway
         return filled(config('services.bachs.api_key')) && filled(config('services.bachs.base_url'));
     }
 
+    public function environment(): string
+    {
+        $base = strtolower((string) config('services.bachs.base_url'));
+        $key = strtolower((string) config('services.bachs.api_key'));
+
+        if (str_contains($base, 'sandbox') || str_contains($key, 'sandbox')) {
+            return 'sandbox';
+        }
+
+        return 'live';
+    }
+
     /**
      * @param  list<string>  $productIds
      * @return array{checkout_id: string, checkout_url: string, reference?: string|null}

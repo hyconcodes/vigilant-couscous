@@ -115,6 +115,7 @@ new class extends Component
 
             if ($price->exists && ($price->amount_minor !== $ngn || $plan->wasChanged('name'))) {
                 $price->gateway_product_id = null;
+                $price->gateway_environment = null;
             }
 
             $price->amount_minor = $ngn;

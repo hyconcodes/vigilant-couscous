@@ -12,6 +12,7 @@ use App\Models\Pass;
 use App\Models\Plan;
 use App\Models\PlanPrice;
 use App\Models\User;
+use App\Services\Payments\BachsClient;
 use App\Services\Payments\BachsGateway;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
@@ -49,7 +50,41 @@ it('starts a pass order with the server price and a Bachs checkout session', fun
         ->and($order->gateway_checkout_url)->toContain('checkout.bachs.test')
         ->and($this->gateway->checkoutSessions)->toHaveCount(1)
         ->and($this->gateway->checkoutSessions[0]['product_ids'])->toBe(['prod_test_1'])
-        ->and($this->price->fresh()->gateway_product_id)->toBe('prod_test_1');
+        ->and($this->price->fresh()->gateway_product_id)->toBe('prod_test_1')
+        ->and($this->price->fresh()->gateway_environment)->toBe('sandbox');
+});
+
+it('creates a new Bachs product when the configured environment changes', function () {
+    app(StartPassCheckout::class)->handle(User::factory()->create(), $this->plan);
+
+    expect($this->price->fresh()->gateway_environment)->toBe('sandbox')
+        ->and($this->gateway->checkoutSessions[0]['product_ids'])->toBe(['prod_test_1']);
+
+    $this->gateway->environment = 'live';
+
+    app(StartPassCheckout::class)->handle(User::factory()->create(), $this->plan);
+    app(StartPassCheckout::class)->handle(User::factory()->create(), $this->plan);
+
+    expect($this->price->fresh()->gateway_environment)->toBe('live')
+        ->and($this->price->fresh()->gateway_product_id)->toBe('prod_test_2')
+        ->and($this->gateway->checkoutSessions[1]['product_ids'])->toBe(['prod_test_2'])
+        ->and($this->gateway->checkoutSessions[2]['product_ids'])->toBe(['prod_test_2']);
+});
+
+it('detects the Bachs environment from the base URL and key', function () {
+    config([
+        'services.bachs.base_url' => 'https://sandbox-api.bachs.io',
+        'services.bachs.api_key' => 'sk_sandbox_example',
+    ]);
+
+    expect(app(BachsClient::class)->environment())->toBe('sandbox');
+
+    config([
+        'services.bachs.base_url' => 'https://api.bachs.io',
+        'services.bachs.api_key' => 'sk_live_example',
+    ]);
+
+    expect(app(BachsClient::class)->environment())->toBe('live');
 });
 
 it('blocks a new pass while one is active', function () {

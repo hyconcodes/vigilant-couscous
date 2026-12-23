@@ -31,5 +31,10 @@ interface BachsGateway
 
     public function verifyWebhookSignature(string $payload, ?string $signature): bool;
 
+    /**
+     * The Bachs environment currently configured: "sandbox" or "live".
+     */
+    public function environment(): string;
+
     public function isConfigured(): bool;
 }

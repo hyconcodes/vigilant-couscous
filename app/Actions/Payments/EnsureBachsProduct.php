@@ -11,11 +11,16 @@ final class EnsureBachsProduct
 {
     public function handle(PlanPrice $price, Plan $plan): string
     {
-        if (is_string($price->gateway_product_id) && $price->gateway_product_id !== '') {
+        $gateway = app(BachsGateway::class);
+        $environment = $gateway->environment();
+
+        if (is_string($price->gateway_product_id)
+            && $price->gateway_product_id !== ''
+            && $price->gateway_environment === $environment) {
             return $price->gateway_product_id;
         }
 
-        $productId = app(BachsGateway::class)->createProduct(
+        $productId = $gateway->createProduct(
             'Praxcamp '.$plan->name,
             $plan->description ?: $plan->name.' access to every published item.',
             $price->currency,
@@ -24,10 +29,14 @@ final class EnsureBachsProduct
                 'plan_slug' => $plan->slug,
                 'plan_id' => (string) $plan->id,
                 'currency' => $price->currency->value,
+                'environment' => $environment,
             ],
         );
 
-        $price->forceFill(['gateway_product_id' => $productId])->save();
+        $price->forceFill([
+            'gateway_product_id' => $productId,
+            'gateway_environment' => $environment,
+        ])->save();
 
         return $productId;
     }

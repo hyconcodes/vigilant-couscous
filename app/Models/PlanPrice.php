@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-#[Fillable(['plan_id', 'currency', 'amount_minor', 'gateway_product_id'])]
+#[Fillable(['plan_id', 'currency', 'amount_minor', 'gateway_product_id', 'gateway_environment'])]
 class PlanPrice extends Model
 {
     use HasFactory;

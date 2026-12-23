@@ -12,6 +12,8 @@ final class FakeBachsGateway implements BachsGateway
 
     public bool $signatureValid = true;
 
+    public string $environment = 'sandbox';
+
     public int $checkoutCounter = 0;
 
     public int $productCounter = 0;
@@ -65,6 +67,11 @@ final class FakeBachsGateway implements BachsGateway
     public function verifyWebhookSignature(string $payload, ?string $signature): bool
     {
         return $this->signatureValid;
+    }
+
+    public function environment(): string
+    {
+        return $this->environment;
     }
 
     public function isConfigured(): bool
