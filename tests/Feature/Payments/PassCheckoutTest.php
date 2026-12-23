@@ -193,7 +193,7 @@ it('lets a superadmin grant and revoke a pass', function () {
         ->and(AuditLog::query()->where('action', 'pass.revoked')->exists())->toBeTrue();
 });
 
-it('shows the pay now button on the checkout page', function () {
+it('shows the pay now button and automatic status polling on the checkout page', function () {
     $user = User::factory()->create();
     $order = Order::factory()->create([
         'user_id' => $user->id,
@@ -205,5 +205,37 @@ it('shows the pay now button on the checkout page', function () {
         ->get(route('checkout.show', $order))
         ->assertOk()
         ->assertSee('Pay now with Bachs')
-        ->assertSee('I have paid');
+        ->assertSee('Check status now')
+        ->assertSeeHtml('wire:poll.5s="refreshStatus"');
+});
+
+it('updates the checkout page automatically when the webhook confirms the order', function () {
+    $user = User::factory()->create();
+    $order = Order::factory()->create([
+        'user_id' => $user->id,
+        'plan_id' => $this->plan->id,
+        'amount_minor' => 200000,
+        'total_minor' => 200000,
+        'gateway_reference' => 'chk_auto_confirm_1',
+    ]);
+
+    $this->actingAs($user);
+
+    $component = Livewire::test('pages::checkout.show', ['order' => $order])
+        ->assertSee('Complete your payment')
+        ->assertSeeHtml('wire:poll.5s="refreshStatus"');
+
+    app(ConfirmPassPayment::class)->handle($order, [
+        'checkout_id' => 'chk_auto_confirm_1',
+        'status' => 'completed',
+        'payment_status' => 'succeeded',
+        'amount' => '2000.00',
+        'currency' => 'NGN',
+    ]);
+
+    $component
+        ->call('refreshStatus')
+        ->assertSee('Payment confirmed')
+        ->assertSee('Your pass is ready.')
+        ->assertDontSeeHtml('wire:poll.5s="refreshStatus"');
 });

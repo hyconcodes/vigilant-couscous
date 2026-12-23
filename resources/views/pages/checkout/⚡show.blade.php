@@ -67,10 +67,41 @@ new class extends Component
             $this->dispatch('toast', type: 'error', message: 'Could not check the payment status. Try again.');
         }
     }
+
+    /**
+     * The Bachs webhook confirms the order in the background. Poll only the
+     * local order so the page switches to "paid" without a manual click.
+     */
+    public function refreshStatus(): void
+    {
+        if (! $this->order->isPending()) {
+            return;
+        }
+
+        $this->order = $this->order->fresh(['plan', 'pass']);
+
+        if ($this->order->isPending()) {
+            return;
+        }
+
+        $this->dispatch(
+            'toast',
+            type: $this->order->isPaid() ? 'success' : 'info',
+            message: match ($this->order->status) {
+                OrderStatus::Paid => 'Payment confirmed. Your pass is ready.',
+                OrderStatus::Failed => 'The payment did not complete. You can start a new checkout.',
+                OrderStatus::Expired => 'This checkout expired. Start a new one.',
+                default => 'Payment status updated.',
+            },
+        );
+    }
 };
 ?>
 
-<div class="mx-auto max-w-[900px] px-4 py-10 md:px-6 md:py-16">
+<div
+    class="mx-auto max-w-[900px] px-4 py-10 md:px-6 md:py-16"
+    @if ($order->status === OrderStatus::Pending) wire:poll.5s="refreshStatus" @endif
+>
     <div class="space-y-2">
         <span class="chip">Checkout</span>
         <h1 class="text-[30px] font-bold leading-[1.15] tracking-[-0.01em]">
@@ -120,12 +151,13 @@ new class extends Component
                 @endif
 
                 <x-ui.button type="button" wire:click="checkStatus" wire:loading.attr="disabled" wire:target="checkStatus" variant="secondary" class="w-auto">
-                    <span wire:loading.remove wire:target="checkStatus">I have paid — check status</span>
+                    <span wire:loading.remove wire:target="checkStatus">Check status now</span>
                     <span wire:loading wire:target="checkStatus">Checking…</span>
                 </x-ui.button>
 
                 <p class="text-sm text-muted">
-                    Payment confirmation can take a moment. Bachs notifies us securely; refreshing this page is safe.
+                    Keep this page open. It updates automatically when Bachs confirms your payment.
+                    You can also check now; refreshing is safe.
                 </p>
             </div>
         @elseif ($order->isPaid())
